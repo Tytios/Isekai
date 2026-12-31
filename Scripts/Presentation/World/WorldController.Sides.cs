@@ -222,8 +222,8 @@ public partial class WorldController
             bool spent = StateOf(site).IsSpent(nook.Index);
             return spent ? System.Array.Empty<MenuChoice>() : new List<MenuChoice>
             {
-                new("PANSER SA BLESSURE  ·  1 BANDAGE", () => Tend(site, nook, thanks), dressing, dressing ? "La guilde en entendra parler, en bien." : "Il te faudrait un bandage."),
-                new("PRENDRE SA BOURSE", () => Rob(site, nook, purse), true, $"{Coins.Text(purse)}. Les gens parlent, même blessés."),
+                new("SOIGNER  ·  1 BANDAGE", () => Tend(site, nook, thanks), dressing, dressing ? "La guilde en entendra parler, en bien." : "Il te faudrait un bandage."),
+                new("LE VOLER", () => Rob(site, nook, purse), true, $"{Coins.Text(purse)}. Les gens parlent, même blessés."),
             };
         }, "banner_choice");
     }
@@ -270,7 +270,7 @@ public partial class WorldController
         StopWalking();
         _choiceMenu.Open("Un feu presque mort", "Les braises sont encore rouges. Quelqu'un s'est assis là, et n'a pas pris la peine de les éteindre.", () => new List<MenuChoice>
         {
-            new("SOUFFLER UN MOMENT", () =>
+            new("SE REPOSER", () =>
             {
                 Rest(site, nook);
                 return null;

@@ -54,13 +54,13 @@ public partial class WorldController
         FavourStepResource step = favour.Steps[here.Favours.StepOf(favour.Id)];
         if (!here.Favours.IsHeard(favour.Id))
         {
-            yield return new MenuChoice(here.Favours.StepOf(favour.Id) == 0 ? "« TU AVAIS QUELQUE CHOSE À ME DEMANDER ? »" : "« ET LA SUITE ? »", () =>
+            yield return new MenuChoice(here.Favours.StepOf(favour.Id) == 0 ? "UN SERVICE ?" : "LA SUITE ?", () =>
             {
                 here.Favours.Hear(favour.Id);
                 Game.Instance.Audio.Play(Sfx.PaperTouch);
                 SaveNow();
                 return $"« {step.Ask} »";
-            });
+            }, true, "« Tu avais quelque chose à me demander ? »") { Glyph = "talk" };
             yield break;
         }
 

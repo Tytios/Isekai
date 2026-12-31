@@ -467,8 +467,8 @@ public partial class VillageMenu : CanvasLayer
         Control pack = TradeColumn($"TON SAC  ·  {(InputActions.OnPad ? "DEUX APPUIS" : "ALT + CLIC")} : VENDRE", mine, out _bag);
         // Toujours à sa place, grisé quand il n'y a rien : les deux colonnes gardent la même hauteur.
         int worth = JunkValue(out int pieces);
-        Button junk = ItemText.Action(pieces > 0 ? $"VENDRE LA CAMELOTE  ·  {Coins.Text(worth)}" : "VENDRE LA CAMELOTE", () => SellJunk(), pieces > 0);
-        junk.TooltipText = pieces > 0 ? $"{pieces} bricoles qui ne servent à rien d'autre." : keeper.General ? "Rien d'inutile dans ton sac. Bravo." : "Celui-ci n'en veut pas. Essaie un marchand qui achète de tout.";
+        Button junk = ItemText.Action(pieces > 0 ? $"CAMELOTE  ·  {Coins.Text(worth)}" : "CAMELOTE", () => SellJunk(), pieces > 0);
+        junk.TooltipText = pieces > 0 ? $"Tout vendre d'un coup : {pieces} bricoles qui ne servent à rien d'autre." : keeper.General ? "Rien d'inutile dans ton sac. Bravo." : "Celui-ci n'en veut pas. Essaie un marchand qui achète de tout.";
         junk.CustomMinimumSize = new Vector2(330, 36);
         junk.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         pack.AddChild(junk);
@@ -922,7 +922,7 @@ public partial class VillageMenu : CanvasLayer
         }
 
         _content.AddChild(bill);
-        AddInnChoice("DORMIR JUSQU'AU MATIN", _host.Purse.Copper >= price, () =>
+        AddInnChoice("UNE CHAMBRE", _host.Purse.Copper >= price, () =>
         {
             bool done = _host.SleepAtInn();
             if (done)
@@ -938,7 +938,7 @@ public partial class VillageMenu : CanvasLayer
         _content.AddChild(new HSeparator());
         _content.AddChild(Muted($"Sans le sou ? {_person?.Name ?? "La cuisine"} a une pile d'écuelles. Lave-les, et le foin au-dessus des chevaux est à toi quelques heures."));
         bool useful = _host.Stamina.Current < _host.Stamina.Max * Inn.HayloftStamina;
-        AddInnChoice(useful ? "FAIRE LA PLONGE  ·  GRATUIT" : "PAS ASSEZ SOMMEIL POUR LE FOIN", useful, () =>
+        AddInnChoice("LA PLONGE  ·  GRATUIT", useful, () =>
         {
             bool done = _host.SleepInHayloft();
             After(done, done ? "Trente-sept écuelles plus tard, tu dors avec tes bottes. Un cheval a mangé ton oreiller." : "Tu n'as pas assez sommeil pour dormir là-haut.");

@@ -131,14 +131,14 @@ public partial class WorldController
             switch (StatusNow(quest))
             {
                 case QuestStatus.Ready:
-                    choices.Add(new MenuChoice($"RENDRE « {quest.Title.ToUpperInvariant()} »", () =>
+                    choices.Add(new MenuChoice(quest.Title.ToUpperInvariant(), () =>
                     {
                         Stamp(clerk);
                         return TurnInQuest(quest.Id) ?? "Il manque quelque chose.";
-                    }, true, TargetText(quest)));
+                    }, true, TargetText(quest)) { Glyph = "check" });
                     break;
                 case QuestStatus.Active:
-                    choices.Add(new MenuChoice(quest.Title.ToUpperInvariant(), () => AdviceFor(quest), true, TargetText(quest)) { Page = AdvicePage });
+                    choices.Add(new MenuChoice(quest.Title.ToUpperInvariant(), () => AdviceFor(quest), true, TargetText(quest)) { Page = AdvicePage, Glyph = "paper" });
                     break;
             }
         }
@@ -147,11 +147,11 @@ public partial class WorldController
         choices.AddRange(SpoilChoices(clerk));
         if (_guild.ActiveQuests.Any())
         {
-            choices.Add(new MenuChoice("ME DÉSISTER D'UNE QUÊTE", () =>
+            choices.Add(new MenuChoice("ME DÉSISTER", () =>
             {
                 AskWithdrawal(clerk);
                 return null;
-            }) { Page = AdvicePage });
+            }, true, "Rendre le papier d'une quête : il retourne au tableau.") { Page = AdvicePage });
         }
 
         choices.AddRange(BedChoices().Concat(new[] { new MenuChoice("DISCUTER", () => Talk(clerk.Data.Id).Replace($"{clerk.Data.Name} : ", string.Empty)) }).Concat(TradeChoices(clerk))
@@ -195,7 +195,7 @@ public partial class WorldController
 
         if (village.GuildBedPrice is > 0 and int price)
         {
-            yield return new MenuChoice($"UN LIT À LA GUILDE  ·  {Coins.Text(price).ToUpperInvariant()}", () =>
+            yield return new MenuChoice($"UN LIT  ·  {Coins.Text(price).ToUpperInvariant()}", () =>
             {
                 if (Inn.Rest(MaxHeroHp, _stamina, _purse, price) is not { } hp)
                 {
@@ -232,7 +232,7 @@ public partial class WorldController
                     return Say(Village?.Counter?.Withdrawn ?? System.Array.Empty<string>());
                 }, true, _guild.Progress(q, _inventory) == 0 ? "Rien n'est commencé : le papier retourne intact au tableau." : "L'avancement de cette quête sera perdu."))
                 .ToList();
-            choices.Add(new MenuChoice("FINALEMENT, JE GARDE TOUT", () =>
+            choices.Add(new MenuChoice("TOUT GARDER", () =>
             {
                 OpenCounter(clerk);
                 return null;
@@ -282,7 +282,7 @@ public partial class WorldController
         {
             WeaponResource weapon = _weaponsById[spoil.WeaponId];
             int thanks = 10 + (weapon.BuyPrice / 4);
-            yield return new MenuChoice($"RENDRE « {weapon.Name.ToUpperInvariant()} »  ·  {Coins.Text(thanks).ToUpperInvariant()}", () =>
+            yield return new MenuChoice($"RENDRE  ·  {Coins.Text(thanks).ToUpperInvariant()}", () =>
             {
                 Stamp(clerk);
                 _spoils.Remove(spoil);
@@ -292,15 +292,15 @@ public partial class WorldController
                 RememberDeed(DeedKind.SpoilReturned, spoil.Party);
                 AfterCounter();
                 return $"« C'était à {spoil.Party}. Je connais quelqu'un qui dormira mieux ce soir. La caisse vous doit {Coins.Text(thanks)}, et moi, un peu plus que ça. »";
-            }, true, $"Elle était à {spoil.Party}. +8 points de rang, et le village s'en souviendra.");
+            }, true, $"{weapon.Name} : elle était à {spoil.Party}. +8 points de rang, et le village s'en souviendra.");
             bool owned = _loadout.Owned.Contains(weapon.Id);
-            yield return new MenuChoice(owned ? "LA GARDER (TU EN AS DÉJÀ UNE)" : $"GARDER « {weapon.Name.ToUpperInvariant()} »", () =>
+            yield return new MenuChoice("LA GARDER", () =>
             {
                 _spoils.Remove(spoil);
                 GainWeapon(weapon);
                 AfterCounter();
                 return "« Celui qui la rapporte peut la garder, c'est la règle. Je n'ai pas dit que je l'aimais. »";
-            }, !owned, "C'est permis. Elle rejoint tes armes.");
+            }, !owned, owned ? $"{weapon.Name} : tu en as déjà une." : $"{weapon.Name} : c'est permis, elle rejoint tes armes.");
         }
     }
 

@@ -82,17 +82,17 @@ public partial class WorldController
             bool told = _treatedTables.GetValueOrDefault((here.Index, party.Table), -1) == today;
             var choices = new List<MenuChoice>
             {
-                new($"OFFRIR UNE TOURNÉE  ·  {Coins.Text(round).ToUpperInvariant()}", () => BuyRound(party, round), !told && _purse.Copper >= round,
+                new($"UNE TOURNÉE  ·  {Coins.Text(round).ToUpperInvariant()}", () => BuyRound(party, round), !told && _purse.Copper >= round,
                     told ? "Cette table t'a dit ce qu'elle savait. Reviens demain, ou change de table." : "Une chope pour chacun, du jus de pomme pour toi. Ce qu'on t'apprend est vrai, et va sur ta carte."),
             };
             if (party.Local && _diceMenu is not null)
             {
                 int left = ThirteenGame.GamesPerDay - (here.DiceDay == today ? here.DiceGames : 0);
-                choices.AddRange(Stakes.Select(stake => new MenuChoice($"JOUER AU TREIZE  ·  MISE {Coins.Text(stake).ToUpperInvariant()}", () =>
+                choices.AddRange(Stakes.Select(stake => new MenuChoice($"JOUER  ·  {Coins.Text(stake).ToUpperInvariant()}", () =>
                 {
                     PlayThirteen(stake);
                     return null;
-                }, left > 0 && _purse.Copper >= stake, left > 0 ? $"Au plus près de 13 sans le dépasser. Encore {left} partie(s) aujourd'hui." : "« On arrête là pour ce soir. Va dormir. »")));
+                }, left > 0 && _purse.Copper >= stake, left > 0 ? $"Le Treize : au plus près de 13 sans le dépasser. Encore {left} partie(s) aujourd'hui." : "« On arrête là pour ce soir. Va dormir. »")));
             }
 
             return choices;
@@ -289,17 +289,17 @@ public partial class WorldController
                         roll => roll.Success ? "« Bon, bon… On se calme. »" : "Le poing n'était pas pour toi. Ton nez n'est pas de cet avis.", _ => { }, "banner_village");
                     return null;
                 }, _diceMenu is not null, "Deux dés. Ta réputation dans ce village t'aide, ou te dessert."),
-                new("T'EN MÊLER : « ON RÈGLE ÇA DEHORS »", () =>
+                new("T'EN MÊLER", () =>
                 {
                     StepOutside();
                     return null;
-                }, !IsGuest && Catalog.Fists is not null && Catalog.Brawler is not null && _heroHp > 5, "Un combat à mains nues, derrière la taverne. Personne n'en meurt ; on a mal, et on en parle."),
+                }, !IsGuest && Catalog.Fists is not null && Catalog.Brawler is not null && _heroHp > 5, "« On règle ça dehors ! » Un combat à mains nues, derrière la taverne. Personne n'en meurt ; on a mal, et on en parle."),
             };
             if (_betOn is null && tavern.Crowd.CanBet && tavern.Crowd.Fighters.Count == 2)
             {
-                foreach ((int who, string name) in new[] { (TavernBrawl.Clumsy, "CELUI QUI A BOUSCULÉ"), (TavernBrawl.Bumped, "CELUI À LA CHOPE") })
+                foreach ((int who, string name) in new[] { (TavernBrawl.Clumsy, "LE MALADROIT"), (TavernBrawl.Bumped, "LA CHOPE") })
                 {
-                    choices.Add(new MenuChoice($"PARIER SUR {name}  ·  {Coins.Text(BetPrice).ToUpperInvariant()}", () => Bet(who), _purse.Copper >= BetPrice, "Celui qui place le plus de coups l'emporte. À égalité, on te rend ta mise."));
+                    choices.Add(new MenuChoice($"{name}  ·  {Coins.Text(BetPrice).ToUpperInvariant()}", () => Bet(who), _purse.Copper >= BetPrice, $"Parier sur celui {(who == TavernBrawl.Clumsy ? "qui a bousculé l'autre" : "qui a perdu sa chope")}. Le plus de coups placés l'emporte ; à égalité, on te rend ta mise.") { Glyph = "coin" });
                 }
             }
 
@@ -451,7 +451,7 @@ public partial class WorldController
     {
         if (villager.Data.ServiceTab == InnTab && villager.Data.ServiceLabel.Length > 0 && Village?.Tavern is { Meals.Count: > 0 } tavern)
         {
-            yield return new MenuChoice("MANGER CHAUD", () =>
+            yield return new MenuChoice("MANGER", () =>
             {
                 OpenMeals(villager, tavern);
                 return null;
@@ -460,7 +460,7 @@ public partial class WorldController
 
         if (villager.Data.Post == "stage" && _chronicle.Ballad is not null)
         {
-            yield return new MenuChoice("« CHANTE-MOI CE QUI S'EST PASSÉ »", () => Ballad());
+            yield return new MenuChoice("UNE CHANSON", () => Ballad(), true, "Ce qui s'est passé ces jours-ci, en vers. Il en rajoute.");
         }
     }
 
@@ -473,7 +473,7 @@ public partial class WorldController
         {
             int price = Standing.Price(meal.Price, _here?.Standing ?? 0);
             string effects = string.Join("  ·  ", new[] { ItemText.Stats(meal.ToMeal().Stats), meal.Fatigue < 1f ? $"Fatigue −{Mathf.RoundToInt((1f - meal.Fatigue) * 100f)} %" : string.Empty }.Where(e => e.Length > 0));
-            return new MenuChoice($"{meal.Name.ToUpperInvariant()}  ·  {Coins.Text(price).ToUpperInvariant()}\n{effects}", () => Eat(meal, price), _purse.Copper >= price && ActiveMeal?.Id != meal.Id, meal.Description);
+            return new MenuChoice($"{meal.Name.ToUpperInvariant()}  ·  {Coins.Text(price).ToUpperInvariant()}", () => Eat(meal, price), _purse.Copper >= price && ActiveMeal?.Id != meal.Id, $"{effects}\n{meal.Description}") { Glyph = "food" };
         }).ToList(), "banner_village", aside: true);
     }
 

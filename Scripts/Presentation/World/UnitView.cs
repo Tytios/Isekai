@@ -413,7 +413,7 @@ public partial class UnitView : Node3D
         if (_player is null || _isDead || !_looping)
         {
             // Un geste est en cours : on n'y touche pas, sauf si l'unité se remet à marcher.
-            if (_player is null || _isDead || _speed < 0.6f)
+            if (_player is null || _isDead || _speed < 0.6f || Airborne)
             {
                 _strides?.Release(dt, _player?.Active == true);
                 return;
@@ -655,6 +655,9 @@ public partial class UnitView : Node3D
     }
 
     private bool Knows(string animation) => _player is not null && animation.Length > 0 && _player.HasAnimation(animation);
+
+    /// <summary>En plein saut : il avance vite, mais ce n'est pas de la marche, et son geste va au bout.</summary>
+    public bool Airborne { get; set; }
 
     /// <summary>Son corps connaît-il ce geste ? Une bête n'a pas ceux d'un homme.</summary>
     public bool CanPlay(string animation) => Knows(animation);

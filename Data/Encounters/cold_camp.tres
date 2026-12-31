@@ -12,24 +12,24 @@
 
 [sub_resource type="Resource" id="o0"]
 script = ExtResource("c")
-Label = "PRENDRE CE QUI TRAÎNE"
-Hint = "Ils ne reviendront peut-être pas."
+Label = "PRENDRE"
+Hint = "Ce qui traîne. Ils ne reviendront peut-être pas."
 Reply = "Un peu de tissu, propre, bien plié. Quelqu’un avait prévu de rester. Tu ne touches pas au bol."
 Gets = ExtResource("i0")
 GetsCount = 2
 
 [sub_resource type="Resource" id="o1"]
 script = ExtResource("c")
-Label = "LAISSER DU SEL SOUS LA PIERRE"
-Hint = "Il t’en faut."
+Label = "DU SEL"
+Hint = "En laisser sous la pierre. Il t’en faut."
 Reply = "Tu poses le sel sur le mot. Dessous, une vieille pièce, et une autre ligne : « Merci d’avoir attendu. »"
 Gives = ExtResource("i1")
 Gets = ExtResource("i2")
 
 [sub_resource type="Resource" id="o2"]
 script = ExtResource("c")
-Label = "S’ASSEOIR UN MOMENT"
-Hint = "Il n’y a pas de mal à ça."
+Label = "T'ASSEOIR"
+Hint = "Un moment, au calme. Il n’y a pas de mal à ça."
 Reply = "Tu t’assieds du côté du bol vide. L’autre place reste libre. On est bien, ici."
 Stamina = 15
 

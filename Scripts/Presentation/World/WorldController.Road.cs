@@ -431,17 +431,17 @@ public partial class WorldController
 
             if (!now.OnRoad && job is not null)
             {
-                choices.Add(new MenuChoice("MONTER À CÔTÉ DU COCHER ET PARTIR", () => SetOff(caravan, ride: true), true, "La carriole fait la route. Reste sur tes gardes."));
-                choices.Add(new MenuChoice(_ownsHorse ? "SUIVRE À CHEVAL" : "SUIVRE À PIED", () => SetOff(caravan, ride: false), true, $"Ne t'éloigne pas à plus de {EscortReach:0} pas : sans toi, la carriole est seule."));
+                choices.Add(new MenuChoice("MONTER", () => SetOff(caravan, ride: true), true, "À côté du cocher. La carriole fait la route. Reste sur tes gardes."));
+                choices.Add(new MenuChoice(_ownsHorse ? "À CHEVAL" : "À PIED", () => SetOff(caravan, ride: false), true, $"Suivre la carriole. Ne t'éloigne pas à plus de {EscortReach:0} pas : sans toi, la carriole est seule."));
             }
 
             foreach ((string id, int count) in now.Cargo.OrderBy(c => c.Key, System.StringComparer.Ordinal).Take(5))
             {
                 int price = RoadPrice(living, now, id);
-                choices.Add(new MenuChoice($"ACHETER : {ItemName(id).ToUpperInvariant()} ×{count}  ·  {Coins.Text(price).ToUpperInvariant()}", () => BuyOnRoad(caravan, id), _purse.Copper >= price, "Sans l'étal ni le toit : un peu moins cher qu'au village où il va."));
+                choices.Add(new MenuChoice($"{ItemName(id).ToUpperInvariant()} ×{count}  ·  {Coins.Text(price).ToUpperInvariant()}", () => BuyOnRoad(caravan, id), _purse.Copper >= price, "Sans l'étal ni le toit : un peu moins cher qu'au village où il va.") { Glyph = "buy" });
             }
 
-            choices.Add(new MenuChoice("DEMANDER CE QUI MANQUE, ET OÙ", () => MarketTalk(living)));
+            choices.Add(new MenuChoice("NOUVELLES", () => MarketTalk(living), true, "Ce qui manque dans les villages, et où."));
             return choices;
         });
     }

@@ -135,6 +135,11 @@ public partial class WorldController
     /// <summary>Une image de marche : vitesse voulue, élan, obstacles, relief.</summary>
     private void WalkHero(float delta)
     {
+        if (TickLeap(delta))
+        {
+            return;
+        }
+
         FollowPointer();
         Vector3 desired = DesiredVelocity();
         float change = desired.LengthSquared() >= _heroVelocity.LengthSquared() ? HeroAcceleration * (Pouncing ? 4f : 1f) : HeroBraking;

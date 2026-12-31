@@ -187,8 +187,8 @@ public partial class PauseMenu : CanvasLayer
         box.AddChild(new MenuBanner("banner_pause", "ON T'ATTEND", 120f, 0.6f));
         _askText = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         box.AddChild(_askText);
-        AddButton(box, "CHOISIR MON PERSONNAGE ET PARTIR", LeaveToMenu);
-        _stay = AddButton(box, "RESTER ICI", Close);
+        AddButton(box, "REJOINDRE", LeaveToMenu).TooltipText = "Choisir ton personnage, et partir.";
+        _stay = AddButton(box, "RESTER", Close);
         return box;
     }
 
@@ -224,7 +224,7 @@ public partial class PauseMenu : CanvasLayer
             ShowPage(_options);
         });
         AddButton(box, "MENU PRINCIPAL", LeaveToMenu);
-        AddButton(box, "QUITTER LE JEU", () =>
+        AddButton(box, "QUITTER", () =>
         {
             GetTree().Paused = false;
             Game.Instance.Quit();

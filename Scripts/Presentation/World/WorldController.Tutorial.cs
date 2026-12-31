@@ -342,19 +342,19 @@ public partial class WorldController
         _choiceMenu.Open($"{InstructorName} · maîtresse d'armes", text, () =>
         {
             // Le conseil d'abord : appuyer deux fois sur E ne doit pas passer la formation par mégarde.
-            var choices = new List<MenuChoice> { new("DES CONSEILS ?", Advice) };
+            var choices = new List<MenuChoice> { new("CONSEILS", Advice) };
             if (!_tutorial.IsDone)
             {
-                choices.Add(new MenuChoice("PASSER LA FORMATION", () =>
+                choices.Add(new MenuChoice("PASSER", () =>
                 {
                     SkipTutorial();
                     return "« Comme tu voudras. Voilà ton équipement. Je te dépose au hall de la guilde ; ne me fais pas honte. »";
-                }, true, "Tu reçois tout de suite l'épée et la tenue de départ."));
+                }, true, "Sauter la formation. Tu reçois tout de suite l'épée et la tenue de départ."));
             }
             else if (!IsGuest)
             {
-                choices.Add(new MenuChoice("LE TERRAIN D'ESSAI", () => Turn(() => OpenPractice()), true, "Choisir une arme et un adversaire déjà croisé, sans rien risquer."));
-                choices.Add(new MenuChoice("CHANGER D'ARME EN PLEIN COMBAT", () => Turn(BeginSwapLesson), _loadout.MainHand is not null, "Contre un mannequin, avec une arme prêtée."));
+                choices.Add(new MenuChoice("S'ENTRAÎNER", () => Turn(() => OpenPractice()), true, "Le terrain d'essai : choisir une arme et un adversaire déjà croisé, sans rien risquer."));
+                choices.Add(new MenuChoice("CHANGER D'ARME", () => Turn(BeginSwapLesson), _loadout.MainHand is not null, "En plein combat, contre un mannequin, avec une arme prêtée."));
                 if (FirstStep is not null)
                 {
                     choices.Add(GoAlone());

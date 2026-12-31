@@ -41,7 +41,7 @@ public partial class WorldController
         bool working = AtWork(villager);
         if (villager.Data.IsTrader)
         {
-            yield return new MenuChoice(villager.Data.ServiceTab == MerchantTab && villager.Data.ServiceLabel.Length > 0 ? villager.Data.ServiceLabel : "ACHETER OU VENDRE", () =>
+            yield return new MenuChoice(villager.Data.ServiceTab == MerchantTab && villager.Data.ServiceLabel.Length > 0 ? villager.Data.ServiceLabel : "MARCHANDISES", () =>
             {
                 _villageMenu.Open(this, MerchantTab, villager.Data);
                 return null;
@@ -66,7 +66,7 @@ public partial class WorldController
         {
             if (Catalog.Trials.FirstOrDefault(t => t.Profession == profession) is { } trial)
             {
-                yield return new MenuChoice($"PARLER DU MÉTIER  ·  {ItemText.Profession(profession)}", () =>
+                yield return new MenuChoice($"LE MÉTIER  ·  {ItemText.Profession(profession)}", () =>
                 {
                     OpenMaster(villager, trial);
                     return null;
@@ -100,7 +100,7 @@ public partial class WorldController
             : "L'étal est vide. Même le chat est parti.";
         _choiceMenu.Open("Étal fermé", where, () => new List<MenuChoice>
         {
-            new("PRENDRE UNE POMME ET PARTIR", () => "La bâche est nouée trois fois. Quelqu'un te connaît."),
+            new("UNE POMME ?", () => "La bâche est nouée trois fois. Quelqu'un te connaît.") { Glyph = "take" },
         }, "banner_trade");
     }
 
@@ -127,29 +127,29 @@ public partial class WorldController
             bool open = _crafts.CanHelp(trial, day);
             int owned = _inventory.Count(chore.ItemId);
             yield return new MenuChoice(
-                open ? $"DONNER UN COUP DE MAIN  ·  {chore.Count} × {ItemName(chore.ItemId).ToUpperInvariant()}" : "COUP DE MAIN DU JOUR : DÉJÀ DONNÉ",
+                "AIDER",
                 () => HelpMaster(data, trial, day, chore),
                 open && owned >= chore.Count,
                 open
-                    ? $"Tu en as {owned}. Tu gagnes {_crafts.ChoreXp(trial.Profession)} XP de métier et {Coins.Text(ChorePay(chore))}. Un par jour."
-                    : "Demain, il manquera forcément autre chose.");
+                    ? $"Donner {chore.Count} × {ItemName(chore.ItemId)} (tu en as {owned}). Tu gagnes {_crafts.ChoreXp(trial.Profession)} XP de métier et {Coins.Text(ChorePay(chore))}. Un par jour."
+                    : "Déjà fait aujourd'hui. Demain, il manquera forcément autre chose.");
         }
 
         if (!_crafts.IsAdmitted(trial.Profession))
         {
-            yield return new MenuChoice($"MONTRER TON TRAVAIL  ·  {trial.Count} × {ItemName(trial.ItemId).ToUpperInvariant()}", () => Join(data) is { } welcome ? welcome : "« Pas encore. »",
+            yield return new MenuChoice("TON TRAVAIL", () => Join(data) is { } welcome ? welcome : "« Pas encore. »",
                 _crafts.CanJoin(trial, _inventory),
-                $"Niveau {trial.MinLevel} du métier (tu es au {_crafts.Level(trial.Profession)}), et la pièce. On ne demandera pas qui l'a faite.");
+                $"Montrer {trial.Count} × {ItemName(trial.ItemId)}. Niveau {trial.MinLevel} du métier (tu es au {_crafts.Level(trial.Profession)}). On ne demandera pas qui l'a faite.");
         }
 
         foreach (RecipeResource recipe in Catalog.Recipes.Where(r => r.Profession == trial.Profession && r.ApprenticeLevel > 0 && !_crafts.Knows(r.ToRecipe())))
         {
-            yield return new MenuChoice($"APPRENDRE : {ResultName(recipe).ToUpperInvariant()}  ·  {Coins.Text(recipe.ApprenticePrice).ToUpperInvariant()}", () => Apprentice(recipe) ?? "« Pas encore. »",
+            yield return new MenuChoice($"{ResultName(recipe).ToUpperInvariant()}  ·  {Coins.Text(recipe.ApprenticePrice).ToUpperInvariant()}", () => Apprentice(recipe) ?? "« Pas encore. »",
                 _crafts.CanApprentice(recipe.ToRecipe(), recipe.ApprenticeLevel) && _purse.Copper >= recipe.ApprenticePrice,
-                $"Recette secrète. Il faut être de l'atelier, et au niveau {recipe.ApprenticeLevel} du métier.");
+                $"Recette secrète. Il faut être de l'atelier, et au niveau {recipe.ApprenticeLevel} du métier.") { Glyph = "read" };
         }
 
-        yield return new MenuChoice("REVENIR À AUTRE CHOSE", () =>
+        yield return new MenuChoice("RETOUR", () =>
         {
             TalkTo(villager);
             return null;

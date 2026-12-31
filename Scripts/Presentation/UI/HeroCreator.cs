@@ -111,7 +111,7 @@ public partial class HeroCreator : Control
             _preview.FaceView = false;
             Show(_options.Random(_random, _look.Name));
         }).CustomMinimumSize = new Vector2(200, 50);
-        Button start = MakeButton(bottom, "COMMENCER L'AVENTURE", Start);
+        Button start = MakeButton(bottom, "COMMENCER", Start);
         start.CustomMinimumSize = new Vector2(0, 50);
         start.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 

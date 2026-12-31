@@ -140,7 +140,7 @@ public partial class WorldController
 
         List<string> damaged = Damaged().Where(id => RepairPrice(id, upTo) > 0).ToList();
         bool working = AtWork(villager);
-        yield return new MenuChoice("FAIRE RÉPARER", () =>
+        yield return new MenuChoice("RÉPARER", () =>
         {
             OpenRepairs(villager);
             return null;

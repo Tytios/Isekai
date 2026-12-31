@@ -75,7 +75,7 @@ public partial class GroupRequestsMenu : MenuWindow
             why.HorizontalAlignment = HorizontalAlignment.Center;
             why.CustomMinimumSize = new Vector2(PaperSize.X, 52);
             column.AddChild(why);
-            Button act = ItemText.Action(entry.Joined ? "QUITTER LE GROUPE" : "SE PRÉSENTER", () =>
+            Button act = ItemText.Action(entry.Joined ? "QUITTER" : "SE PRÉSENTER", () =>
             {
                 _message.Text = entry.Joined ? _abandon() : _answer(entry.Id);
                 Game.Instance.Audio.Play(Sfx.PaperRip);

@@ -53,7 +53,7 @@ public partial class LootMenu : MenuWindow
         _all.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         _all.CustomMinimumSize = new Vector2(280f, 0f);
         Box.AddChild(_all);
-        CloseButton.Text = "LAISSER LE RESTE";
+        CloseButton.Text = "LAISSER";
     }
 
     public void Open(ILootHost host, LootHeap heap)

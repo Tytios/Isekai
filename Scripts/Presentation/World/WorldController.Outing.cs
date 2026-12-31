@@ -103,16 +103,16 @@ public partial class WorldController
         {
             (string label, string hint) = way switch
             {
-                OutingWay.Dark => ("DESCENDRE DANS LE NOIR", "On y voit à deux cases. Personne n’a pu fouiller avant toi : pièces rares."),
-                OutingWay.Water => ("DESCENDRE LES PIEDS DANS L’EAU", "Elle monte pendant qu’on se bat. Elle a charrié plein de choses."),
-                _ => ("DESCENDRE LÀ OÙ ÇA GROUILLE", "Du monde dans chaque salle. Et tous les poches pleines."),
+                OutingWay.Dark => ("LE NOIR", "On y voit à deux cases. Personne n’a pu fouiller avant toi : pièces rares."),
+                OutingWay.Water => ("L’EAU", "Elle monte pendant qu’on se bat. Elle a charrié plein de choses."),
+                _ => ("LA FOULE", "Du monde dans chaque salle. Et tous les poches pleines."),
             };
             yield return new MenuChoice(label, () =>
             {
                 _choiceMenu.Close();
                 _ = ThroughTheDoor(() => GoDeeper(home, way));
                 return null;
-            }, _stamina.CanEngage, hint);
+            }, _stamina.CanEngage, hint) { Glyph = way switch { OutingWay.Dark => "dark", OutingWay.Water => "water", _ => "people" } };
         }
     }
 
@@ -241,11 +241,11 @@ public partial class WorldController
             yield break;
         }
 
-        yield return new MenuChoice(known.Deepest > 0 ? $"LA TRAPPE  ·  RECORD : ÉTAGE {known.Deepest}" : "LA TRAPPE", () =>
+        yield return new MenuChoice("LA TRAPPE", () =>
         {
             OpenHatch(site);
             return null;
-        }, _stamina.CanEngage, "Droit aux étages du dessous : ils changent à chaque sortie. Si tu tombes, la moitié du butin y reste.");
+        }, _stamina.CanEngage, $"Droit aux étages du dessous : ils changent à chaque sortie.{(known.Deepest > 0 ? $" Ton record : étage {known.Deepest}." : string.Empty)}");
     }
 
     // ───────────────────────────── Un étage ─────────────────────────────

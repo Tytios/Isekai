@@ -18,15 +18,16 @@ Copper = 18
 
 [sub_resource type="Resource" id="o1"]
 script = ExtResource("c")
-Label = "PROPOSER DE VIDER LA CARRIOLE D’ABORD"
-Hint = "Plus long, mais personne ne se fait mal."
+Label = "VIDER"
+Hint = "Proposer de vider la carriole d’abord. Plus long, mais personne ne se fait mal."
 Reply = "La roue sort toute seule. Au moment de recharger, un sac ne rentre plus. « Gardez-le, il se moque de moi. »"
 Stamina = -6
 Gets = ExtResource("i0")
 
 [sub_resource type="Resource" id="o2"]
 script = ExtResource("c")
-Label = "DEMANDER DES NOUVELLES DE LA ROUTE"
+Label = "NOUVELLES"
+Hint = "Demander comment est la route."
 Reply = "« Des nouvelles ? D’ici, j’en vois surtout le fond. Mais hier, avant la boue… »"
 Rumor = true
 

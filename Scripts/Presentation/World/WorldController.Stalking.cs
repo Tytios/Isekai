@@ -253,7 +253,7 @@ public partial class WorldController
 
     private Perception Perceive(WorldMonster monster, Prey prey, Vector3 toHero, float distance)
     {
-        if (Pouncing && _pounced == monster && prey.Friend is null)
+        if ((Pouncing || _leap is not null) && _pounced == monster && prey.Friend is null)
         {
             return default;
         }
@@ -309,6 +309,12 @@ public partial class WorldController
     /// <returns>Vrai si un combat commence.</returns>
     private bool Touch(WorldMonster monster, Temperament temper, Vector3 toHero)
     {
+        if (_leap is not null)
+        {
+            // En l'air : c'est en retombant qu'il frappe.
+            return false;
+        }
+
         bool hunted = monster.Awareness.Alerted && temper == Temperament.Aggressive;
         float heading = HeroMoving ? Mathf.RadToDeg(Mathf.Abs(Flat2(_heroVelocity).AngleTo(Flat2(-toHero)))) : 180f;
         bool wanted = _chased == monster || (HeroMoving && heading < 60f);

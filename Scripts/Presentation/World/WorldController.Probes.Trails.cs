@@ -219,7 +219,7 @@ public partial class WorldController
             }
 
             Probe(_choiceMenu.IsOpen, "le dernier gobelin ne se rend pas");
-            Button? answer = _choiceMenu.FindChildren("*", nameof(Button), true, false).OfType<Button>().FirstOrDefault(b => b.Text == (spare ? "LE LAISSER PARTIR" : "NE PAS L'ÉCOUTER"));
+            Button? answer = _choiceMenu.FindChildren("*", nameof(Button), true, false).OfType<Button>().FirstOrDefault(b => b.Text == (spare ? "LAISSER PARTIR" : "CONTINUER"));
             combat.Autoplay = true;
             answer?.EmitSignal(BaseButton.SignalName.Pressed);
             CombatSession session = combat.Session;

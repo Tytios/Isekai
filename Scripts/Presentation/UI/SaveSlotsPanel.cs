@@ -135,7 +135,7 @@ public partial class SaveSlotsPanel : ColorRect
         };
         if (_toDelete == slot)
         {
-            row.AddChild(MakeButton("EFFACER POUR DE BON", 210, () =>
+            row.AddChild(MakeButton("CONFIRMER", 210, () =>
             {
                 Game.Instance.Saves.Delete(slot);
                 _toDelete = null;

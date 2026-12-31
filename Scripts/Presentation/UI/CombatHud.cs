@@ -240,12 +240,13 @@ public partial class CombatHud : CanvasLayer
     public void SetGoal(string text, Isekai.Simulation.Combat.FightGoalState state)
     {
         _goal.Text = text;
-        _goal.Modulate = state switch
+        _goal.Visible = text.Length > 0;
+        _goal.AddThemeColorOverride("font_color", state switch
         {
             Isekai.Simulation.Combat.FightGoalState.Reached => new Color(0.66f, 0.95f, 0.72f),
             Isekai.Simulation.Combat.FightGoalState.Missed => new Color(0.72f, 0.72f, 0.76f),
             _ => new Color(1f, 0.87f, 0.55f),
-        };
+        });
     }
 
     /// <summary>
@@ -595,7 +596,12 @@ public partial class CombatHud : CanvasLayer
     {
         _goal = new Label { HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
         _goal.AddThemeFontSizeOverride("font_size", 19);
-        AddOutline(_goal);
+        // Sur fond sombre : sur l'herbe jaune, la consigne se perdait.
+        StyleBoxFlat plate = Flat(new Color(0.03f, 0.06f, 0.13f, 0.86f));
+        plate.SetCornerRadiusAll(4);
+        plate.ContentMarginLeft = plate.ContentMarginRight = 16;
+        plate.ContentMarginTop = plate.ContentMarginBottom = 5;
+        _goal.AddThemeStyleboxOverride("normal", plate);
         _goal.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
         _goal.OffsetTop = 168;
         _goal.GrowHorizontal = Control.GrowDirection.Both;

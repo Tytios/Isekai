@@ -189,8 +189,10 @@ public partial class ChestMenu : MenuWindow
 
         var tools = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         tools.AddThemeConstantOverride("separation", 10);
-        tools.AddChild(ItemText.Action("DÉPOSER LES MATÉRIAUX", StoreMaterials));
-        tools.AddChild(ItemText.Action($"RANGER PAR TYPE  ({InputActions.KeyOf(InputActions.SortBag)})", Sort));
+        Button materials = ItemText.Action("MATÉRIAUX", StoreMaterials);
+        materials.TooltipText = "Déposer tous les matériaux du sac.";
+        tools.AddChild(materials);
+        tools.AddChild(ItemText.Action($"TRIER  ({InputActions.KeyOf(InputActions.SortBag)})", Sort));
         _content.AddChild(tools);
 
         _detail = Line(message, "NoticeLabel", HorizontalAlignment.Center);

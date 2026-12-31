@@ -10,8 +10,8 @@
 
 [sub_resource type="Resource" id="o0"]
 script = ExtResource("c")
-Label = "CUEILLIR AVEC ELLE"
-Hint = "Il faut se baisser souvent."
+Label = "CUEILLIR"
+Hint = "Avec elle. Il faut se baisser souvent."
 Reply = "« Voilà. Un tiers pour toi, un tiers pour moi, un tiers pour elles. Elles comptent, vous savez. »"
 Stamina = -5
 Gets = ExtResource("i0")
@@ -19,7 +19,8 @@ GetsCount = 2
 
 [sub_resource type="Resource" id="o1"]
 script = ExtResource("c")
-Label = "LUI DEMANDER CE QU’ELLE A VU"
+Label = "NOUVELLES"
+Hint = "Lui demander ce qu’elle a vu."
 Reply = "« À cette heure-ci, tout le monde est encore où il a dormi. C’est là qu’on apprend des choses. »"
 Rumor = true
 

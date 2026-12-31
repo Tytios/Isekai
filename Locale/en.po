@@ -25501,3 +25501,729 @@ msgstr "browse Aubrée's stall"
 #: Hamlet
 msgid "voir l'étal du marchand"
 msgstr "browse the merchant's stall"
+
+msgid "Ton record : étage {0}."
+msgstr "Your record: floor {0}."
+
+msgid "ADRESSE IP"
+msgstr "IP ADDRESS"
+
+msgid "AIDER"
+msgstr "HELP OUT"
+
+msgid "AU DOS"
+msgstr "ON BACK"
+
+msgid "AU TRAVAIL"
+msgstr "GET TO WORK"
+
+msgid "AUTRE NOYAU"
+msgstr "OTHER CORE"
+
+msgid "Aller en chercher. Fatigant."
+msgstr "Go and fetch some. Tiring."
+
+msgid "Au maire, sans rien cacher."
+msgstr "To the mayor, hiding nothing."
+
+msgid "Avec elle, l’oreille contre la pierre."
+msgstr "With her, an ear against the stone."
+
+msgid "Avec elle. Il faut se baisser souvent."
+msgstr "With her. A lot of bending down."
+
+msgid "Bander la cheville. Il te faut un bandage."
+msgstr "Bandage the ankle. You need a bandage."
+
+msgid "Bien ficelé."
+msgstr "Neatly tied up."
+
+msgid "CAMELOTE  ·  {0}"
+msgstr "JUNK  ·  {0}"
+
+msgid "CE NOYAU ?"
+msgstr "THIS CORE?"
+
+msgid "CHERCHER"
+msgstr "SEARCH"
+
+msgid "COMMENCE UN RITUEL"
+msgstr "BEGINS A RITUAL"
+
+msgid "COMPTER"
+msgstr "COUNT"
+
+msgid "CONFIRMER"
+msgstr "CONFIRM"
+
+msgid "CONSEILS"
+msgstr "ADVICE"
+
+msgid "CONTRE : {0} (NIV. {1})"
+msgstr "AGAINST: {0} (LV. {1})"
+
+msgid "CUEILLIR"
+msgstr "PICK"
+
+msgid "Ce qu'ils ont vu en chemin."
+msgstr "What they saw along the way."
+
+msgid "Ce qui manque dans les villages, et où."
+msgstr "What the villages are short of, and where."
+
+msgid "Ce qui s'est passé ces jours-ci, en vers. Il en rajoute."
+msgstr "What happened these past days, in verse. Slightly exaggerated."
+
+msgid "Ce qui traîne. Ils ne reviendront peut-être pas."
+msgstr "What was left lying around. They may not come back."
+
+msgid "Choisir ton personnage, et partir."
+msgstr "Choose your character, and go."
+
+msgid "DE L'EAU"
+msgstr "WATER"
+
+msgid "DU CUIR"
+msgstr "LEATHER"
+
+msgid "DU SEL"
+msgstr "SALT"
+
+msgid "De quoi s’appuyer pour marcher. Il faut chercher un peu."
+msgstr "Something to lean on. Takes some searching."
+
+msgid "Demander ce qu'il a vu en route."
+msgstr "Ask what he saw on the road."
+
+msgid "Demander ce qui se passe par ici."
+msgstr "Ask what is going on around here."
+
+msgid "Demander comment est la route."
+msgstr "Ask how the road is."
+
+msgid "Donner la bourse, puis le suivre de loin."
+msgstr "Hand over the purse, then follow from afar."
+
+msgid "Donner {0} × {1} (tu en as {2}). Tu gagnes {3} XP de métier et {4}. Un par jour."
+msgstr "Give {0} × {1} (you have {2}). You earn {3} trade XP and {4}. One a day."
+
+msgid "Droit aux étages du dessous : ils changent à chaque sortie.{0}"
+msgstr "Straight to the floors below: they change every outing.{0}"
+
+msgid "DÉBITER"
+msgstr "CUT UP"
+
+msgid "DÉGAGER"
+msgstr "CLEAR"
+
+msgid "Déjà fait aujourd'hui. Demain, il manquera forcément autre chose."
+msgstr "Already done today. Tomorrow, something else is bound to be missing."
+
+msgid "Déposer tous les matériaux du sac."
+msgstr "Store every material in the bag."
+
+msgid "ENCORE"
+msgstr "AGAIN"
+
+msgid "ENSEMBLE"
+msgstr "TOGETHER"
+
+msgid "EXTRAIRE  ·  {0}"
+msgstr "EXTRACT  ·  {0}"
+
+msgid "En laisser sous la pierre. Il t’en faut."
+msgstr "Leave some under the stone. You need some."
+
+msgid "En plein combat, contre un mannequin, avec une arme prêtée."
+msgstr "Mid-fight, against a dummy, with a borrowed weapon."
+
+msgid "Frapper deux coups, puis deux."
+msgstr "Knock twice, then twice."
+
+msgid "FÂCHÉE ?"
+msgstr "STILL ANGRY?"
+
+msgid "GRAVER"
+msgstr "ENGRAVE"
+
+msgid "Ils descendent déjà avec toi."
+msgstr "They are already going down with you."
+
+msgid "Ils voyagent déjà avec toi."
+msgstr "They are already travelling with you."
+
+msgid "Indiquer ton feu. C’est de la lumière, au moins."
+msgstr "Point out your fire. It is light, at least."
+
+msgid "Jusqu'au matin."
+msgstr "Until morning."
+
+msgid "Jusqu'au soir."
+msgstr "Until evening."
+
+msgid "L'EMBAUCHER"
+msgstr "A JOB"
+
+msgid "L'ENTRÉE ?"
+msgstr "THE WAY IN?"
+
+msgid "L'INVITER"
+msgstr "INVITE"
+
+msgid "L'ÉPREUVE  ·  RANG {0}"
+msgstr "THE TRIAL  ·  RANK {0}"
+
+msgid "LA CAISSE"
+msgstr "THE CRATE"
+
+msgid "LA CARRIOLE"
+msgstr "THE CART"
+
+msgid "LA CHOPE"
+msgstr "THE MUG"
+
+msgid "LA FONDERIE"
+msgstr "THE FOUNDRY"
+
+msgid "LA FORGE"
+msgstr "THE FORGE"
+
+msgid "LA FOULE"
+msgstr "THE CROWD"
+
+msgid "LA GARDER"
+msgstr "KEEP IT"
+
+msgid "LA GUILDE"
+msgstr "THE GUILD"
+
+msgid "LA MAGIE"
+msgstr "MAGIC"
+
+msgid "LA MARQUER"
+msgstr "MARK IT"
+
+msgid "LA NUIT"
+msgstr "THE NIGHT"
+
+msgid "LA PLONGE  ·  GRATUIT"
+msgstr "WASHING UP  ·  FREE"
+
+msgid "LA PORTER"
+msgstr "CARRY IT"
+
+msgid "LA RETOURNER"
+msgstr "TURN IT ROUND"
+
+msgid "LA SUITE ?"
+msgstr "WHAT NEXT?"
+
+msgid "LA VÉRITÉ"
+msgstr "THE TRUTH"
+
+msgid "LAISSER"
+msgstr "LEAVE IT"
+
+msgid "LAISSER PARTIR"
+msgstr "LET GO"
+
+msgid "LE CARESSER"
+msgstr "STROKE"
+
+msgid "LE CRISTAL"
+msgstr "THE CRYSTAL"
+
+msgid "LE MALADROIT"
+msgstr "THE CLUMSY ONE"
+
+msgid "LE MOT"
+msgstr "THE NOTE"
+
+msgid "LE MÉTIER  ·  {0}"
+msgstr "THE TRADE  ·  {0}"
+
+msgid "LE NOIR"
+msgstr "THE DARK"
+
+msgid "LE PAQUET"
+msgstr "THE PARCEL"
+
+msgid "LE PERCEPTEUR"
+msgstr "THE COLLECTOR"
+
+msgid "LE REGISTRE"
+msgstr "THE REGISTER"
+
+msgid "LE RENARD"
+msgstr "THE FOX"
+
+msgid "LE SIGNAL ?"
+msgstr "THE SIGNAL?"
+
+msgid "LE SOIGNEUR"
+msgstr "THE HEALER"
+
+msgid "LE SUIVRE"
+msgstr "FOLLOW"
+
+msgid "LE VENT"
+msgstr "THE WIND"
+
+msgid "LE VENT ?"
+msgstr "THE WIND?"
+
+msgid "LE VOLER"
+msgstr "ROB"
+
+msgid "LES AUTRES ?"
+msgstr "THE OTHERS?"
+
+msgid "LES COUPS"
+msgstr "THE KNOCKING"
+
+msgid "LES GROUPES"
+msgstr "THE PARTIES"
+
+msgid "LES TRAVAUX"
+msgstr "THE WORKS"
+
+msgid "LES VAGUES"
+msgstr "THE WAVES"
+
+msgid "LEURS TASSES"
+msgstr "THEIR CUPS"
+
+msgid "La bourse, et expliquer."
+msgstr "The purse, and explain."
+
+msgid "La bourse, jusqu’au percepteur."
+msgstr "The purse, to the collector."
+
+msgid "La caisse et le mot."
+msgstr "The crate and the note."
+
+msgid "La carriole. Fatigant."
+msgstr "The cart. Tiring."
+
+msgid "La cinquantième. Long."
+msgstr "The fiftieth. Takes long."
+
+msgid "La lui dire."
+msgstr "Tell it."
+
+msgid "La lui rendre."
+msgstr "Give it back."
+
+msgid "Laisser la caisse où elle est."
+msgstr "Leave the crate where it is."
+
+msgid "Le Treize : au plus près de 13 sans le dépasser. Encore {0} partie(s) aujourd'hui."
+msgstr "Thirteen: get as close to 13 as you can without going over. {0} game(s) left today."
+
+msgid "Le dossier où le journal est rangé."
+msgstr "The folder where the journal is kept."
+
+msgid "Le lui donner, et rien d’autre."
+msgstr "Hand it over, and nothing else."
+
+msgid "Le lui montrer."
+msgstr "Show it."
+
+msgid "Le prendre. Cela vaut une petite fortune."
+msgstr "Take it. It is worth a small fortune."
+
+msgid "Le terrain d'essai : choisir une arme et un adversaire déjà croisé, sans rien risquer."
+msgstr "The proving ground: choose a weapon and a foe you have already met, at no risk."
+
+msgid "Les pierres. Un long travail : garde des forces."
+msgstr "The stones. Long work: save your strength."
+
+msgid "Les vendre. Le maître se paie dessus. Les plus grands ne se vendent pas : personne n'a de quoi les payer."
+msgstr "Sell them. The master takes a share. The greatest ones cannot be sold: nobody could afford them."
+
+msgid "Leur demander ce qu'ils ont vu plus loin."
+msgstr "Ask what they saw further in."
+
+msgid "Lui demander ce qu’elle a vu."
+msgstr "Ask her what she saw."
+
+msgid "Lui en donner. De quoi se faire un chausson."
+msgstr "Give some. Enough to make a slipper."
+
+msgid "Lui montrer une page remplie : {0}."
+msgstr "Show a completed page: {0}."
+
+msgid "L’EAU"
+msgstr "THE WATER"
+
+msgid "L’IMPÔT"
+msgstr "THE TAX"
+
+msgid "L’autre moitié du ciel."
+msgstr "The other half of the sky."
+
+msgid "M'ARRÊTER"
+msgstr "STOP"
+
+msgid "MATÉRIAUX"
+msgstr "MATERIALS"
+
+msgid "ME DÉSISTER"
+msgstr "WITHDRAW"
+
+msgid "MENTIR"
+msgstr "LIE"
+
+msgid "MES NOYAUX  ·  {0}"
+msgstr "MY CORES  ·  {0}"
+
+msgid "MOITIÉ PERDUE"
+msgstr "HALF LOST"
+
+msgid "MONTER"
+msgstr "CLIMB UP"
+
+msgid "Montrer {0} × {1}. Niveau {2} du métier (tu es au {3}). On ne demandera pas qui l'a faite."
+msgstr "Show {0} × {1}. Trade level {2} (you are at {3}). Nobody will ask who made it."
+
+msgid "MÉDITER ({0})"
+msgstr "MEDITATE ({0})"
+
+msgid "NE PAS PAYER ?"
+msgstr "NOT PAY?"
+
+msgid "NON MERCI"
+msgstr "NO THANKS"
+
+msgid "NOUVELLES"
+msgstr "NEWS"
+
+msgid "Ne rien dire de ce que tu as trouvé."
+msgstr "Say nothing of what you found."
+
+msgid "OFFRANDE"
+msgstr "OFFERING"
+
+msgid "OUVRIR"
+msgstr "OPEN"
+
+msgid "OÙ ?"
+msgstr "WHERE?"
+
+msgid "PARTAGER"
+msgstr "SHARE"
+
+msgid "PASSER"
+msgstr "SKIP"
+
+msgid "POURQUOI ?"
+msgstr "WHY?"
+
+msgid "PRENDRE"
+msgstr "TAKE"
+
+msgid "Parier sur celui {0}. Le plus de coups placés l'emporte ; à égalité, on te rend ta mise."
+msgstr "Bet on the one {0}. Most blows landed wins; on a tie, you get your stake back."
+
+msgid "Partir à sa recherche. Fatigant."
+msgstr "Go looking for it. Tiring."
+
+msgid "Plus d'essai aujourd'hui."
+msgstr "No more tries today."
+
+msgid "Pour le dépeceur : la charrette de la guilde l'emporte. Elle t'attendra dans sa salle, au fond du hall."
+msgstr "For the knacker: the guild cart takes it away. It will be waiting in his room, at the back of the hall."
+
+msgid "Proposer de vider la carriole d’abord. Plus long, mais personne ne se fait mal."
+msgstr "Suggest emptying the cart first. Slower, but nobody gets hurt."
+
+msgid "REDRESSER"
+msgstr "SET UPRIGHT"
+
+msgid "REMÈDES"
+msgstr "REMEDIES"
+
+msgid "RENDRE"
+msgstr "GIVE BACK"
+
+msgid "RENDRE  ·  {0}"
+msgstr "GIVE BACK  ·  {0}"
+
+msgid "REPARTIR"
+msgstr "WALK AWAY"
+
+msgid "RITUEL {0} / {1}  ·  BLESSE-LE"
+msgstr "RITUAL {0} / {1}  ·  WOUND IT"
+
+msgid "Record : {0}."
+msgstr "Record: {0}."
+
+msgid "Regarder encore un peu, et t’en aller."
+msgstr "Watch a little longer, and leave."
+
+msgid "Remettre la carte à l’endroit, sans un mot."
+msgstr "Turn the map the right way up, without a word."
+
+msgid "Remettre les touches d'origine."
+msgstr "Restore the original keys."
+
+msgid "Rendre le papier d'une quête : il retourne au tableau."
+msgstr "Hand back a quest paper: it returns to the board."
+
+msgid "Reprendre celle du maire."
+msgstr "Take back the mayor's."
+
+msgid "Ressortir avant la fin est permis. Mais derrière toi, ils se réinstallent."
+msgstr "You may leave before the end. But behind you, they settle back in."
+
+msgid "RÉPARER"
+msgstr "REPAIR"
+
+msgid "RÉPONDRE"
+msgstr "ANSWER"
+
+msgid "RÉTABLIR"
+msgstr "RESTORE"
+
+msgid "RÉUNIR"
+msgstr "MERGE"
+
+msgid "S'ENTRAÎNER"
+msgstr "TRAIN"
+
+msgid "SE REPOSER"
+msgstr "REST"
+
+msgid "SOIGNER"
+msgstr "TREAT"
+
+msgid "SOIGNER  ·  1 BANDAGE"
+msgstr "TREAT  ·  1 BANDAGE"
+
+msgid "SOUPE"
+msgstr "SOUP"
+
+msgid "Sauter la formation. Tu reçois tout de suite l'épée et la tenue de départ."
+msgstr "Skip the training. You get the starting sword and outfit right away."
+
+msgid "Suivre la carriole. Ne t'éloigne pas à plus de {0} pas : sans toi, la carriole est seule."
+msgstr "Follow the cart. Stay within {0} paces: without you, it is alone."
+
+msgid "T'ASSEOIR"
+msgstr "SIT DOWN"
+
+msgid "T'EN MÊLER"
+msgstr "JOIN IN"
+
+msgid "TA TASSE"
+msgstr "YOUR CUP"
+
+msgid "TA TROUVAILLE"
+msgstr "YOUR FIND"
+
+msgid "TAMPONNER  ·  RANG {0}"
+msgstr "GET STAMPED  ·  RANK {0}"
+
+msgid "TE TAIRE"
+msgstr "STAY SILENT"
+
+msgid "TERMINÉ"
+msgstr "DONE"
+
+msgid "TES ÉCAILLES"
+msgstr "YOUR SCALES"
+
+msgid "TON CAMP"
+msgstr "YOUR CAMP"
+
+msgid "TON TRAVAIL"
+msgstr "YOUR WORK"
+
+msgid "TOUT DIRE"
+msgstr "TELL ALL"
+
+msgid "TOUT DONNER  ·  {0}"
+msgstr "GIVE ALL  ·  {0}"
+
+msgid "TOUT DÉPOSER"
+msgstr "STORE ALL"
+
+msgid "TOUT GARDER"
+msgstr "KEEP ALL"
+
+msgid "TOUT LE MONDE"
+msgstr "EVERYONE"
+
+msgid "TOUT PRENDRE"
+msgstr "TAKE ALL"
+
+msgid "TOUT VENDRE"
+msgstr "SELL ALL"
+
+msgid "TOUT À TOI"
+msgstr "ALL YOURS"
+
+msgid "TRIER"
+msgstr "SORT"
+
+msgid "TRIER  ({0})"
+msgstr "SORT  ({0})"
+
+msgid "Tout vendre d'un coup : {0} bricoles qui ne servent à rien d'autre."
+msgstr "Sell it all at once: {0} trinkets with no other use."
+
+msgid "UN LIT  ·  {0}"
+msgstr "A BED  ·  {0}"
+
+msgid "UN QUARTIER"
+msgstr "ONE QUARTER"
+
+msgid "UN SERVICE ?"
+msgstr "A FAVOUR?"
+
+msgid "UNE BRANCHE"
+msgstr "A BRANCH"
+
+msgid "UNE CHAMBRE"
+msgstr "A ROOM"
+
+msgid "UNE CHANSON"
+msgstr "A SONG"
+
+msgid "UNE POMME ?"
+msgstr "AN APPLE?"
+
+msgid "UNE SIESTE"
+msgstr "A NAP"
+
+msgid "UNE TOURNÉE  ·  {0}"
+msgstr "A ROUND  ·  {0}"
+
+msgid "Un moment, au calme. Il n’y a pas de mal à ça."
+msgstr "A quiet moment. No harm in that."
+
+msgid "Une ration. Il t’en faut une."
+msgstr "A ration. You need one."
+
+msgid "VIDER"
+msgstr "EMPTY IT"
+
+msgid "VOYAGER"
+msgstr "TRAVEL"
+
+msgid "VOYAGER  ·  {0}"
+msgstr "TRAVEL  ·  {0}"
+
+msgid "qui a bousculé l'autre"
+msgstr "who shoved the other"
+
+msgid "qui a perdu sa chope"
+msgstr "who lost the mug"
+
+msgid "si tu bats le maître"
+msgstr "if you beat the master"
+
+msgid "si tu ressors"
+msgstr "if you walk out"
+
+msgid "si tu tombes"
+msgstr "if you fall"
+
+msgid "{0}\nPV {1} %{2}"
+msgstr "{0}\nHP {1} %{2}"
+
+msgid "{0} : c'est permis, elle rejoint tes armes."
+msgstr "{0}: it is allowed, it joins your weapons."
+
+msgid "{0} : elle était à {1}. +8 points de rang, et le village s'en souviendra."
+msgstr "{0}: it belonged to {1}. +8 rank points, and the village will remember."
+
+msgid "{0} : tu en as déjà une."
+msgstr "{0}: you already have one."
+
+msgid "{0} Tous les PV, toute l'endurance et le noyau de mana."
+msgstr "{0} All HP, all stamina and the mana core."
+
+msgid "Rituel : {0} au prochain tour. Blesse {1} !"
+msgstr "Ritual: {0} next turn. Wound {1}!"
+
+msgid "Rituel : {0} dans {1} tours. Blesse {2} !"
+msgstr "Ritual: {0} in {1} turns. Wound {2}!"
+
+msgid "{0} bête(s)"
+msgstr "{0} beast(s)"
+
+msgid "{0} noyau(x). Entier, sans une fêlure. C'est ce qu'il faut pour graver."
+msgstr "{0} core(s). Whole, without a crack. Just what engraving needs."
+
+msgid "{0} quartier(s)"
+msgstr "{0} quarter(s)"
+
+msgid "{0}. Tu gardes les parties de valeur. La guilde en prend une sur cinq."
+msgstr "{0}. You keep the valuable parts. The guild takes one in five."
+
+msgid "{0}Des groupes de plus en plus durs, tirés de ce que tu connais. Une courte pause entre deux."
+msgstr "{0}Tougher and tougher groups, drawn from what you know. A short break between two."
+
+msgid "« Ce n’est pas le vent ? »"
+msgstr "“Isn't it the wind?”"
+
+msgid "« Ce sont des écailles de pin. »"
+msgstr "“Those are pine cone scales.”"
+
+msgid "« C’était le vent. »"
+msgstr "“It was the wind.”"
+
+msgid "« Elle a gardé ta tasse. »"
+msgstr "“She kept your cup.”"
+
+msgid "« Et si vous ne payiez pas ? »"
+msgstr "“What if you didn't pay?”"
+
+msgid "« Il cherche du travail. »"
+msgstr "“He is looking for work.”"
+
+msgid "« Il vient souper demain. »"
+msgstr "“He is coming to supper tomorrow.”"
+
+msgid "« Les nagas sont contentes. »"
+msgstr "“The nagas are pleased.”"
+
+msgid "« On règle ça dehors ! » Un combat à mains nues, derrière la taverne. Personne n'en meurt ; on a mal, et on en parle."
+msgstr "“Outside, now!” A bare-knuckle fight behind the tavern. Nobody dies of it; it hurts, and people talk."
+
+msgid "« Où l’as-tu vu pour la dernière fois ? »"
+msgstr "“Where did you last see him?”"
+
+msgid "« Par où peut-on entrer ? »"
+msgstr "“Where can we get in?”"
+
+msgid "« Pourquoi tu n’as pas écrit ? »"
+msgstr "“Why didn't you write?”"
+
+msgid "« Qui connaît ce signal ? »"
+msgstr "“Who knows that signal?”"
+
+msgid "« Qui étaient les autres ? »"
+msgstr "“Who were the others?”"
+
+msgid "« Tu as gardé leurs tasses. »"
+msgstr "“You kept their cups.”"
+
+msgid "« Tu avais quelque chose à me demander ? »"
+msgstr "“Was there something you wanted to ask me?”"
+
+msgid "« Tu lui en veux encore ? »"
+msgstr "“Are you still angry with him?”"
+
+msgid "À CHEVAL"
+msgstr "ON HORSEBACK"
+
+msgid "À PIED"
+msgstr "ON FOOT"
+
+msgid "À côté du cocher. La carriole fait la route. Reste sur tes gardes."
+msgstr "Next to the driver. The cart does the travelling. Stay on your guard."
+
+msgid "ÉCOUTER"
+msgstr "LISTEN"

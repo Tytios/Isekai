@@ -341,7 +341,10 @@ Deux chemins : l'arme de fortune (épieu durci, lance de silex, épieu de veneur
 - **Sens horaire** : une attaque ou une compétence qui doit choisir entre plusieurs ennemis prend le premier à partir de midi, dans le sens des aiguilles d'une montre.
 - **Coup préparé** : il part au premier ennemi qui vient au contact ; sinon, juste avant que le héros reprenne la main, sur celui qui y est encore.
 - **Une bête a du bon sens** : au contact, un loup mord. Il ne recule pas pour hurler, sauf pour couvrir sa fuite.
+  De loin, il peut hurler avant de venir au corps à corps (31/12/2026, confirmé par l'auteur).
 - **Bondir** : dans le dos d'un ennemi qui n'a rien vu, E fait bondir le héros sur lui et ouvre le combat par surprise.
+  C'est un vrai saut (31/12/2026, geste `Sneak_Leap`) : il se ramasse, s'élance l'arme haute, et le combat s'ouvre quand elle
+  s'abat. Sous terre aussi.
 
 ### 7.2 Expérience et évolution des cartes (décidé)
 
@@ -747,6 +750,7 @@ Un combat simple reste le plus courant. Le but vient de la situation, jamais d'u
 - **Tenir** : une meute trop forte lâche prise si l'on tient quatre tours.
 - **Protéger** : un marchand attaqué sur la route est sur le terrain, et les ennemis le visent aussi.
 - **Rituel** : un gobelin sorcier appelle une bête ; le blesser le retarde.
+  Annoncé dès le début du combat (31/12/2026) : vue rapprochée, « COMMENCE UN RITUEL », et le compte des tours sous son nom.
 - **Chez Hilda, le terrain d'essai** : n'importe quelle arme contre un monstre déjà rencontré, seul ou à plusieurs, ou une série de dix
   vagues avec un record. Ni usure, ni risque, ni butin. Elle montre aussi comment changer d'arme en plein combat.
 - Règles : `FightGoal`, `CombatSession.Goals`.

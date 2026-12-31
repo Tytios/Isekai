@@ -53,7 +53,7 @@ public partial class MeditationMenu : MenuWindow
         _help.CustomMinimumSize = new Vector2(760, 84);
         _help.VerticalAlignment = VerticalAlignment.Center;
         Box.AddChild(_help);
-        _start = new Button { Text = "FERMER LES YEUX", CustomMinimumSize = new Vector2(320, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter }.WithGlyph();
+        _start = new Button { Text = "MÉDITER", CustomMinimumSize = new Vector2(320, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter }.WithGlyph();
         _start.Pressed += Begin;
         Box.AddChild(_start);
     }
@@ -105,7 +105,7 @@ public partial class MeditationMenu : MenuWindow
         _facts.Text = $"MANA {_magic.Mana} / {_magic.MaxMana}  ·  NOYAU {_magic.Progress} / {_magic.NextStep}  ·  MAGIE NIV. {_magic.Level}" + (_magic.NextLevelXp is { } next ? $" ({_magic.Xp} / {next} XP)" : string.Empty);
         string? refusal = _refusal();
         _start.Disabled = left == 0 || refusal is not null;
-        _start.Text = left == 0 ? "L'ESPRIT EST SATURÉ" : $"FERMER LES YEUX ({left})";
+        _start.Text = left == 0 ? "L'ESPRIT EST SATURÉ" : $"MÉDITER ({left})";
         _help.Text = message ?? refusal ?? (left == 0
             ? "Ton esprit bourdonne : plus rien n'y entre aujourd'hui. Dors, et reviens demain."
             : $"Tiens {InputActions.KeyOf(InputActions.EndTurn)} (ou le clic) pour inspirer, relâche pour expirer. Garde ton cercle dans la bande de lumière. " + (_magic.CanGrow(_day()) ? "Ton noyau peut encore grandir aujourd'hui." : "Ton noyau a assez grandi pour aujourd'hui ; méditer le remplit encore."));

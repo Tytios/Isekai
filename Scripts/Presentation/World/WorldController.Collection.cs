@@ -44,7 +44,7 @@ public partial class WorldController
         // Rien à montrer : elle n'en parle pas. Le bestiaire dit à qui porter une page pleine.
         if (PagesToShow.FirstOrDefault() is { } page)
         {
-            yield return new MenuChoice("LUI MONTRER UNE PAGE DE TA COLLECTION", () => ShowPage(page), true, page.Title);
+            yield return new MenuChoice("COLLECTION", () => ShowPage(page), true, $"Lui montrer une page remplie : {page.Title}.");
         }
     }
 

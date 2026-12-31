@@ -193,7 +193,7 @@ public partial class WorldController
         {
             _choiceMenu.Open(MonsterDisplayName(carcass.Species), "Trop gros pour toi, et pour ton couteau. Le dépeceur de la guilde, lui, a la table qu'il faut.", () => new List<MenuChoice>
             {
-                new("LA MARQUER POUR LE DÉPECEUR", () => MarkForKnacker(_carcasses.Contains(carcass) ? carcass : carcass with { Quarters = 0 }), _carcasses.Contains(carcass), "La charrette de la guilde l'emporte. Elle t'attendra dans sa salle, au fond du hall."),
+                new("LA MARQUER", () => MarkForKnacker(_carcasses.Contains(carcass) ? carcass : carcass with { Quarters = 0 }), _carcasses.Contains(carcass), "Pour le dépeceur : la charrette de la guilde l'emporte. Elle t'attendra dans sa salle, au fond du hall."),
             });
             return;
         }
@@ -207,9 +207,9 @@ public partial class WorldController
             double alone = Butchery.YieldAlone(_crafts.Level(Profession.Butcher));
             return new List<MenuChoice>
             {
-                new("PRENDRE UN QUARTIER", () => TakeQuarters(Now(), 1), now.Quarters > 0, After(1)),
+                new("UN QUARTIER", () => TakeQuarters(Now(), 1), now.Quarters > 0, After(1)),
                 new($"TOUT PRENDRE  ·  {now.Quarters * each:0} KG", () => TakeQuarters(Now(), Now().Quarters), now.Quarters > 1, After(now.Quarters)),
-                new("DÉMANTELER SUR PLACE", () => DismantleHere(Now()), now.Quarters > 0 && alone > 0, alone > 0 ? $"Tu en tires {alone * 100:0} % de ce qu'en ferait la guilde, et rien à porter." : $"Il faut être boucher de niveau {Butchery.AloneLevel}."),
+                new("DÉMANTELER", () => DismantleHere(Now()), now.Quarters > 0 && alone > 0, alone > 0 ? $"Tu en tires {alone * 100:0} % de ce qu'en ferait la guilde, et rien à porter." : $"Il faut être boucher de niveau {Butchery.AloneLevel}."),
             };
         });
     }
@@ -450,11 +450,11 @@ public partial class WorldController
         _choiceMenu.Open("L'écurie", _ownsHorse ? "Ton cheval mâche quelque chose qui n'était pas à lui. Il a l'air content." : "Une jument te regarde comme si elle avait déjà décidé pour vous deux.", () => _ownsHorse
             ? new List<MenuChoice>
             {
-                new("LUI FLATTER L'ENCOLURE", () => "Il souffle dans ton cou. C'est chaud, et un peu humide."),
+                new("LE CARESSER", () => "Il souffle dans ton cou. C'est chaud, et un peu humide."),
             }
             : new List<MenuChoice>
             {
-                new($"ACHETER LE CHEVAL  ·  {Coins.Text(price).ToUpperInvariant()}", BuyHorse, _purse.Copper >= price, $"Plus rapide, plus endurant à la course, et {saddle:0} kg de sacoches. Il t'attend à la sortie du village."),
+                new($"ACHETER  ·  {Coins.Text(price).ToUpperInvariant()}", BuyHorse, _purse.Copper >= price, $"Plus rapide, plus endurant à la course, et {saddle:0} kg de sacoches. Il t'attend à la sortie du village."),
             }, "banner_village");
     }
 

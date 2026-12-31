@@ -61,7 +61,7 @@ public partial class WorldController
             {
                 Help(brawl.SideA, brawl.SideB),
                 Help(brawl.SideB, brawl.SideA),
-                new("TAPER SUR TOUT LE MONDE", () => JoinBrawl(brawl, brawl.SideA, new Melee(brawl.SideB, Helped: false)), true, "Chacun pour soi. Ils se taperont dessus aussi, et tout le butin est pour toi."),
+                new("TOUT LE MONDE", () => JoinBrawl(brawl, brawl.SideA, new Melee(brawl.SideB, Helped: false)), true, "Chacun pour soi. Ils se taperont dessus aussi, et tout le butin est pour toi."),
             });
     }
 
@@ -172,8 +172,8 @@ public partial class WorldController
 
             _choiceMenu.Open("Il lâche son arme", words.Text, () => new List<MenuChoice>
             {
-                new("LE LAISSER PARTIR", () => Say(true), true, "Le combat s'arrête là. Reste à savoir s'il dit vrai."),
-                new("NE PAS L'ÉCOUTER", () => Say(false), true, "Il se battra jusqu'au bout."),
+                new("LAISSER PARTIR", () => Say(true), true, "Le combat s'arrête là. Reste à savoir s'il dit vrai."),
+                new("CONTINUER", () => Say(false), true, "Il se battra jusqu'au bout."),
             }, mustChoose: true);
             if (!await answer.Task)
             {

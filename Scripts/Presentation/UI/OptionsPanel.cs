@@ -171,13 +171,13 @@ public partial class OptionsPanel : VBoxContainer
         box.AddChild(new SectionTitle("JOURNAL DE PARTIE"));
         AddSwitch(box, "NOTER MA PARTIE", settings.Journal, settings.SetJournal)
             .TooltipText = "Le jeu note le temps de chaque étape, tes combats et tes cartes, dans un fichier de cet ordinateur. Rien n'est envoyé.";
-        AddButton(box, "OUVRIR LE DOSSIER DU JOURNAL", () =>
+        AddButton(box, "OUVRIR", () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
             string folder = World.WorldController.JournalFolder;
             System.IO.Directory.CreateDirectory(folder);
             OS.ShellOpen(folder);
-        });
+        }).TooltipText = "Le dossier où le journal est rangé.";
         return box;
     }
 
@@ -404,12 +404,12 @@ public partial class OptionsPanel : VBoxContainer
         box.AddChild(scroll);
         _message = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(0, 18) };
         box.AddChild(_message);
-        AddButton(box, "RÉTABLIR LES TOUCHES", () =>
+        AddButton(box, "RÉTABLIR", () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
             settings.ResetKeys();
             _message.Text = "Touches d'origine rétablies.";
-        });
+        }).TooltipText = "Remettre les touches d'origine.";
         return box;
     }
 

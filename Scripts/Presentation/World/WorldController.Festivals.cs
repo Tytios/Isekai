@@ -186,7 +186,7 @@ public partial class WorldController
     {
         if (FeastNow is { } feast && villager.Data.Id == feast.Merchant?.Id)
         {
-            yield return new MenuChoice("VOIR CE QU'IL Y A DANS LA CARRIOLE", () =>
+            yield return new MenuChoice("LA CARRIOLE", () =>
             {
                 OpenFeastGoods(villager, feast);
                 return null;
@@ -235,7 +235,7 @@ public partial class WorldController
         _choiceMenu.Open($"{feast.Name} · la grande table", "Quelqu'un se pousse pour te faire une place. Personne ne demande qui tu es, tout le monde le sait.", () => feast.Dishes.Select(dish =>
         {
             string effects = string.Join("  ·  ", new[] { ItemText.Stats(dish.ToMeal().Stats), dish.Fatigue < 1f ? $"Fatigue −{Mathf.RoundToInt((1f - dish.Fatigue) * 100f)} %" : string.Empty }.Where(e => e.Length > 0));
-            return new MenuChoice($"{dish.Name.ToUpperInvariant()}  ·  {Coins.Text(dish.Price).ToUpperInvariant()}\n{effects}", () => Eat(dish, dish.Price), _purse.Copper >= dish.Price && ActiveMeal?.Id != dish.Id, dish.Description);
+            return new MenuChoice($"{dish.Name.ToUpperInvariant()}  ·  {Coins.Text(dish.Price).ToUpperInvariant()}", () => Eat(dish, dish.Price), _purse.Copper >= dish.Price && ActiveMeal?.Id != dish.Id, $"{effects}\n{dish.Description}") { Glyph = "food" };
         }).ToList(), "banner_village");
     }
 
@@ -256,11 +256,11 @@ public partial class WorldController
             FestivalSave now = FeastPage;
             return new List<MenuChoice>
             {
-                new(now.Tries >= FairTries ? "PLUS D'ESSAI AUJOURD'HUI" : $"JOUER  ·  {Coins.Text(FairPrice).ToUpperInvariant()}", () =>
+                new(now.Tries >= FairTries ? "TERMINÉ" : $"JOUER  ·  {Coins.Text(FairPrice).ToUpperInvariant()}", () =>
                 {
                     PlayFair(feast, beat);
                     return null;
-                }, now.Tries < FairTries && _purse.Copper >= FairPrice, $"Cinq coups. Essai {Math.Min(now.Tries + 1, FairTries)} sur {FairTries}. Le prix : {ItemName(feast.Prize)}."),
+                }, now.Tries < FairTries && _purse.Copper >= FairPrice, now.Tries >= FairTries ? "Plus d'essai aujourd'hui." : $"Cinq coups. Essai {Math.Min(now.Tries + 1, FairTries)} sur {FairTries}. Le prix : {ItemName(feast.Prize)}."),
             };
         }, "banner_village");
     }

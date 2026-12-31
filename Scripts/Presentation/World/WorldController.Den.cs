@@ -279,6 +279,17 @@ public partial class WorldController
             return;
         }
 
+        if (TickLeap(delta))
+        {
+            // En plein bond, rien ni personne ne l'arrête : la salle réagit quand il retombe.
+            if (_combat is null)
+            {
+                CarryLight(den);
+            }
+
+            return;
+        }
+
         FollowPointer();
         Vector3 desired = DesiredVelocity();
         float change = desired.LengthSquared() >= _heroVelocity.LengthSquared() ? HeroAcceleration : HeroBraking;
@@ -428,7 +439,7 @@ public partial class WorldController
                 man.View.FaceTowards(den.At(post.At + DenPlan.Forward(post.LooksAt(_time))));
             }
 
-            if (!safe && distance < ContactReach && HeroMoving && Mathf.Abs(Flat2(_heroVelocity).AngleTo(Flat2(-toHero))) < 1f)
+            if (!safe && _leap is null && distance < ContactReach && HeroMoving && Mathf.Abs(Flat2(_heroVelocity).AngleTo(Flat2(-toHero))) < 1f)
             {
                 FightRoom(man, surprise: true);
                 return;
@@ -611,7 +622,7 @@ public partial class WorldController
 
         if (_denAlarm is null && _guards.Where(g => Gap(g.Man) < SneakReach).OrderBy(g => Gap(g.Man)).Select(g => g.Man).FirstOrDefault() is { } prey)
         {
-            return AttackOffer(prey, () => FightRoom(prey, surprise: _stamina.CanEngage));
+            return AttackOffer(prey, () => StrikeBelow(prey));
         }
 
         if (_denCleared && _hoard > 0 && den.Chest is { } chest && Flat2(chest.GlobalPosition - hero).Length() < 2.6f)

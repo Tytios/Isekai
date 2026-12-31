@@ -60,6 +60,8 @@ public static class Glyphs
         ["coin"] = "M6 16 A10 10 0 1 0 26 16 A10 10 0 1 0 6 16 M16 11 L20 16 L16 21 L12 16 Z",
         ["work"] = "M5 14 L16 5 L27 14 M8 12 V27 H24 V12 M13 27 V19 H19 V27",
         ["eye"] = "M3 16 Q16 3 29 16 Q16 29 3 16 Z M12.5 16 A3.5 3.5 0 1 0 19.5 16 A3.5 3.5 0 1 0 12.5 16",
+        ["dark"] = "M4 12 Q16 24 28 12 M8 18 L5 23 M16 20 V26 M24 18 L27 23",
+        ["water"] = "M16 4 Q25 15 25 20 A9 8 0 0 1 7 20 Q7 15 16 4 Z M12 20 Q12 24 16 24",
         ["shield"] = "M16 4 L27 8 Q27 22 16 28 Q5 22 5 8 Z",
         ["flee"] = "M19 5 V11 L13 16 L19 21 V27 M12 9 L5 16 L12 23 M27 5 V27",
         ["add"] = "M16 6 V26 M6 16 H26",
@@ -69,7 +71,13 @@ public static class Glyphs
     /// <summary>Premiers mots d'un bouton, et son signe. L'ordre compte : le premier qui convient l'emporte.</summary>
     private static readonly (string Starts, string Glyph)[] Verbs =
     {
-        ("FERMER LES YEUX", "eye"), ("FERMER", "close"), ("ANNULER", "close"), ("PLUS TARD", "wait"), ("PAS AUJOURD", "close"), ("GARDER", "check"), ("LA GARDER", "check"), ("FINALEMENT", "back"),
+        ("MÉDITER", "eye"), ("COLLECTION", "read"), ("TOUT GARDER", "check"), ("TOUT DÉPOSER", "chest"), ("MATÉRIAUX", "chest"), ("TOUT DONNER", "coin"), ("LE SOIGNEUR", "heal"), ("LA GUILDE", "work"), ("L'AUBERGE", "sleep"),
+        ("ENSEMBLE", "people"), ("NOUVELLES", "talk"), ("CONSEILS", "talk"), ("UNE CHANSON", "talk"), ("TAMPONNER", "paper"), ("L'ÉPREUVE", "fight"), ("LA CARRIOLE", "buy"), ("MARCHANDISES", "buy"), ("REMÈDES", "buy"), ("UNE TOURNÉE", "food"), ("JOUER", "dice"), ("TERMINÉ", "check"),
+        ("T'EN MÊLER", "fight"), ("LES SÉPARER", "people"), ("VOYAGER", "people"), ("CE NOYAU", "talk"), ("MES NOYAUX", "sell"), ("AUTRE NOYAU", "swap"), ("AU TRAVAIL", "craft"), ("À CHEVAL", "walk"), ("À PIED", "walk"), ("LE MÉTIER", "craft"), ("TON TRAVAIL", "craft"), ("AIDER", "people"),
+        ("PASSER", "play"), ("S'ENTRAÎNER", "fight"), ("NON MERCI", "close"), ("LA MARQUER", "hook"), ("UN QUARTIER", "take"), ("LE CARESSER", "heal"), ("UNE CHAMBRE", "sleep"), ("SOUPE", "food"), ("TOUT LE MONDE", "fight"), ("LAISSER PARTIR", "leave"), ("LE VOLER", "coin"),
+        ("CONTRE", "fight"), ("ARME", "sword"), ("LES VAGUES", "fight"), ("LA PLONGE", "water"), ("CAMELOTE", "junk"), ("RESTER", "close"), ("OUVRIR", "chest"), ("RÉTABLIR", "back"), ("MAIN GAUCHE", "sword"), ("AU DOS", "shield"), ("TRIER", "sort"), ("RÉUNIR", "sort"), ("SÉPARER", "swap"),
+        ("ENCORE", "dice"), ("M'ARRÊTER", "check"), ("LAISSER", "leave"), ("ON Y VA", "play"), ("PAS MAINTENANT", "close"), ("REMONTER", "walk"), ("LE REGISTRE", "paper"), ("LA FORGE", "craft"), ("LA FONDERIE", "craft"), ("LA MAGIE", "skill"), ("LES GROUPES", "people"),
+        ("OFFRANDE", "coin"), ("T'ASSEOIR", "sleep"), ("FERMER", "close"), ("ANNULER", "close"), ("PLUS TARD", "wait"), ("PAS AUJOURD", "close"), ("GARDER", "check"), ("LA GARDER", "check"), ("FINALEMENT", "back"),
         ("PARTIR", "leave"), ("QUITTER", "leave"), ("MENU PRINCIPAL", "leave"), ("ME DÉSISTER", "close"), ("RETOUR", "back"), ("REVENIR", "back"),
         ("DORMIR", "sleep"), ("OÙ DORMIR", "sleep"), ("UN LIT", "sleep"), ("SE REPOSER", "sleep"), ("LOUER", "sleep"), ("MÉTIERS", "craft"), ("FABRIQUER", "craft"), ("AMÉLIORER", "craft"), ("GRAVER", "craft"), ("MONTRER TON TRAVAIL", "craft"),
         ("TOUT RÉPARER", "repair"), ("FAIRE RÉPARER", "repair"), ("RÉPARER", "repair"), ("ENTRETENIR", "repair"),

@@ -362,17 +362,17 @@ public partial class WorldController
             bool escorting = Escorts(party);
             var choices = new List<MenuChoice>
             {
-                new MenuChoice("DEMANDER DES NOUVELLES", () => PartyNews(party)),
+                new MenuChoice("NOUVELLES", () => PartyNews(party), true, "Ce qu'ils ont vu en chemin."),
                 new MenuChoice(
-                    escorting ? "ILS VOYAGENT DÉJÀ AVEC TOI" : cross ? "ILS NE VOYAGERONT PAS AVEC TOI" : $"VOYAGER ENSEMBLE  ·  {Coins.Text(price).ToUpperInvariant()}",
+                    escorting || cross ? "VOYAGER" : $"VOYAGER  ·  {Coins.Text(price).ToUpperInvariant()}",
                     () => HireParty(party.Data.Name) ?? "« Reviens quand ta bourse sera plus lourde. »",
                     !escorting && !cross && !party.Busy && !IsGuest && _purse.Copper >= price,
-                    cross ? "Ils n'ont pas oublié. Panser leurs blessés serait un début." : "Le groupe marche derrière toi et combat à tes côtés pendant dix minutes."),
+                    escorting ? "Ils voyagent déjà avec toi." : cross ? "Ils n'ont pas oublié. Panser leurs blessés serait un début." : "Le groupe marche derrière toi et combat à tes côtés pendant dix minutes."),
             };
             if (IsHurt(party) && !party.Busy)
             {
                 bool dressing = _itemsById.Values.Any(i => i.IsDressing && _inventory.Count(i.Id) > 0);
-                choices.Add(new MenuChoice("PANSER LEURS BLESSÉS  ·  1 BANDAGE", () => TendParty(party), dressing, dressing ? "Ils se battront mieux, et se souviendront de toi." : "Il te faudrait un bandage."));
+                choices.Add(new MenuChoice("SOIGNER  ·  1 BANDAGE", () => TendParty(party), dressing, dressing ? "Ils se battront mieux, et se souviendront de toi." : "Il te faudrait un bandage."));
             }
 
             return choices;
@@ -448,16 +448,15 @@ public partial class WorldController
         _heroView.FaceTowards(monster.View.GlobalPosition);
         // Déjà repéré et chargé : c'est le contact qui décidera, et l'initiative est à qui s'est lancé le premier.
         bool hunted = monster.Awareness.Alerted && TemperOf(monster) == Temperament.Aggressive;
-        if (!hunted && Flat2(monster.View.GlobalPosition - _heroView.GlobalPosition).Length() < (_crouching ? SneakReach : AttackReach) && Clash(monster, first: true))
-        {
-            return;
-        }
-
         if (_crouching && !monster.Awareness.Alerted)
         {
-            // La touche est l'attaque, pas une promenade : il bondit, et la bête n'a plus le temps de se retourner.
+            // La touche est l'attaque, pas une promenade : il s'élance, saute, et la bête n'a plus le temps de se retourner.
             _pounced = monster;
             _pounceUntil = _time + PounceSeconds;
+        }
+        else if (!hunted && Flat2(monster.View.GlobalPosition - _heroView.GlobalPosition).Length() < (_crouching ? SneakReach : AttackReach) && Clash(monster, first: true))
+        {
+            return;
         }
 
         WalkTo(monster.View.GlobalPosition, null, monster);
@@ -471,4 +470,124 @@ public partial class WorldController
     private double _pounceUntil;
 
     private bool Pouncing => _pounced is not null && _time < _pounceUntil && _chased == _pounced;
+
+    private const string LeapClip = "Sneak_Leap";
+
+    /// <summary>De là, un seul saut suffit ; de plus loin, il court d'abord.</summary>
+    private const float LeapReach = 4.2f;
+    private const float LeapHeight = 0.55f;
+
+    /// <summary>Il se ramasse, puis quitte le sol : à caler sur le geste (Tools/blender/combats.py, « Sneak_Leap »).</summary>
+    private const float LeapGather = 0.16f;
+    private const float LeapAirborne = 0.40f;
+
+    /// <summary>Le temps de voir le coup porter, avant que la vue ne change pour le combat.</summary>
+    private const float LeapImpact = 0.16f;
+
+    /// <summary>Le saut en cours : d'où il est parti, quand, et depuis combien de temps.</summary>
+    private (Vector3 From, double Since, float Age)? _leap;
+
+    /// <summary>Sous terre, c'est toute la salle qui se lève quand il retombe.</summary>
+    private bool _leapsBelow;
+
+    /// <summary>Le coup dans le dos, sous terre : le même saut que dehors, si l'on est accroupi.</summary>
+    private void StrikeBelow(WorldMonster man)
+    {
+        if (!_crouching || !_stamina.CanEngage || man.Awareness.Alerted)
+        {
+            FightRoom(man, surprise: _stamina.CanEngage);
+            return;
+        }
+
+        StopWalking();
+        _pounced = man;
+        _leapsBelow = true;
+        Spring(_heroView.GlobalPosition);
+    }
+
+    private void Spring(Vector3 from)
+    {
+        _leap = (from, _time, 0f);
+        _heroVelocity = Vector3.Zero;
+        // L'arme sort pendant qu'il se ramasse : c'est elle qui s'abat.
+        _heroView.Armed = true;
+        _heroView.Airborne = true;
+        _ = _heroView.PlayAction(LeapClip);
+        Game.Instance.Audio.Play(Sfx.SwingLight);
+    }
+
+    /// <summary>Le sol sous ce point : celui du souterrain, ou celui du monde.</summary>
+    private Vector3 Footing(Vector3 point) => _den is { } den ? den.At(den.On(point)) : Grid.OnGround(point);
+
+    /// <summary>
+    /// Une image du bond sur la proie (<see cref="_pounced"/>) : il se ramasse, saute, et le combat commence quand il
+    /// retombe. Vrai tant que c'est lui, et non la marche, qui déplace le héros.
+    /// </summary>
+    private bool TickLeap(float delta)
+    {
+        if (_pounced is not { } prey || (_leap is null && !Pouncing))
+        {
+            return false;
+        }
+
+        Vector3 at = _heroView.GlobalPosition;
+        if (!IsInstanceValid(prey.View) || prey.Busy || (_leapsBelow ? _guards.All(g => g.Man != prey) : !_monsters.Contains(prey)) || (_leap is { } old && _time - old.Since > PounceSeconds))
+        {
+            // Quelqu'un d'autre l'a prise : il retombe là où il est.
+            _leap = null;
+            _pounced = null;
+            _leapsBelow = false;
+            _heroView.Airborne = false;
+            _heroView.Armed = false;
+            _heroView.GlobalPosition = Footing(at);
+            return false;
+        }
+
+        Vector3 way = (prey.View.GlobalPosition - at) with { Y = 0f };
+        if (_leap is null)
+        {
+            if (way.Length() > LeapReach || !ClearLine(at, prey.View.GlobalPosition - (way.Normalized() * ContactReach * 0.7f), new HashSet<HexCoord>()))
+            {
+                return false;
+            }
+
+            Spring(at);
+        }
+
+        (Vector3 from, double since, float age) = _leap!.Value;
+        age += delta;
+        _leap = (from, since, age);
+        way = (prey.View.GlobalPosition - from) with { Y = 0f };
+        _heroView.FaceTowards(prey.View.GlobalPosition);
+        float share = Mathf.Clamp((age - LeapGather) / LeapAirborne, 0f, 1f);
+        Vector3 landing = from + (way.Normalized() * Mathf.Max(0f, way.Length() - (ContactReach * 0.7f)));
+        _heroView.GlobalPosition = Footing(from.Lerp(landing, share)) + (Vector3.Up * LeapHeight * 4f * share * (1f - share));
+        if (age < LeapGather + LeapAirborne + LeapImpact)
+        {
+            return true;
+        }
+
+        _leap = null;
+        HexCoord cell = Grid.WorldToCell(_heroView.GlobalPosition);
+        if (!InDen && cell != _heroCell)
+        {
+            EnterCell(cell);
+        }
+
+        _heroView.Airborne = false;
+        bool below = _leapsBelow;
+        _leapsBelow = false;
+        _pounced = null;
+        if (below)
+        {
+            FightRoom(prey, surprise: true);
+        }
+        else if (!Clash(prey, first: true))
+        {
+            _heroView.Armed = false;
+            StopWalking();
+        }
+
+        return true;
+    }
 }

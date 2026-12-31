@@ -41,15 +41,15 @@ public partial class CombatController
     }
 
     /// <summary>Le maître lève son arme : un bref regard sur lui, puis la vue rend les cases à lire.</summary>
-    private void StageBlow(Vector3 master)
+    private void StageBlow(Vector3 master, double seconds = 0.75, bool soft = true)
     {
         if (!Game.Instance.Settings.Finishers || _rig is not { } rig)
         {
             return;
         }
 
-        rig.CloseUp(master + (Vector3.Up * 1.2f), 11f);
-        GetTree().CreateTimer(0.75).Timeout += () =>
+        rig.CloseUp(master + (Vector3.Up * 1.2f), 11f, soft);
+        GetTree().CreateTimer(seconds).Timeout += () =>
         {
             if (_finisherAt == 0)
             {

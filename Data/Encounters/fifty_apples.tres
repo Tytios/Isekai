@@ -10,16 +10,16 @@
 
 [sub_resource type="Resource" id="o0"]
 script = ExtResource("c")
-Label = "REDRESSER LA CARRIOLE"
-Hint = "Fatigant."
+Label = "REDRESSER"
+Hint = "La carriole. Fatigant."
 Reply = "Elle retombe sur ses roues, à peu près. « Quarante-neuf, donc. Tenez, pour la peine. »"
 Stamina = -12
 Copper = 26
 
 [sub_resource type="Resource" id="o1"]
 script = ExtResource("c")
-Label = "CHERCHER LA CINQUANTIÈME"
-Hint = "Long."
+Label = "CHERCHER"
+Hint = "La cinquantième. Long."
 Reply = "Elle était sous ton pied depuis le début. Personne ne fait de remarque. Elle t'offre un panier."
 Stamina = -6
 Gets = ExtResource("i_apple_basket")

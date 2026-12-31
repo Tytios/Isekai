@@ -22,7 +22,8 @@ Gets = ExtResource("i_healing_potion")
 
 [sub_resource type="Resource" id="o2"]
 script = ExtResource("c")
-Label = "LE PAQUET BIEN FICELÉ"
+Label = "LE PAQUET"
+Hint = "Bien ficelé."
 Reply = "Des lingots. Emballés dans une chaussette, mais des lingots."
 Gets = ExtResource("i_iron_ingot")
 GetsCount = 2

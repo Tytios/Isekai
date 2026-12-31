@@ -10,16 +10,16 @@
 
 [sub_resource type="Resource" id="o0"]
 script = ExtResource("c")
-Label = "LUI DONNER DU CUIR"
-Hint = "De quoi se faire un chausson."
+Label = "DU CUIR"
+Hint = "Lui en donner. De quoi se faire un chausson."
 Reply = "Il s'emballe le pied, ravi. « Plus confortable que la vraie ! » Il insiste pour payer."
 Gives = ExtResource("i_leather")
 Copper = 40
 
 [sub_resource type="Resource" id="o1"]
 script = ExtResource("c")
-Label = "CHERCHER LE RENARD"
-Hint = "Fatigant."
+Label = "LE RENARD"
+Hint = "Partir à sa recherche. Fatigant."
 Reply = "Tu ne trouves pas le renard, mais sa réserve : trois bottes, toutes du pied gauche. Et ceci."
 Stamina = -14
 Gets = ExtResource("i_bandage")
@@ -27,7 +27,8 @@ GetsCount = 2
 
 [sub_resource type="Resource" id="o2"]
 script = ExtResource("c")
-Label = "DEMANDER CE QU'IL A VU EN ROUTE"
+Label = "NOUVELLES"
+Hint = "Demander ce qu'il a vu en route."
 Reply = "« À cloche-pied, on a le temps de regarder. »"
 Rumor = true
 

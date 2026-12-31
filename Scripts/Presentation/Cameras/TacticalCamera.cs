@@ -189,8 +189,9 @@ public partial class TacticalCamera : Node3D
     /// Gros plan (coup fatal) : la caméra plonge vers ce point, en temps réel même si le jeu est au
     /// ralenti. <see cref="EndCloseUp"/> lui rend le cadrage d'avant.
     /// </summary>
-    public void CloseUp(Vector3 point, float distance)
+    public void CloseUp(Vector3 point, float distance, bool soft = true)
     {
+        _softCloseUp = soft;
         _closeUp ??= (_targetPosition, _targetDistance, Tilt, ScreenLift);
         FollowTarget = null;
         _targetPosition = point;
@@ -209,6 +210,9 @@ public partial class TacticalCamera : Node3D
     }
 
     private (Vector3 Position, float Distance, float Tilt, float Lift)? _closeUp;
+
+    /// <summary>Le fond se floute pendant la vue rapprochée. Non quand un texte flotte sur la tête : il se flouterait avec lui.</summary>
+    private bool _softCloseUp = true;
 
     /// <summary>Incline le regard d'emblée, en degrés (négatif : vers le ciel).</summary>
     public void Gaze(float pitch) => _lookPitch = Mathf.Clamp(pitch, SkyPitch, MaxLookPitch);
@@ -335,7 +339,7 @@ public partial class TacticalCamera : Node3D
     private void ApplyBackdrop(float dt)
     {
         SettingsService settings = Game.Instance.Settings;
-        bool wanted = (Backdrop || _closeUp is not null) && settings.SoftBackdrop && settings.Quality != GraphicsQuality.Light;
+        bool wanted = (_closeUp is null ? Backdrop : _softCloseUp) && settings.SoftBackdrop && settings.Quality != GraphicsQuality.Light;
         _blur = Mathf.MoveToward(_blur, wanted ? 1f : 0f, dt * 3f);
         _lens.DofBlurFarEnabled = _blur > 0.01f;
         _lens.DofBlurAmount = 0.09f * _blur;

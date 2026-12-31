@@ -16,15 +16,16 @@ Stamina = 18
 
 [sub_resource type="Resource" id="o1"]
 script = ExtResource("c")
-Label = "ALLER CHERCHER DE L'EAU"
-Hint = "Fatigant."
+Label = "DE L'EAU"
+Hint = "Aller en chercher. Fatigant."
 Reply = "Le feu siffle, la fumée tombe. « Bon. Demain, je ferai une salade. » Il te paie le déplacement."
 Stamina = -10
 Copper = 24
 
 [sub_resource type="Resource" id="o2"]
 script = ExtResource("c")
-Label = "DEMANDER DES NOUVELLES"
+Label = "NOUVELLES"
+Hint = "Demander ce qui se passe par ici."
 Reply = "« Avec cette fumée, tout le pays passe me voir. Tenez, ce matin… »"
 Rumor = true
 

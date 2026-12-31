@@ -68,6 +68,7 @@ Ou à la main :
 | `--demo-swap` | Développement : le tour type de `--demo-plan` sort aussi l'arme du dos |
 | `--level=13` / `--skills=premier_sang,oeil_vif` | Développement : niveau du héros, compétences apprises (l'arbre s'ouvre avec `--press=T`) |
 | `--goal=Waves` / `--with=goblin_archer` | Développement (avec `--near=… --fight`) : impose un but au combat (`Waves`, `Thief`, `Hold`, `Protect`, `Ritual`), ajoute des ennemis |
+| `--show=leap:0.34` / `gatemenu:0` | Développement : le bond dans le dos, figé à cette seconde du saut ; la porte d'un donjon et sa règle du butin |
 | `--show=practice` / `waves` / `swap` | Développement : le terrain d'essai de Hilda, la série de vagues, la leçon des deux armes |
 | `--show=strides` / `strides:wolf` | Développement : le même corps à sept vitesses, figé de profil, pour juger le mélange des allures (contrôle chiffré : `--probe=strides`) |
 | `--show=fugitive` / `--show=stage --bag` | Développement : un bandit revenu avec une arme volée ; une arme de fortune prête à être améliorée |

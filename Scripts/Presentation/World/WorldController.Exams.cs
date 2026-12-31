@@ -29,7 +29,7 @@ public partial class WorldController
     {
         if (_guild.Exam is { Passed: true } passed)
         {
-            yield return new MenuChoice($"FAIRE TAMPONNER TA CARTE  ·  RANG {passed.Rank}", () =>
+            yield return new MenuChoice($"TAMPONNER  ·  RANG {passed.Rank}", () =>
             {
                 Stamp(clerk);
                 return Promote();
@@ -40,7 +40,7 @@ public partial class WorldController
             string? refusal = IsGuest ? "Ton dossier est dans ta guilde à toi : passe l'épreuve dans ton monde."
                 : exam.Kind == ExamKind.Depths && SiteOf(exam.TargetId) is { } site && _living?.Depths.StateOf(site.Data.Id).EmptyAt is not null ? "On vient de vider ce donjon : il n'y a plus rien à y prouver. Repasse dans quelques jours."
                 : null;
-            yield return new MenuChoice($"PASSER L'ÉPREUVE DU RANG {exam.Rank}", () =>
+            yield return new MenuChoice($"L'ÉPREUVE  ·  RANG {exam.Rank}", () =>
             {
                 AskExam(clerk, exam);
                 return null;

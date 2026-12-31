@@ -60,10 +60,10 @@ public partial class WorldController
     {
         string label = terms.Place switch
         {
-            ReturnPlace.Healer => "ACCEPTER L'AIDE DU SOIGNEUR",
+            ReturnPlace.Healer => "LE SOIGNEUR",
             ReturnPlace.Hamlet => (Village?.Name ?? "le point de départ").ToUpperInvariant(),
             ReturnPlace.Inn => "L'AUBERGE",
-            _ => "LA GUILDE D'AVENTURIERS",
+            _ => "LA GUILDE",
         };
         string cost = terms.GoldCost > 0 ? $"−{Coins.Text(terms.GoldCost)}" : "gratuit";
         string stamina = terms.StaminaRatio is { } ratio ? $", endurance {ratio * 100:0} %" : string.Empty;
@@ -74,11 +74,11 @@ public partial class WorldController
             ReturnPlace.Inn => "On te porte jusqu'à une chambre : cher, mais tu te réveilles en pleine forme.",
             _ => "La guilde ne te demande rien, mais tu repars avec des courbatures.",
         };
-        return new MenuChoice($"{label}  ·  {cost}, PV {terms.HpRatio * 100:0} %{stamina}", () =>
+        return new MenuChoice($"{label}  ·  {cost}", () =>
         {
             WakeUp(terms, fallenAt);
             return null;
-        }, true, hint);
+        }, true, $"{hint}\nPV {terms.HpRatio * 100:0} %{stamina}");
     }
 
     private void WakeUp(ReturnTerms terms, HexCoord fallenAt)

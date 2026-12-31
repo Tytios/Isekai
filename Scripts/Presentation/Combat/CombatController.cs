@@ -241,6 +241,7 @@ public partial class CombatController : Node
         RefreshSight(reveal: false);
         RefreshLabels();
         RefreshGoal();
+        AnnounceRitual();
         Game.Instance.Audio.PlayUi(UiSound.Notice);
 
         if (Follows)
@@ -1781,7 +1782,7 @@ public partial class CombatController : Node
             MonsterIntentKind.Skill => ($"VA JOUER : {name}", art, IntentOtherColor),
             MonsterIntentKind.Dodge => ("VA ESQUIVER TON COUP PRÉPARÉ", null, IntentOtherColor),
             MonsterIntentKind.GreatBlow => ($"GRAND COUP : {_session.Master!.Name.ToUpperInvariant()} · {_session.PreviewDamage(enemy, _hero, _session.Master.Damage)} DÉGÂTS", null, IntentAttackColor),
-            MonsterIntentKind.Chant => ("POURSUIT SON RITUEL", null, IntentStatusColor),
+            MonsterIntentKind.Chant => ($"RITUEL {_session.RitualStep} / {_session.Goal!.Rounds}  ·  BLESSE-LE", null, IntentStatusColor),
             MonsterIntentKind.Flee => (_session.IsMakingOff(enemy) ? "FILE AVEC LA BOURSE" : "CHERCHE À FUIR", null, IntentOtherColor),
             _ => ("S'APPROCHE", null, IntentOtherColor),
         };

@@ -260,7 +260,17 @@ public partial class WorldController
             _heroView.SnapTo(_den.At(room.Center));
             // On vérifie le repaire, pas l'habileté de l'IA.
             _guards.ForEach(g => g.Man.Hp = 1);
-            FightRoom(_guards.First(g => g.Room == room).Man, surprise: true);
+            // Du bond, comme un joueur accroupi : il quitte le sol, et la salle se bat quand il retombe.
+            Crouch(true);
+            StrikeBelow(_guards.First(g => g.Room == room).Man);
+            float height = 0f;
+            for (int i = 0; i < 900 && _combat is null && _leap is not null; i++)
+            {
+                await Frames(1);
+                height = Mathf.Max(height, _heroView.GlobalPosition.Y - Footing(_heroView.GlobalPosition).Y);
+            }
+
+            Probe(height > 0.2f, $"le héros ne bondit pas ({height:0.00} m)");
             Probe(_combat is not null, "la salle ne se bat pas");
             if (_combat is null)
             {
@@ -611,7 +621,7 @@ public partial class WorldController
     {
         StandOn(site.Cell);
         _engageAllowedAt = double.MaxValue;
-        if (what is "gate" or "gatefull")
+        if (what is "gate" or "gatefull" or "gatemenu")
         {
             if (what == "gatefull")
             {
@@ -625,6 +635,11 @@ public partial class WorldController
             CameraRig.SnapTo(_heroView.GlobalPosition);
             RefreshFog(force: true);
             RefreshGates();
+            if (what == "gatemenu")
+            {
+                OpenGate(site);
+            }
+
             if (what == "gatefull")
             {
                 // Pour la photo : ils sont là, au lieu d'arriver dans le dos du héros.
@@ -820,6 +835,37 @@ public partial class WorldController
         _engageAllowedAt = 0;
     }
 
+    /// <summary>Développement, « --show=leap[:secondes] » : le bond dans le dos d'une bête, figé à ce moment du saut (sans rien : jusqu'au combat).</summary>
+    private async Task ShowLeap(float at)
+    {
+        WorldMonster prey = _monsters.First(m => !m.Busy && m.Data.Id != "training_dummy" && !InCampZone(m.Cell) && !InVillage(m.Cell) && CellBeside(m) is not null);
+        prey.NextThinkAt = _time + 600;
+        Vector3 behind = Grid.OnGround(prey.View.GlobalPosition - (prey.View.Forward * 3.6f));
+        _heroView.SnapTo(behind);
+        _heroCell = Grid.WorldToCell(behind);
+        _heroView.FaceNow(prey.View.GlobalPosition);
+        RefreshFog(force: true);
+        CameraRig.RestoreYaw(_heroView.Rotation.Y + 1.7f);
+        CameraRig.SnapTo(behind);
+        CameraRig.CloseUp(behind + Vector3.Up + (prey.View.Forward * 1.6f), 5f);
+        await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+        prey.Awareness.Reset();
+        _engageAllowedAt = 0;
+        Crouch(true);
+        await Frames(4);
+        Attack(prey);
+        for (int i = 0; i < 600 && _combat is null && (_leap?.Age ?? 0f) < at; i++)
+        {
+            await Frames(1);
+        }
+
+        Log.Info(LogCategory, $"Bond : {_leap?.Age ?? -1f:0.00} s, à {_heroView.GlobalPosition.Y - Grid.OnGround(_heroView.GlobalPosition).Y:0.00} m du sol, combat {(_combat is null ? "pas encore" : "engagé")}.");
+        if (_combat is null)
+        {
+            GetTree().Paused = true;
+        }
+    }
+
     /// <summary>Au fond du repaire : personne ne nous attend, on peut frapper dans le dos, et se montrer donne l'alarme.</summary>
     private async Task ProbeSneak()
     {
@@ -841,6 +887,7 @@ public partial class WorldController
         Offer? offer = FindOffer();
         Probe(offer is { Hold: > 0f } && offer.Text.Contains("surprise", StringComparison.Ordinal), $"on ne propose pas de frapper par surprise ({offer?.Text})");
         Probe(Stalking.IsSneakAttack(Pace, man.Awareness.Alerted), "le coup ne partirait pas de l'ombre");
+        Probe(_heroView.CanPlay(LeapClip), "le héros n'a pas de geste pour bondir");
 
         await ProbeNoise(den, man, post);
 
@@ -977,7 +1024,7 @@ public partial class WorldController
     /// <summary>Scènes de capture du monde vivant ; faux si ce n'en est pas une.</summary>
     private async Task<bool> ShowLiving(string scene)
     {
-        if (scene.Split(':') is [("gate" or "gatefull" or "dungeoncrew" or "dungeon" or "dungeonfight" or "dungeonend" or "dungeonmaster" or "cache" or "wounded" or "rest" or "crawl" or "fork" or "farcrawl" or "corner" or "side") and var what, var number])
+        if (scene.Split(':') is [("gate" or "gatefull" or "gatemenu" or "dungeoncrew" or "dungeon" or "dungeonfight" or "dungeonend" or "dungeonmaster" or "cache" or "wounded" or "rest" or "crawl" or "fork" or "farcrawl" or "corner" or "side") and var what, var number])
         {
             ShowDungeon(what, _dungeonSites[int.Parse(number, System.Globalization.CultureInfo.InvariantCulture)]);
             return true;

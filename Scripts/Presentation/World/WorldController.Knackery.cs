@@ -84,16 +84,16 @@ public partial class WorldController
         int quarters = Quarters().Sum(q => q.Count);
         if (beasts + quarters > 0)
         {
-            string what = string.Join(" ET ", new[] { beasts > 0 ? $"{beasts} BÊTE(S)" : string.Empty, quarters > 0 ? $"{quarters} QUARTIER(S)" : string.Empty }.Where(t => t.Length > 0));
-            yield return new MenuChoice($"DÉBITER {what}", () => GuildDismantles(sell: false), true, "Tu gardes les parties de valeur. La guilde en prend une sur cinq.");
-            yield return new MenuChoice("TOUT VENDRE À LA GUILDE", () => GuildDismantles(sell: true), true, "Payé tout de suite, moins un cinquième. Rien à porter.");
+            string what = string.Join(", ", new[] { beasts > 0 ? $"{beasts} bête(s)" : string.Empty, quarters > 0 ? $"{quarters} quartier(s)" : string.Empty }.Where(t => t.Length > 0));
+            yield return new MenuChoice("DÉBITER", () => GuildDismantles(sell: false), true, $"{what}. Tu gardes les parties de valeur. La guilde en prend une sur cinq.");
+            yield return new MenuChoice("TOUT VENDRE", () => GuildDismantles(sell: true), true, "Payé tout de suite, moins un cinquième. Rien à porter.");
         }
 
         if (!MasterHere)
         {
             if (Blocks().Count > 0)
             {
-                yield return new MenuChoice("ET CE NOYAU ?", () => "« Si je l'ouvre, je le casse. Il n'y a qu'un maître pour ça, à la capitale. Et il s'en vante. »");
+                yield return new MenuChoice("CE NOYAU ?", () => "« Si je l'ouvre, je le casse. Il n'y a qu'un maître pour ça, à la capitale. Et il s'en vante. »");
             }
 
             yield break;
@@ -122,18 +122,18 @@ public partial class WorldController
         if (raw.Count > 0)
         {
             int fee = raw.Sum(b => b.Count * FeeFor(b.Species));
-            yield return new MenuChoice($"EXTRAIRE {raw.Sum(b => b.Count)} NOYAU(X)  ·  {Coins.Text(fee).ToUpperInvariant()}", ExtractCores, _purse.Copper >= raw.Min(b => FeeFor(b.Species)), "Entier, sans une fêlure. C'est ce qu'il faut pour graver.");
+            yield return new MenuChoice($"EXTRAIRE  ·  {Coins.Text(fee).ToUpperInvariant()}", ExtractCores, _purse.Copper >= raw.Min(b => FeeFor(b.Species)), $"{raw.Sum(b => b.Count)} noyau(x). Entier, sans une fêlure. C'est ce qu'il faut pour graver.");
         }
 
         int price = SalePrice(raw, pure);
         if (price > 0)
         {
-            yield return new MenuChoice($"VENDRE MES NOYAUX  ·  {Coins.Text(price).ToUpperInvariant()}", SellCores, true, "Le maître se paie dessus. Les plus grands ne se vendent pas : personne n'a de quoi les payer.");
+            yield return new MenuChoice($"MES NOYAUX  ·  {Coins.Text(price).ToUpperInvariant()}", SellCores, true, "Les vendre. Le maître se paie dessus. Les plus grands ne se vendent pas : personne n'a de quoi les payer.");
         }
 
         if (pure.Any(c => TraitIn(c.Species) is not null) && Engravable().Any())
         {
-            yield return new MenuChoice("GRAVER UNE CARTE", () =>
+            yield return new MenuChoice("GRAVER", () =>
             {
                 ChooseCore();
                 return null;
@@ -232,7 +232,7 @@ public partial class WorldController
         => _choiceMenu.Open(trait.Name, $"{trait.Text}\nDans quelle carte de ton deck ?", () =>
         {
             var choices = Engravable().Select(card => new MenuChoice(card.Name.ToUpperInvariant(), () => Engrave(species, card.Id), _inventory.Count(ManaCores.PureOf(species)) > 0, card.Describe(_progress.Card(card.Id).Level).Replace('\n', ' '))).ToList();
-            choices.Add(new MenuChoice("CHOISIR UN AUTRE NOYAU", () =>
+            choices.Add(new MenuChoice("AUTRE NOYAU", () =>
             {
                 ChooseCore();
                 return null;

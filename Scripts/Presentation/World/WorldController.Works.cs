@@ -130,7 +130,7 @@ public partial class WorldController
     {
         if (Village is { Works.Count: > 0, IsFallen: false } village && villager.Data.Id == village.WorksKeeper)
         {
-            yield return new MenuChoice("LES TRAVAUX DU VILLAGE", () =>
+            yield return new MenuChoice("LES TRAVAUX", () =>
             {
                 OpenWorks(villager);
                 return null;
@@ -230,7 +230,7 @@ public partial class WorldController
             // Seulement ce que la bourse permet : un bouton grisé n'apprend rien.
             foreach (int sum in new[] { 20, 100, left }.Where(s => s > 0 && s <= left && s <= _purse.Copper).Distinct().OrderBy(s => s))
             {
-                gifts.Add(new MenuChoice(sum == left ? $"DONNER TOUT CE QUI MANQUE  ·  {Coins.Text(sum).ToUpperInvariant()}" : $"DONNER  ·  {Coins.Text(sum).ToUpperInvariant()}", () => GiveCopper(work, sum)));
+                gifts.Add(new MenuChoice(sum == left ? $"TOUT DONNER  ·  {Coins.Text(sum).ToUpperInvariant()}" : $"DONNER  ·  {Coins.Text(sum).ToUpperInvariant()}", () => GiveCopper(work, sum)));
             }
 
             return gifts;

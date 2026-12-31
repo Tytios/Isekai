@@ -47,14 +47,14 @@ public partial class WorldController
         if (_practiceFoe is { } foe)
         {
             lines.Add(new($"ARME : {(_practiceWeapon?.Name ?? "LES MIENNES").ToUpperInvariant()}", () => Turn(OpenPracticeWeapons), true, "Une arme du râtelier s'essaie avec la tienne dans le dos."));
-            lines.Add(new($"ADVERSAIRE : {foe.Name.ToUpperInvariant()} (NIV. {foe.Level})", () => Turn(() => OpenPracticeFoes(0))));
+            lines.Add(new($"CONTRE : {foe.Name.ToUpperInvariant()} (NIV. {foe.Level})", () => Turn(() => OpenPracticeFoes(0))));
             lines.Add(new($"COMBIEN : {_practiceCount}", () =>
             {
                 _practiceCount = (_practiceCount % MostFoes) + 1;
                 return _practiceCount == MostFoes ? "« Quatre. Je vais chercher une chaise. »" : "« Bien. Autre chose ? »";
             }));
             lines.Add(new("COMMENCER", () => Turn(() => BeginPractice(Enumerable.Range(0, _practiceCount).Select(_ => Extra(foe, _heroCell)).ToList(), new FightPlan()))));
-            lines.Add(new($"TENIR LES VAGUES{(_practiceRecord > 0 ? $" (RECORD : {_practiceRecord})" : string.Empty)}", () => Turn(BeginSeries), true, "Des groupes de plus en plus durs, tirés de ce que tu connais. Une courte pause entre deux."));
+            lines.Add(new("LES VAGUES", () => Turn(BeginSeries), true, $"{(_practiceRecord > 0 ? $"Record : {_practiceRecord}. " : string.Empty)}Des groupes de plus en plus durs, tirés de ce que tu connais. Une courte pause entre deux."));
         }
 
         return lines;

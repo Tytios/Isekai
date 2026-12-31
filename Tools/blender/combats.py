@@ -690,6 +690,18 @@ def leap(b):
                  (1, "io", dict(home=True)))
 
 
+def spring(b):
+    """Le bond du héros sur une proie qui ne l'a pas vu : ramassé, étiré en l'air l'arme haute, puis abattu en se recevant.
+    Le jeu porte le saut lui-même (départ à 0,16 s, sol à 0,56 s) : ici, seulement le corps."""
+    return acted(b, 1.0, SWORD,
+                 (.14, "io", dict(level=1, hips=(0, .06, -.34), lean=40, nod=-26, r=(-.330, .120, 1.240), l=(.330, -.260, 1.180), rp=(-1, .4, -.2), blade=(.10, .60, .60))),
+                 (.30, "out", dict(hips=(0, -.06, .02), lean=8, nod=-8, twist=-22, look=26, r=(-.300, .060, 2.080), l=(.360, -.420, 1.640), blade=(.10, .70, .70), fl=(.14, -.30, .34), fr=(-.16, .52, .30), tl=10, tr=54)),
+                 (.42, "lin", dict(hips=(0, -.08, .02), lean=16, r=(-.280, .020, 2.120), fl=(.15, -.44, .26), fr=(-.17, .46, .30))),
+                 (.56, "in", dict(hips=(0, -.12, -.30), lean=38, nod=-16, twist=24, look=-18, r=(.040, -.640, 1.260), l=(.380, -.080, 1.300), blade=(.15, -.85, -.45), fl=(.17, -.46, 0), fr=(-.18, .34, 0), tl=0, tr=30)),
+                 (.70, "out", dict(hips=(0, -.12, -.34), lean=42, r=(.080, -.560, 1.120))),
+                 (1, "io", dict(home=True)))
+
+
 def rend(b):
     """Deux coups de griffes croisés, larges, d'en haut."""
     return acted(b, 1.05, CLAWS,
@@ -871,6 +883,7 @@ def add_combats(armature, actions, folder):
         "Dodge_Roll": settle(raw(lib["Roll"], 1.0, .35), sword, into=.10, back=.22),
         "Back_Step": acted(b, .8, SWORD, (.20, "io", dict(hips=(0, -.02, -.24), lean=24)), (.46, "out", dict(hips=(0, .40, .02), lean=-4, tilt=-6, fl=(.15, .16, .16), fr=(-.18, .56, .14), tl=20, tr=24, l=(.420, -.300, 1.560), r=(-.420, -.260, 1.520))),
                            (.64, "in", dict(hips=(0, .46, -.24), lean=20, tilt=0, fl=(.15, .20, 0), fr=(-.18, .70, 0), tl=0, tr=0)), (1, "io", dict(home=True))),
+        "Sneak_Leap": spring(b),
         # Arc et jets.
         "Ranged_Bow_Draw": draw_bow(b, 1.2, release=False), "Ranged_Bow_Draw_Up": draw_bow(b, 1.2, 38, release=False), "Ranged_Bow_Release": draw_bow(b, 1.5), "Ranged_Bow_Release_Up": draw_bow(b, 1.5, 38),
         "Throw": settle(move(lib["OverhandThrow"], 1.1, (.34, .19), (.50, .275), (.70, .55)), sword),

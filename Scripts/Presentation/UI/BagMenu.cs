@@ -517,8 +517,8 @@ public partial class BagMenu : CanvasLayer
         ItemText.Clear(_tools);
         foreach ((string text, string action, Action pressed) in new (string, string, Action)[]
         {
-            ("RANGER PAR TYPE", InputActions.SortBag, Sort),
-            ("RÉUNIR LES PILES", InputActions.StackPiles, Stack),
+            ("TRIER", InputActions.SortBag, Sort),
+            ("RÉUNIR", InputActions.StackPiles, Stack),
             ("SÉPARER", InputActions.SplitPile, () => AskSplit(_selected)),
         })
         {
@@ -632,13 +632,13 @@ public partial class BagMenu : CanvasLayer
                     bool strong = weapon.Level <= _host.HeroLevel;
                     void Take() => After(_host.EquipWeapon(id), Sfx.Equip);
                     _quick = strong ? Take : null;
-                    actions.Add(ItemText.Action(strong ? "PRENDRE EN MAIN" : $"NIVEAU {weapon.Level}", Take, strong));
+                    actions.Add(ItemText.Action(strong ? "PRENDRE" : $"NIVEAU {weapon.Level}", Take, strong));
                     if (_host.Loadout.FitsLeft(id))
                     {
-                        actions.Add(ItemText.Action("DANS LA MAIN GAUCHE", () => After(_host.EquipLeft(id), Sfx.Equip), strong));
+                        actions.Add(ItemText.Action("MAIN GAUCHE", () => After(_host.EquipLeft(id), Sfx.Equip), strong));
                     }
 
-                    actions.Add(ItemText.Action(back ? "RETIRER DU DOS" : "METTRE DANS LE DOS", () => After(_host.StowWeapon(id), Sfx.Stow), back || (strong && _host.Loadout.MainHand is not null)));
+                    actions.Add(ItemText.Action(back ? "RETIRER" : "AU DOS", () => After(_host.StowWeapon(id), Sfx.Stow), back || (strong && _host.Loadout.MainHand is not null)));
                 }
 
                 string stage = _host.StageText(id);

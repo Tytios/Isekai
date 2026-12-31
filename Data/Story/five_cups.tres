@@ -20,7 +20,8 @@
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("e0")
 Id = "who"
-Label = "QUI ÉTAIENT LES AUTRES ?"
+Label = "LES AUTRES ?"
+Hint = "« Qui étaient les autres ? »"
 Reply = "« Maude, qui frappait. Tancrède, qui parlait. Aubin, qui voyait venir. Et nous deux, qui réparions. » Elle range une tasse déjà rangée. « Demande à ton père, pour Aubin. »"
 Note = "Cinq tasses. Garin, Ysane, Maude, Tancrède, Aubin. Je n’avais jamais entendu les trois derniers noms."
 Next = "father"
@@ -28,7 +29,8 @@ Next = "father"
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("e0")
 Id = "kept"
-Label = "TU AS GARDÉ LEURS TASSES"
+Label = "LEURS TASSES"
+Hint = "« Tu as gardé leurs tasses. »"
 Reply = "« On ne jette pas la tasse de quelqu’un qui n’a pas dit au revoir. » Elle montre l’ébréchée. « Aubin. Il mordait dedans quand il réfléchissait. »"
 Note = "Ma mère garde la tasse d’Aubin. Ébréchée. Elle la lave quand même."
 Next = "father"
@@ -45,7 +47,8 @@ Choices = Array[ExtResource("e0")]([SubResource("s1"), SubResource("s2")])
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("e0")
 Id = "where"
-Label = "OÙ L’AS-TU VU POUR LA DERNIÈRE FOIS ?"
+Label = "OÙ ?"
+Hint = "« Où l’as-tu vu pour la dernière fois ? »"
 Reply = "« Le camp du nord-est. Au matin, plus d’Aubin, plus de caisse. » Il regarde la route. « Dix-sept ans. On aurait dû retourner voir. »"
 Note = "D’après mon père, Aubin est parti une nuit avec la caisse du groupe. Il l’a dit en regardant ailleurs."
 Next = "camp"
@@ -53,7 +56,8 @@ Next = "camp"
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("e0")
 Id = "grudge"
-Label = "TU LUI EN VEUX ENCORE ?"
+Label = "FÂCHÉE ?"
+Hint = "« Tu lui en veux encore ? »"
 Reply = "« La caisse, non. » Un long silence. « Il aurait pu me réveiller. » Il te montre le nord-est, du menton."
 Note = "Mon père n’en veut pas à Aubin pour l’argent. Il lui en veut de ne pas l’avoir réveillé."
 Next = "camp"
@@ -70,7 +74,8 @@ Choices = Array[ExtResource("e0")]([SubResource("s4"), SubResource("s5")])
 [sub_resource type="Resource" id="s7"]
 script = ExtResource("e0")
 Id = "purse"
-Label = "PRENDRE LA CAISSE ET LE MOT"
+Label = "TOUT PRENDRE"
+Hint = "La caisse et le mot."
 Reply = "Dix-sept ans, et il ne manque pas une pièce. Un vieux sentier monte encore vers le nord."
 Note = "La caisse n’a jamais quitté le camp. Aubin n’a rien volé. J’ai tout pris avec moi, pour le lui rendre."
 Next = "hut"
@@ -79,7 +84,8 @@ Xp = 20
 [sub_resource type="Resource" id="s8"]
 script = ExtResource("e0")
 Id = "note"
-Label = "NE PRENDRE QUE LE MOT"
+Label = "LE MOT"
+Hint = "Laisser la caisse où elle est."
 Reply = "Tu remets la pierre comme elle était. L’argent peut attendre : il sait faire. Le mot, non."
 Note = "Un mot d’Aubin, sous une pierre : il partait chercher de l’eau. J’ai laissé la caisse. Ce n’était pas elle qui manquait."
 Next = "hut"
@@ -114,7 +120,8 @@ Choices = Array[ExtResource("e0")]([SubResource("s7"), SubResource("s8")])
 [sub_resource type="Resource" id="s12"]
 script = ExtResource("e0")
 Id = "cup"
-Label = "ELLE A GARDÉ TA TASSE"
+Label = "TA TASSE"
+Hint = "« Elle a gardé ta tasse. »"
 Reply = "« L’ébréchée ? » Il s’assied, très doucement. « Elle l’a gardée. » Il regarde sa jambe. « Ce n’est pas si loin. »"
 Note = "Aubin est vivant. Les loups lui ont pris une jambe, puis il a eu honte. Je lui ai parlé de la tasse."
 Next = "home"
@@ -124,7 +131,8 @@ Xp = 60
 [sub_resource type="Resource" id="s13"]
 script = ExtResource("e0")
 Id = "return"
-Label = "LUI RENDRE LA CAISSE"
+Label = "LA CAISSE"
+Hint = "La lui rendre."
 Reply = "Il l’ouvre, compte, rit, s’arrête de rire. « Ils ont cru… » Un silence. « J’aurais cru aussi. Garde ma part. Rends-leur le reste. »"
 Note = "Aubin est vivant. Il ne savait pas qu’on le prenait pour un voleur. Maintenant, si."
 Next = "home"
@@ -135,7 +143,8 @@ Xp = 40
 [sub_resource type="Resource" id="s14"]
 script = ExtResource("e0")
 Id = "why"
-Label = "POURQUOI TU N’AS PAS ÉCRIT ?"
+Label = "POURQUOI ?"
+Hint = "« Pourquoi tu n’as pas écrit ? »"
 Reply = "« La première année, je ne pouvais pas marcher. La deuxième, je n’osais pas. Après, on ne sait plus par quel mot commencer. »"
 Note = "Aubin est vivant. Il ne savait plus par quel mot commencer. C’est agaçant, mais ça se comprend."
 Next = "home"
@@ -172,7 +181,8 @@ Choices = Array[ExtResource("e0")]([SubResource("s12"), SubResource("s13"), SubR
 [sub_resource type="Resource" id="s18"]
 script = ExtResource("e0")
 Id = "invite"
-Label = "IL VIENT SOUPER DEMAIN"
+Label = "L'INVITER"
+Hint = "« Il vient souper demain. »"
 Reply = "Elle rince une tasse, la pose sur la table. Puis elle va chercher ton père, en courant. Tu ne l’avais jamais vue courir."
 Note = "Aubin est venu souper. « Tu aurais pu me réveiller. » « Tu dormais bien. » Ils n’en ont plus reparlé."
 After = PackedStringArray("cup", "return")
@@ -184,7 +194,8 @@ Perk = 1
 [sub_resource type="Resource" id="s19"]
 script = ExtResource("e0")
 Id = "letter"
-Label = "LUI DONNER LE MOT, RIEN D’AUTRE"
+Label = "LE MOT"
+Hint = "Le lui donner, et rien d’autre."
 Reply = "« “Ne réveillez pas Garin.” » Elle plie le mot en quatre. « Il est en vie ? » Tu hoches la tête. « Bon. Alors on a le temps. »"
 Note = "J’ai donné le mot à ma mère. Elle ne m’a pas demandé où il vit. Elle a demandé s’il vivait."
 Xp = 80
@@ -192,7 +203,8 @@ Xp = 80
 [sub_resource type="Resource" id="s20"]
 script = ExtResource("e0")
 Id = "silence"
-Label = "NE RIEN DIRE"
+Label = "TE TAIRE"
+Hint = "Ne rien dire de ce que tu as trouvé."
 Reply = "« Tu n’as rien trouvé ? Ce n’est pas grave. » Elle remet la cinquième tasse à sa place. Au doigt près."
 Note = "Je n’ai rien dit. Aubin ne me l’a pas demandé. Ma mère non plus. Tout le monde a été très poli."
 Xp = 40
@@ -203,7 +215,7 @@ Id = "home"
 Goal = "Rentrer voir ta mère"
 Text = "Elle voit tes bottes avant de te voir. « Tu reviens du nord. » La cuillère s’arrête dans la soupe."
 Villager = "ysane"
-Topic = "CE QUE TU AS TROUVÉ"
+Topic = "TA TROUVAILLE"
 Choices = Array[ExtResource("e0")]([SubResource("s18"), SubResource("s19"), SubResource("s20")])
 
 [sub_resource type="Resource" id="s22"]

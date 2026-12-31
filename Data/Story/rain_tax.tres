@@ -21,7 +21,8 @@
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("e0")
 Id = "carry"
-Label = "PORTER LA BOURSE"
+Label = "LA PORTER"
+Hint = "La bourse, jusqu’au percepteur."
 Reply = "« Merci ! Il attend à l’ouest, près des rochers. Il est très ponctuel. C’est rare, chez les nagas. »"
 Note = "Le maire m’a confié sa bourse. L’impôt sur la pluie. Je n’invente rien."
 Next = "collector"
@@ -29,7 +30,8 @@ Next = "collector"
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("e0")
 Id = "doubt"
-Label = "ET SI VOUS NE PAYIEZ PAS ?"
+Label = "NE PAS PAYER ?"
+Hint = "« Et si vous ne payiez pas ? »"
 Reply = "« Une année, je n’ai pas payé. Il n’a pas plu. J’ai eu très peur. » Il te tend la bourse et le registre. « Compare. »"
 Note = "Le maire paie depuis onze ans. Il m’a laissé son registre. Les sommes montent, la pluie non."
 Next = "collector"
@@ -40,13 +42,14 @@ Id = "mayor"
 Goal = "Voir le maire"
 Text = "« Le percepteur des Eaux est revenu, pour l’impôt sur la pluie. J’irais bien moi-même, mais il a plu, et mes chaussures… Tu veux bien ? »"
 Villager = "firmin"
-Topic = "L’IMPÔT SUR LA PLUIE"
+Topic = "L’IMPÔT"
 Choices = Array[ExtResource("e0")]([SubResource("s1"), SubResource("s2")])
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("e0")
 Id = "pay"
-Label = "DONNER LA BOURSE, ET LE SUIVRE DE LOIN"
+Label = "LE SUIVRE"
+Hint = "Donner la bourse, puis le suivre de loin."
 Reply = "« Au nom des Eaux, reçu. » Il compte deux fois, et part vers les champs. Pas vers la rivière. Tu lui laisses cent pas d’avance."
 Note = "J’ai payé, puis je l’ai suivi. Une naga qui évite les flaques, ça se remarque."
 Next = "dyke"
@@ -54,7 +57,8 @@ Next = "dyke"
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("e0")
 Id = "unmask"
-Label = "TES ÉCAILLES SONT DES ÉCAILLES DE PIN"
+Label = "TES ÉCAILLES"
+Hint = "« Ce sont des écailles de pin. »"
 Reply = "Une écaille tombe. Puis deux. « …C’est la colle. Elle ne tient pas la pluie. Viens. Je préfère montrer qu’expliquer. »"
 Note = "Le percepteur est un homme avec des écailles de pin collées sur les joues. Il s’appelle Lubin."
 Next = "dyke"
@@ -62,7 +66,8 @@ Next = "dyke"
 [sub_resource type="Resource" id="s6"]
 script = ExtResource("e0")
 Id = "ledger"
-Label = "LUI MONTRER LE REGISTRE"
+Label = "LE REGISTRE"
+Hint = "Le lui montrer."
 Reply = "« Onze ans. Il a tout gardé. » Il sort son propre registre. Les colonnes sont les mêmes. Au bout : pierres, pieux, corde. « Viens voir où ça va. »"
 Note = "Le percepteur tient des comptes, lui aussi. Au sou près. Pierres, pieux, corde."
 Next = "dyke"
@@ -97,10 +102,10 @@ Choices = Array[ExtResource("e0")]([SubResource("s4"), SubResource("s5"), SubRes
 [sub_resource type="Resource" id="s10"]
 script = ExtResource("e0")
 Id = "mend"
-Label = "DONNER TROIS BÛCHES ET AIDER"
+Label = "AIDER"
+Hint = "Trois bûches, et un après-midi de travail."
 Reply = "Berthe tape, Lubin tient, toi tu portes. À la fin, l’eau contourne. « Onze ans qu’on la répare la nuit. C’est mieux avec de la lumière. »"
 Note = "J’ai aidé à relever la digue. Mes bras s’en souviennent."
-Hint = "Trois bûches, et un après-midi de travail."
 Next = "report"
 Gives = ExtResource("e9")
 GivesCount = 3
@@ -111,7 +116,8 @@ Standing = 2
 [sub_resource type="Resource" id="s11"]
 script = ExtResource("e0")
 Id = "look"
-Label = "REGARDER, ET REPARTIR"
+Label = "REPARTIR"
+Hint = "Regarder encore un peu, et t’en aller."
 Reply = "« Tu vas lui dire ? » demande Berthe. Elle n’a pas l’air inquiète. Elle a l’air fatiguée."
 Note = "Pas de nagas. Une digue. Sans elle, le bas du hameau serait un étang."
 Next = "report"
@@ -120,7 +126,8 @@ Xp = 25
 [sub_resource type="Resource" id="s12"]
 script = ExtResource("e0")
 Id = "seize"
-Label = "REPRENDRE LA BOURSE DU MAIRE"
+Label = "LA BOURSE"
+Hint = "Reprendre celle du maire."
 Reply = "Lubin te la donne sans discuter. Berthe regarde le trou dans la digue. « Il pleuvra bien assez tôt. »"
 Note = "J’ai repris l’argent. Ils ont menti, après tout. L’eau passait déjà sous les pierres."
 Next = "report"
@@ -154,7 +161,8 @@ Choices = Array[ExtResource("e0")]([SubResource("s10"), SubResource("s11"), SubR
 [sub_resource type="Resource" id="s16"]
 script = ExtResource("e0")
 Id = "truth"
-Label = "TOUT LUI DIRE"
+Label = "TOUT DIRE"
+Hint = "Au maire, sans rien cacher."
 Reply = "« Donc je suis un imbécile. » Il réfléchit. « Donc nous avons une digue. » Il réfléchit encore. « C’est la meilleure dépense de mon mandat ! »"
 Note = "J’ai dit la vérité au maire. Berthe a maintenant un titre officiel. Elle l’a accroché au poulailler."
 Copper = 40
@@ -164,7 +172,8 @@ Standing = 1
 [sub_resource type="Resource" id="s17"]
 script = ExtResource("e0")
 Id = "lie"
-Label = "LES NAGAS SONT CONTENTES"
+Label = "MENTIR"
+Hint = "« Les nagas sont contentes. »"
 Reply = "« Ah ! Bien. Bien, bien. » Il se redresse, tout fier. « On a beau dire, la diplomatie, ça s’apprend. »"
 Note = "Je n’ai rien dit au maire. La digue tient. Tout le monde a menti à tout le monde, et personne n’est mouillé."
 Copper = 20
@@ -173,7 +182,8 @@ Xp = 30
 [sub_resource type="Resource" id="s18"]
 script = ExtResource("e0")
 Id = "refund"
-Label = "RENDRE LA BOURSE ET EXPLIQUER"
+Label = "RENDRE"
+Hint = "La bourse, et expliquer."
 Reply = "Il la prend, l’ouvre, la referme, te la rend, puis la reprend. « Je vais la leur porter moi-même. Sans chaussures. »"
 Note = "J’ai rendu la bourse. Le maire est parti pieds nus vers la digue, avec une pelle à l’envers."
 After = PackedStringArray("seize")
@@ -187,7 +197,7 @@ Id = "report"
 Goal = "Retourner voir le maire"
 Text = "« Alors ? Il était satisfait ? Il a dit quelque chose sur l’automne ? »"
 Villager = "firmin"
-Topic = "LE PERCEPTEUR DES EAUX"
+Topic = "LE PERCEPTEUR"
 Choices = Array[ExtResource("e0")]([SubResource("s16"), SubResource("s17"), SubResource("s18")])
 
 [sub_resource type="Resource" id="s20"]

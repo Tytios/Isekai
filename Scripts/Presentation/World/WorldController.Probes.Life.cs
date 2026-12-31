@@ -86,7 +86,7 @@ public partial class WorldController
         // Le vrai lancer de cette ruine, tel que le joueur le verrait.
         OpenRuin(first);
         DiceRoll expected = RuinCheck(first).Roll(RuinDice(first));
-        dice.Press("LANCER LES DÉS");
+        dice.Press("LANCER");
         await ToSignal(GetTree().CreateTimer(1.8), SceneTreeTimer.SignalName.Timeout);
         Probe(dice.IsSettled && dice.Faces().All(f => f.Wanted == f.Shown) && dice.Faces().Select(f => f.Shown).SequenceEqual(new[] { expected.First, expected.Second }), "les dés ne montrent pas le résultat");
         dice.Press("CONTINUER");
@@ -556,6 +556,12 @@ public partial class WorldController
             return;
         }
 
+        if (scene.StartsWith("leap", StringComparison.Ordinal))
+        {
+            await ShowLeap(float.Parse(scene.Split(':').ElementAtOrDefault(1) ?? "9", System.Globalization.CultureInfo.InvariantCulture));
+            return;
+        }
+
         if (await ShowLiving(scene))
         {
             return;
@@ -576,7 +582,7 @@ public partial class WorldController
             if (scene == "roll")
             {
                 await ToSignal(GetTree().CreateTimer(12.0), SceneTreeTimer.SignalName.Timeout);
-                _diceMenu?.Press("LANCER LES DÉS");
+                _diceMenu?.Press("LANCER");
             }
 
             return;
@@ -603,7 +609,7 @@ public partial class WorldController
                 _choiceMenu.Close();
                 PlayThirteen(3);
                 await ToSignal(GetTree().CreateTimer(4.0), SceneTreeTimer.SignalName.Timeout);
-                _diceMenu?.Press("JE M'ARRÊTE LÀ");
+                _diceMenu?.Press("M'ARRÊTER");
             }
         }
         else if (scene == "meals" && Villagers.FirstOrDefault(v => v.Data.Post == "bar" && RoomOf(v.Current?.Place) == tavern) is { } keeper)
@@ -690,7 +696,7 @@ public partial class WorldController
         PlayThirteen(3);
         Probe(dice.IsOpen && _purse.Copper == copper - 3 && here.DiceGames == 1, "la mise n'est pas prélevée");
         await ToSignal(GetTree().CreateTimer(1.3), SceneTreeTimer.SignalName.Timeout);
-        Probe(dice.Press("JE M'ARRÊTE LÀ"), "on ne peut pas s'arrêter");
+        Probe(dice.Press("M'ARRÊTER"), "on ne peut pas s'arrêter");
         await ToSignal(GetTree().CreateTimer(4.2), SceneTreeTimer.SignalName.Timeout);
         Probe(dice.Faces().All(f => f.Wanted == f.Shown) && new[] { copper - 3, copper, copper + 3 }.Contains(_purse.Copper), "les comptes du Treize sont faux");
         dice.Press("SE LEVER");
@@ -1074,7 +1080,7 @@ public partial class WorldController
         await Frames(3);
         Villager clerk = Villagers.First(v => v.Data.Post == "desk");
         OpenCounter(clerk);
-        Probe(CounterChoices(clerk)[0].Label.StartsWith("PASSER L'ÉPREUVE", StringComparison.Ordinal), "la réceptionniste ne propose pas l'épreuve");
+        Probe(CounterChoices(clerk)[0].Label.StartsWith("L'ÉPREUVE", StringComparison.Ordinal), "la réceptionniste ne propose pas l'épreuve");
         _choiceMenu.Close();
         await Frames(2);
         for (int attempt = 0; attempt < 4 && _guild.Rank == AdventurerRank.F; attempt++)

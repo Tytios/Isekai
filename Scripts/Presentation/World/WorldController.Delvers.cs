@@ -150,15 +150,15 @@ public partial class WorldController
             var choices = new List<MenuChoice>();
             if (!_crewBeaten)
             {
-                choices.Add(new MenuChoice(_crewJoined ? "ILS DESCENDENT AVEC TOI" : "DESCENDRE ENSEMBLE", () => JoinCrew(crew), !_crewJoined,
-                    "Ils se battront à tes côtés jusqu'à la sortie. Le butin se tire au sort entre tous."));
+                choices.Add(new MenuChoice("ENSEMBLE", () => JoinCrew(crew), !_crewJoined,
+                    _crewJoined ? "Ils descendent déjà avec toi." : "Ils se battront à tes côtés jusqu'à la sortie. Le butin se tire au sort entre tous."));
             }
 
-            choices.Add(new MenuChoice("DEMANDER CE QU'ILS ONT VU", CrewNews));
+            choices.Add(new MenuChoice("NOUVELLES", CrewNews, true, "Leur demander ce qu'ils ont vu plus loin."));
             if (IsHurt(crew))
             {
                 bool dressing = _itemsById.Values.Any(i => i.IsDressing && _inventory.Count(i.Id) > 0);
-                choices.Add(new MenuChoice("PANSER LEURS BLESSÉS  ·  1 BANDAGE", () => TendParty(crew), dressing, dressing ? "Ils se battront mieux, et se souviendront de toi." : "Il te faudrait un bandage."));
+                choices.Add(new MenuChoice("SOIGNER  ·  1 BANDAGE", () => TendParty(crew), dressing, dressing ? "Ils se battront mieux, et se souviendront de toi." : "Il te faudrait un bandage."));
             }
 
             return choices;

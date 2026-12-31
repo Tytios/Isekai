@@ -40,6 +40,7 @@ public partial class CombatController
             view.ShowFloatingText(e.Interrupted ? "IL PERD LE FIL" : $"RITUEL {e.Step} / {e.Steps}", e.Interrupted ? GoldColor : StatusColor);
             if (!e.Interrupted)
             {
+                Game.Instance.Audio.Play(Sfx.CastArcane);
                 view.Flash(new Godot.Color(StatusColor, 0.5f), 0.4);
             }
 
@@ -106,6 +107,38 @@ public partial class CombatController
             return Wait(0.35);
         });
     }
+
+    /// <summary>Temps (s) passé à regarder l'officiant quand le combat s'ouvre.</summary>
+    private const double RitualGlance = 1.5;
+
+    /// <summary>
+    /// Dès la première image, on sait qui officie et ce qu'il prépare : la vue va le chercher, et il l'annonce. Sans cela,
+    /// le premier signe n'arrivait qu'à son tour.
+    /// </summary>
+    private void AnnounceRitual()
+    {
+        if (_chanter is not { } chanter || !_views.TryGetValue(chanter, out UnitView? view))
+        {
+            return;
+        }
+
+        // Après le fondu d'entrée et le « Par surprise » du début : l'un et l'autre la cachaient.
+        GetTree().CreateTimer(1.9).Timeout += () =>
+        {
+            if (!IsInstanceValid(this) || !IsInstanceValid(view) || !chanter.IsAlive)
+            {
+                return;
+            }
+
+            view.ShowFloatingText("COMMENCE UN RITUEL", StatusColor);
+            view.Flash(new Godot.Color(StatusColor, 0.6f), 0.8);
+            Game.Instance.Audio.Play(Sfx.CastArcane);
+            StageBlow(view.GlobalPosition, RitualGlance, soft: false);
+        };
+    }
+
+    /// <summary>Ce que le rituel fait venir.</summary>
+    private string Summoned => _session.Waves.Count > 0 && _session.Waves[0].Count > 0 ? _session.Waves[0][0].Name : "Quelque chose";
 
     private const string ChantStance = "Ranged_Magic_Spellcasting_Long";
 
@@ -188,7 +221,7 @@ public partial class CombatController
             (FightGoalKind.Protect, _) => $"Protège {who}",
             (FightGoalKind.Ritual, FightGoalState.Reached) => "Rituel interrompu",
             (FightGoalKind.Ritual, FightGoalState.Missed) => "Le rituel a réussi",
-            _ => $"Rituel {_session.RitualStep} / {goal.Rounds} : blesse {who}, il lâchera prise",
+            _ => goal.Rounds - _session.RitualStep is var left and > 1 ? $"Rituel : {Summoned} dans {left} tours. Blesse {who} !" : $"Rituel : {Summoned} au prochain tour. Blesse {who} !",
         };
     }
 }

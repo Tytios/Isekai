@@ -8,13 +8,14 @@
 
 [sub_resource type="Resource" id="o0"]
 script = ExtResource("c")
-Label = "COMPTER L’AUTRE MOITIÉ"
+Label = "COMPTER"
+Hint = "L’autre moitié du ciel."
 Reply = "Tu prends le côté gauche du ciel. Vers trois cents, tu perds le fil. En face aussi. Personne ne le dit."
 Stamina = 20
 
 [sub_resource type="Resource" id="o1"]
 script = ExtResource("c")
-Label = "DEMANDER POURQUOI"
+Label = "POURQUOI ?"
 Reply = "« Mon père disait qu’il en manquait toujours une. J’aimerais la trouver, pour lui dire. … Un. Deux. Trois. »"
 Rumor = true
 

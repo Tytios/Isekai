@@ -117,7 +117,7 @@ public partial class WorldController
         return $"« {day.Speech.Replace("{swap}", InputActions.KeyOf(InputActions.SwapWeapon)).Replace("{skills}", InputActions.KeyOf(InputActions.Skills)).Replace("{trades}", InputActions.KeyOf(InputActions.Trades))} »";
     }
 
-    private MenuChoice GoAlone() => new("JE CONNAIS LE CHEMIN, MERCI", () =>
+    private MenuChoice GoAlone() => new("NON MERCI", () =>
     {
         _firstDays.Skip();
         Note(NoteKind.Step, "Premiers jours refusés");

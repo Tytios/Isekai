@@ -271,7 +271,7 @@ public partial class FriendsPanel : VBoxContainer
         {
             // Une seule porte à la fois : avec une plateforme, c'est la sienne.
             box.Visible = Net.Social is null;
-            row.AddChild(MakeButton("OUVRIR PAR ADRESSE IP", 300, () =>
+            row.AddChild(MakeButton("ADRESSE IP", 300, () =>
             {
                 bool open = Net.Role == NetRole.Host || Net.Host(NetMessage.DefaultPort);
                 _status.Text = open

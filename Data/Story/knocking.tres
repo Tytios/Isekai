@@ -19,7 +19,8 @@
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("e0")
 Id = "listen"
-Label = "ÉCOUTER AVEC ELLE"
+Label = "ÉCOUTER"
+Hint = "Avec elle, l’oreille contre la pierre."
 Reply = "L’oreille contre la roche. Toc, toc, toc. Une pause. Toc. « Quarante nuits. Personne d’autre n’entend. Enfin : personne ne le dit. »"
 Note = "J’ai entendu les coups. Trois, une pause, un. Ysolde n’est pas folle. Je ne sais pas si ça la rassure."
 Next = "foreman"
@@ -28,7 +29,8 @@ Xp = 10
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("e0")
 Id = "wind"
-Label = "CE N’EST PAS LE VENT ?"
+Label = "LE VENT ?"
+Hint = "« Ce n’est pas le vent ? »"
 Reply = "« Le vent ne compte pas jusqu’à trois. Va demander à Dorn. C’est lui qui a fermé la quatre. »"
 Note = "Ysolde entend frapper derrière la galerie quatre. J’ai proposé le vent. Elle m’a regardé comme on regarde le vent."
 Next = "foreman"
@@ -45,7 +47,8 @@ Choices = Array[ExtResource("e0")]([SubResource("s1"), SubResource("s2")])
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("e0")
 Id = "signal"
-Label = "QUI CONNAÎT CE SIGNAL ?"
+Label = "LE SIGNAL ?"
+Hint = "« Qui connaît ce signal ? »"
 Reply = "Il pâlit. « Trois, un : la soupe est prête. Deux, deux : le service est fini. C’est notre signal. Mais tout le monde est remonté. J’ai compté deux fois. »"
 Note = "Trois coups, un coup : la soupe. Deux et deux : la fin du service. Dorn jure que tout le monde est remonté."
 Next = "shaft"
@@ -53,7 +56,8 @@ Next = "shaft"
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("e0")
 Id = "key"
-Label = "PAR OÙ PEUT-ON ENTRER ?"
+Label = "L'ENTRÉE ?"
+Hint = "« Par où peut-on entrer ? »"
 Reply = "« Il y a le puits d’aération, à l’est. Si c’est quelqu’un, ramène-le. Si ce n’est personne… ne me le dis pas tout de suite. »"
 Note = "Dorn m’a indiqué le puits d’aération. Il a compté ses hommes deux fois, cet automne-là. Il les recompte depuis."
 Next = "shaft"
@@ -64,16 +68,16 @@ Id = "foreman"
 Goal = "Interroger Dorn sur la galerie murée"
 Text = "« La quatre ? Fermée. Tout le monde est remonté, si c’est ce que tu demandes. » Tu n’avais rien demandé."
 Villager = "dorn"
-Topic = "LES COUPS DANS LA QUATRE"
+Topic = "LES COUPS"
 Choices = Array[ExtResource("e0")]([SubResource("s4"), SubResource("s5")])
 
 [sub_resource type="Resource" id="s7"]
 script = ExtResource("e0")
 Id = "free"
-Label = "DÉGAGER LES PIERRES"
+Label = "DÉGAGER"
+Hint = "Les pierres. Un long travail : garde des forces."
 Reply = "La dernière pierre, c’est lui qui la pousse. Il se déplie, très grand, et frappe sa poitrine : trois coups, puis un. Il attend la soupe."
 Note = "C’était un golem. Il travaillait avec les mineurs sans que personne le remarque. Il avait appris le signal de la soupe."
-Hint = "Un long travail : garde des forces."
 Next = "tell"
 Effort = 20
 Xp = 90
@@ -81,7 +85,8 @@ Xp = 90
 [sub_resource type="Resource" id="s8"]
 script = ExtResource("e0")
 Id = "rest"
-Label = "FRAPPER DEUX COUPS, PUIS DEUX"
+Label = "RÉPONDRE"
+Hint = "Frapper deux coups, puis deux."
 Reply = "Toc, toc. Toc, toc. La fin du service. Tu l’entends s’asseoir, avec un bruit d’éboulis. Il attendait qu’on le lui dise."
 Note = "C’était un golem, coincé sous l’éboulement. Il attendait la fin du service. Je l’ai frappée pour lui."
 Next = "tell"
@@ -91,10 +96,10 @@ Xp = 90
 [sub_resource type="Resource" id="s9"]
 script = ExtResource("e0")
 Id = "core"
-Label = "PRENDRE LE CRISTAL"
+Label = "LE CRISTAL"
+Hint = "Le prendre. Cela vaut une petite fortune."
 Reply = "Il ne se défend pas. Il te regarde faire, et frappe encore, trois, puis… Il ne frappe pas le dernier."
 Note = "C’était un golem. J’ai pris son cristal. Il vaut cher. Je n’ai pas compté tout de suite."
-Hint = "Cela vaut une petite fortune."
 Next = "tell"
 Gets = ExtResource("e2")
 GetsCount = 1
@@ -130,7 +135,8 @@ Choices = Array[ExtResource("e0")]([SubResource("s7"), SubResource("s8"), SubRes
 [sub_resource type="Resource" id="s13"]
 script = ExtResource("e0")
 Id = "hire"
-Label = "IL CHERCHE DU TRAVAIL"
+Label = "L'EMBAUCHER"
+Hint = "« Il cherche du travail. »"
 Reply = "« Il m’a tenu ma mèche. Personne ne me tient jamais ma mèche. » Le soir même, on ajoute un bol. Il ne mange pas. Il aime l’avoir devant lui."
 Note = "Le golem travaille à la mine, désormais. On lui met un bol, à midi. Il le regarde avec beaucoup de soin."
 After = PackedStringArray("free")
@@ -141,7 +147,8 @@ Standing = 3
 [sub_resource type="Resource" id="s14"]
 script = ExtResource("e0")
 Id = "honest"
-Label = "LUI DIRE LA VÉRITÉ"
+Label = "LA VÉRITÉ"
+Hint = "La lui dire."
 Reply = "Elle écoute jusqu’au bout. « Il attendait la soupe. » Elle tourne la tête. « Quarante nuits. Et moi, j’avais peur. »"
 Note = "J’ai tout raconté à Ysolde. Elle est retournée au mur de la quatre, ce soir-là. Elle avait emporté un bol."
 Copper = 40
@@ -151,7 +158,8 @@ Standing = 1
 [sub_resource type="Resource" id="s15"]
 script = ExtResource("e0")
 Id = "hush"
-Label = "C’ÉTAIT LE VENT"
+Label = "LE VENT"
+Hint = "« C’était le vent. »"
 Reply = "« Le vent. » Elle hoche la tête, longtemps. « D’accord. » Elle ne te croit pas. Elle te remercie quand même."
 Note = "J’ai dit que c’était le vent. C’est plus simple. Pour moi."
 Copper = 20

@@ -100,15 +100,15 @@ public partial class WorldController : IChestHost
     private void OpenBed()
     {
         _heroView.PlayIdle();
-        MenuChoice Sleep(string label, double wake) => new(label, () =>
+        MenuChoice Sleep(string label, double wake, string until) => new(label, () =>
         {
             _ = SleepAtHome(wake);
             return null;
-        }, true, "Tous les PV, toute l'endurance et le noyau de mana.");
-        var choices = new List<MenuChoice> { Sleep("DORMIR JUSQU'AU MATIN", WakeHour) };
+        }, true, $"{until} Tous les PV, toute l'endurance et le noyau de mana.") { Glyph = "sleep" };
+        var choices = new List<MenuChoice> { Sleep("LA NUIT", WakeHour, "Jusqu'au matin.") };
         if (WorldHour is > 5 and < EveningHour - 2)
         {
-            choices.Insert(0, Sleep("DORMIR JUSQU'AU SOIR", EveningHour));
+            choices.Insert(0, Sleep("UNE SIESTE", EveningHour, "Jusqu'au soir."));
         }
 
         _choiceMenu.Open("TON LIT", "Il a toujours été un peu court. Personne n'a jamais songé à en changer.", () => choices, "banner_village");
@@ -162,7 +162,7 @@ public partial class WorldController : IChestHost
         }
     }
 
-    private MenuChoice SoupChoice() => new("UNE ASSIETTE DE SOUPE", EatSoup, true, HasPerk(Data.StoryPerk.WarmHome)
+    private MenuChoice SoupChoice() => new("SOUPE", EatSoup, true, HasPerk(Data.StoryPerk.WarmHome)
         ? "Depuis qu'Aubin vient souper, elle en fait pour cinq : tous les PV." : "De quoi se remettre debout : la moitié des PV, jamais plus.");
 
     private string EatSoup()

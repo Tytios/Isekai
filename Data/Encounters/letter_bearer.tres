@@ -9,8 +9,8 @@
 
 [sub_resource type="Resource" id="o0"]
 script = ExtResource("c")
-Label = "BANDER LA CHEVILLE"
-Hint = "Il te faut un bandage."
+Label = "SOIGNER"
+Hint = "Bander la cheville. Il te faut un bandage."
 Reply = "Tu serres, on grimace, ça tient. « La guilde vous doit une demande en mariage. Enfin, je ne lis pas les lettres. »"
 Gives = ExtResource("i0")
 Copper = 35
@@ -18,8 +18,8 @@ Rumor = true
 
 [sub_resource type="Resource" id="o1"]
 script = ExtResource("c")
-Label = "TROUVER UNE BRANCHE POUR S’APPUYER"
-Hint = "Il faut chercher un peu."
+Label = "UNE BRANCHE"
+Hint = "De quoi s’appuyer pour marcher. Il faut chercher un peu."
 Reply = "La troisième branche est la bonne. « Avec ça, j’arrive ce soir. Le mariage tiendra bien jusqu’à ce soir. »"
 Stamina = -5
 Copper = 12

@@ -114,6 +114,9 @@ public partial class ChoiceMenu : CanvasLayer
         _cards.AddThemeConstantOverride("separation", 26);
         box.AddChild(_cards);
         _hint = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        // Les boutons ne disent qu'un ou deux mots : cette ligne porte le reste, elle doit se lire sans effort.
+        _hint.AddThemeFontSizeOverride("font_size", 18);
+        _hint.Tint(Inks.Text);
         box.AddChild(_hint);
         _leave = new Button { CustomMinimumSize = new Vector2(240, 44), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         _leave.FocusEntered += () =>

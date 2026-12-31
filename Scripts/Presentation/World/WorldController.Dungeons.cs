@@ -193,9 +193,20 @@ public partial class WorldController
             {
                 _ = ThroughTheDoor(() => EnterDungeon(site));
                 return null;
-            }, _stamina.CanEngage, "Ressors, ou bats le maître : le butin est à toi. Tombe, et la moitié y reste."),
-        }.Concat(ShortcutChoices(site)).ToList(), "banner_choice");
+            }, _stamina.CanEngage, state.EmptyAt is null ? "Ressortir avant la fin est permis. Mais derrière toi, ils se réinstallent." : string.Empty),
+        }.Concat(ShortcutChoices(site)).ToList(), "banner_choice", needs: () => state.EmptyAt is null || IsDeep(site) ? LootRule() : System.Array.Empty<MenuNeed>());
     }
+
+    /// <summary>
+    /// À qui est le butin, en trois images, avant de descendre : la règle se lit à la porte, pas sur l'écran de défaite
+    /// (demande de l'auteur, 31/12/2026).
+    /// </summary>
+    private static IReadOnlyList<MenuNeed> LootRule() => new[]
+    {
+        new MenuNeed(Glyphs.Get("walk"), "si tu ressors", "TOUT À TOI", true),
+        new MenuNeed(Glyphs.Get("fight"), "si tu bats le maître", "TOUT À TOI", true),
+        new MenuNeed(Glyphs.Get("trash"), "si tu tombes", "MOITIÉ PERDUE", false),
+    };
 
     // ───────────────────────────── Dedans ─────────────────────────────
 

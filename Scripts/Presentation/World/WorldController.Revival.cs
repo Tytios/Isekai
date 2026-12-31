@@ -172,7 +172,7 @@ public partial class WorldController
             }
 
             return Works.IsFunded(work.Id)
-                ? new List<MenuChoice> { new("SE METTRE À L'OUVRAGE", () => PutToWork(work)) }
+                ? new List<MenuChoice> { new("AU TRAVAIL", () => PutToWork(work)) }
                 : DepositChoices(new[] { work }).ToList();
         }, "banner_village", needs: () => NeedsOf(work));
     }
@@ -217,7 +217,7 @@ public partial class WorldController
     {
         if (Useful(works) is { Count: > 0 } useful)
         {
-            yield return new MenuChoice("DÉPOSER CE QUE J'AI", () => Deposit(works))
+            yield return new MenuChoice("TOUT DÉPOSER", () => Deposit(works))
             {
                 // Devant un seul lieu, on garde sous les yeux tout ce qu'il demande. Un objet utile à deux lieux n'est montré qu'une fois.
                 Needs = works.Count == 1 ? new List<MenuNeed>() : useful.GroupBy(u => u.Item).Select(g => new MenuNeed(_itemsById.GetValueOrDefault(g.Key)?.Icon, ItemName(g.Key), $"×{g.Sum(u => u.Count)}", true)).ToList(),

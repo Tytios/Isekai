@@ -142,7 +142,7 @@ public partial class DiceMenu : CanvasLayer
         Show(title, story, art);
         string bonuses = string.Join("   ·   ", check.Bonuses.Select(b => $"{b.Reason} {b.Value:+0;−0}"));
         Say($"DEUX DÉS, {check.Target} OU PLUS   ·   {check.Chance} % DE CHANCES" + (bonuses.Length > 0 ? $"\n{bonuses}" : string.Empty), Inks.Text);
-        Buttons(("LANCER LES DÉS", () =>
+        Buttons(("LANCER", () =>
         {
             DiceRoll result = roll();
             Throw(result.First, rival: false);
@@ -193,12 +193,12 @@ public partial class DiceMenu : CanvasLayer
         }
 
         Say($"TU AS {game.HeroTotal}", Inks.Gold);
-        Buttons(("ENCORE UN DÉ", () =>
+        Buttons(("ENCORE", () =>
         {
             Throw(game.Throw(), rival: false);
             Buttons();
             Later(RollSeconds, () => Ask(game, settled, canReplay, again));
-        }), ("JE M'ARRÊTE LÀ", () =>
+        }), ("M'ARRÊTER", () =>
         {
             game.Stop();
             Reveal(game, settled, canReplay, again);

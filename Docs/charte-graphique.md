@@ -54,6 +54,8 @@ L'auteur est de ces joueurs qui passent les textes trop longs. Une fenêtre se c
 - **Rien d'inutilisable à l'écran.** Pas de bouton pour ce qui est fait ou pas encore ouvert : un compte ou une ligne suffit.
 - **Le détail à la demande.** Prix, conditions, précisions : seulement pour le choix désigné. Pas de mode d'emploi permanent.
 - **Sept boutons au plus** (`ChoiceMenu`), au-delà la liste défile. Six touches au plus dans la barre du bas, le reste en pause.
+- **Un bouton = une icône et un ou deux mots** (31/12/2026, demandé par l'auteur), un prix en plus s'il y en a un
+  (« SOUPE  ·  3 »). Le reste va dans la précision (`MenuChoice.Hint`), montrée au survol. Les noms propres restent entiers.
 - **Le but d'abord** sur un papier de quête : en gros et souligné.
 
 ## 4. Formes et composants
