@@ -1,0 +1,222 @@
+[gd_resource type="Resource" script_class="TaleResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/StoryChoiceResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryStepResource.cs" id="e1"]
+[ext_resource type="Resource" path="res://Data/Items/ale.tres" id="e2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="e3"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="e4"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/fallen_logs.glb" id="e5"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="e6"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="e7"]
+[ext_resource type="Script" path="res://Scripts/Data/StorySceneResource.cs" id="e8"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryLeadResource.cs" id="e9"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/traces/goose.glb" id="e10"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_d.glb" id="e11"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/stump_a.glb" id="e12"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryEchoResource.cs" id="e13"]
+[ext_resource type="Script" path="res://Scripts/Data/TaleResource.cs" id="e14"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e0")
+Id = "accept_goose"
+Label = "LES NOMS ?"
+Hint = "« Qui a la clé ? »"
+Reply = "« Marthe, Bram, Corvin, Aubrée. Commence par l’enclos, à la sortie. Et sois discret. » Tout le marché a entendu."
+Note = "Le maire a perdu son oie. Quatre clés : Marthe, Bram, Corvin, Aubrée."
+Next = "trail"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("e1")
+Id = "brief"
+Goal = "Demander à Firmin ce qui a disparu"
+Villager = "firmin"
+Topic = "L’OIE DU MAIRE"
+Text = "« Mon oie du banquet. Blanche, grasse, méfiante. Quatre personnes ont la clé de l’enclos. J’ai la cinquième, mais je me suis interrogé : ce n’est pas moi. »"
+Floor = 0
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s1")])
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("e0")
+Id = "name_marthe"
+Label = "MARTHE"
+Hint = "Elle avait la clé, et le four."
+Reply = "« Marthe ? » Il pâlit. « C’est elle qui fait la soupe. » Il lui a parlé. Il n’a pas eu de soupe."
+Note = "J’ai accusé Marthe. Elle avait une clé et un four. Je crois maintenant qu’elle disait vrai."
+After = PackedStringArray("ask_marthe")
+Xp = 20
+Standing = -2
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("e0")
+Id = "name_corvin"
+Label = "CORVIN"
+Hint = "Il avait une plume sur lui."
+Reply = "« Un érudit ! Pour des plumes ! » Corvin a payé l’amende avec une phrase en langue morte que personne n’a su traduire."
+Note = "J’ai accusé Corvin, pour une plume jaunie. Il a payé sans rien dire. C’est pire."
+After = PackedStringArray("ask_corvin")
+Xp = 20
+Standing = -1
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("e0")
+Id = "name_bram"
+Label = "BRAM"
+Hint = "Du pain à la bière, et une écuelle à lui."
+Reply = "Bram a rendu l’oie en la portant dans ses bras. Au banquet, il n’a pas mangé. Le maire a trouvé l’oie un peu triste, en goût."
+Note = "C’était Bram. Il l’avait sauvée du four. J’ai trouvé le coupable, et l’oie a été délicieuse. Paraît-il."
+After = PackedStringArray("pen", "pond")
+Xp = 70
+Standing = 2
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("e0")
+Id = "spare_goose"
+Label = "PERSONNE"
+Hint = "« Elle s’est enfuie. Avec les autres, vers le sud. »"
+Reply = "« Une oie dodue comme ça ? Voler ? » Il regarde le ciel longtemps. « Bon courage à elle, alors. » Derrière le comptoir, un verre a cessé de grincer."
+Note = "J’ai dit que l’oie avait pris son envol. Bram ne m’a rien dit. Il m’a servi double."
+After = PackedStringArray("pond")
+Xp = 70
+Standing = 1
+Gets = ExtResource("e2")
+GetsCount = 3
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("e0")
+Id = "lost_goose"
+Label = "AUCUNE IDÉE"
+Hint = "Avouer que tu ne sais pas."
+Reply = "« Au moins, c’est honnête. J’écrirai : “affaire en cours”. J’en ai déjà onze. »"
+Note = "Je n’ai pas trouvé. Le maire a l’habitude."
+Xp = 10
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("e7")
+Id = "story"
+Title = "L’enclos vide"
+Prompt = "regarder l’enclos"
+Props = Array[PackedScene]([ExtResource("e3"), ExtResource("e4"), ExtResource("e5")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 10), Vector3(1.1, 0.5, 40), Vector3(-1.6, 0.7, 80)])
+People = Array[ExtResource("e6")]([])
+PeopleSpots = Array[Vector3]([])
+
+[sub_resource type="Resource" id="s9"]
+script = ExtResource("e8")
+Stage = SubResource("s8")
+Bearing = 40
+Distance = 6
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("e9")
+Id = "pen"
+Goal = "Regarder l’enclos"
+Scene = SubResource("s9")
+Text = "La porte est fermée à clé. Pas une plume par terre. Dans l’auge, du pain trempé. Tu renifles : de la bière."
+Note = "L’enclos : fermé à clé, sans bagarre. L’oie a eu droit à du pain trempé dans la bière."
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("e9")
+Id = "ask_marthe"
+Goal = "Parler à Marthe"
+Villager = "marthe"
+Topic = "L’OIE"
+Text = "« La prendre ? Je devais la rôtir ! J’ai servi des navets à la place. Tu as déjà vu un banquet regarder des navets ? »"
+Note = "Marthe voulait cette oie au four. Sa disparition lui a coûté un banquet."
+
+[sub_resource type="Resource" id="s12"]
+script = ExtResource("e9")
+Id = "ask_corvin"
+Goal = "Parler à Corvin"
+Villager = "corvin"
+Topic = "L’OIE"
+Text = "Une plume blanche dépasse de sa manche. « Pour écrire. Je les ramasse. Elle les perd sans qu’on l’aide. » La plume est vieille et jaunie."
+Note = "Corvin a une plume blanche dans la manche. Vieille et jaunie : elle date d’avant."
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("e9")
+Id = "ask_bram"
+Goal = "Parler à Bram"
+Villager = "bram"
+Topic = "L’OIE"
+Text = "« Elle ? Aucune idée. » Il essuie un verre propre. « Elle n’aime pas le bruit, c’est tout. Ni les fours. L’étang, à l’est, c’est calme. Je dis ça comme ça. »"
+Note = "Bram dit « elle » en parlant de l’oie. Et il m’a parlé d’un étang, comme ça."
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("e7")
+Id = "story"
+Title = "Un coin tranquille"
+Prompt = "approcher sans bruit"
+Props = Array[PackedScene]([ExtResource("e10"), ExtResource("e11"), ExtResource("e12")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 200), Vector3(1.5, 0.8, 0), Vector3(-1.4, 0.9, 30)])
+People = Array[ExtResource("e6")]([])
+PeopleSpots = Array[Vector3]([])
+
+[sub_resource type="Resource" id="s15"]
+script = ExtResource("e8")
+Stage = SubResource("s14")
+Bearing = 5
+Distance = 10
+
+[sub_resource type="Resource" id="s16"]
+script = ExtResource("e9")
+Id = "pond"
+Goal = "Voir l’étang, à l’est"
+Scene = SubResource("s15")
+Text = "L’oie est là, grasse et contente. À côté, une écuelle de taverne pleine de pain à la bière. Elle te siffle dessus. Elle a l’air chez elle."
+Note = "L’oie vit à l’est, nourrie au pain et à la bière, dans une écuelle de la taverne."
+After = PackedStringArray("ask_bram")
+
+[sub_resource type="Resource" id="s17"]
+script = ExtResource("e1")
+Id = "trail"
+Goal = "Trouver qui a pris l’oie, puis le dire à Firmin"
+Villager = "firmin"
+Topic = "DONNER UN NOM"
+Text = "« Alors ? Un nom. Je note. J’ai un carnet exprès. »"
+Waiting = "« Alors ? Un nom ! … Tu n’as pas interrogé grand monde. Moi, au moins, j’ai fini. »"
+Floor = 0
+Leads = Array[ExtResource("e9")]([SubResource("s10"), SubResource("s11"), SubResource("s12"), SubResource("s13"), SubResource("s16")])
+Enough = 3
+Choices = Array[ExtResource("e0")]([SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")])
+
+[sub_resource type="Resource" id="s18"]
+script = ExtResource("e13")
+Choice = "name_marthe"
+Villager = "marthe"
+Lines = PackedStringArray("« Tiens, des navets. Exprès pour toi. Je les ai choisis. »")
+
+[sub_resource type="Resource" id="s19"]
+script = ExtResource("e13")
+Choice = "name_corvin"
+Villager = "corvin"
+Lines = PackedStringArray("« J’écris désormais avec des plumes de corbeau. Cela attire moins les soupçons. »")
+
+[sub_resource type="Resource" id="s20"]
+script = ExtResource("e13")
+Choice = "name_bram"
+Villager = "bram"
+Lines = PackedStringArray("« Tu as fait ton travail. Moi, je lui avais donné un nom. » Il ne te dit pas lequel.")
+
+[sub_resource type="Resource" id="s21"]
+script = ExtResource("e13")
+Choice = "spare_goose"
+Villager = "bram"
+Lines = PackedStringArray("« Quelqu’un t’embrasse, à l’étang. Enfin, siffle. C’est pareil. »", "« Elle a pris du poids. Je lui ai dit. Elle m’a mordu. »")
+
+[sub_resource type="Resource" id="s22"]
+script = ExtResource("e13")
+Choice = "lost_goose"
+Villager = "firmin"
+Lines = PackedStringArray("« Pour l’oie, je continue l’enquête. Je me suis interrogé de nouveau. J’ai tenu bon. »")
+
+[resource]
+script = ExtResource("e14")
+Id = "goose"
+Title = "L’oie du maire"
+MinRank = 0
+Village = "croisee"
+Whispers = PackedStringArray("« Le maire interroge tout le monde pour une oie. Il s’est interrogé aussi. Il s’est cru. »")
+Steps = Array[ExtResource("e1")]([SubResource("s2"), SubResource("s17")])
+Echoes = Array[ExtResource("e13")]([SubResource("s18"), SubResource("s19"), SubResource("s20"), SubResource("s21"), SubResource("s22")])
+IsPosted = true

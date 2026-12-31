@@ -1,0 +1,195 @@
+[gd_resource type="Resource" script_class="TaleResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/StoryChoiceResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryStepResource.cs" id="e1"]
+[ext_resource type="Resource" path="res://Data/Items/iron_ingot.tres" id="e2"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryLeadResource.cs" id="e3"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/rubble.glb" id="e4"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/traces/brass_weight.glb" id="e5"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_a.glb" id="e6"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="e7"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="e8"]
+[ext_resource type="Script" path="res://Scripts/Data/StorySceneResource.cs" id="e9"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryEchoResource.cs" id="e10"]
+[ext_resource type="Script" path="res://Scripts/Data/TaleResource.cs" id="e11"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e0")
+Id = "accept_weights"
+Label = "PAR OÙ PASSE-T-IL ?"
+Hint = "« Qui y touche, en route ? »"
+Reply = "« Dorn le pèse en haut, Zélie le charrie quand elle passe. Demande-leur. Inutile de regarder ma balance, elle est neuve. »"
+Note = "Un dixième du minerai disparaît avant la fonderie. Dorn le pèse, Zélie le transporte. Garrun m’a dit de ne pas regarder sa balance."
+Next = "trail"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("e1")
+Id = "brief"
+Goal = "Voir Garrun pour l’affaire du minerai"
+Villager = "garrun"
+Topic = "LE MINERAI"
+Text = "« On me livre dix paniers, j’en pèse neuf. À chaque fois. Quelqu’un se sert en route. Trouve-moi un nom, et vite : j’ai promis une prime. »"
+Floor = 0
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s1")])
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("e0")
+Id = "name_dorn"
+Label = "DORN"
+Hint = "Prendre la bourse. Il sourit déjà."
+Reply = "Garrun compte les pièces dans ta main. Dorn a payé trois mois de « dette », sans crier. Le carnet, il l’a gardé."
+Note = "J’ai donné Dorn, et j’ai pris la bourse. Elle est lourde. Pas au point de l’oublier."
+Copper = 160
+Xp = 20
+Standing = -4
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("e0")
+Id = "name_zelie"
+Label = "ZÉLIE"
+Hint = "Elle n’est pas d’ici : ça arrange tout le monde."
+Reply = "« La colporteuse ! Je le savais. » Il ne savait rien, mais il paie. Zélie a haussé les épaules et ses prix."
+Note = "J’ai donné Zélie. Elle n’a même pas eu l’air surprise. C’est ça qui m’ennuie."
+After = PackedStringArray("ask_zelie")
+Copper = 120
+Xp = 20
+Standing = -2
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("e0")
+Id = "name_client"
+Label = "TOI"
+Hint = "« Dix paniers, un poids de onze. »"
+Reply = "Le poids tombe sur la balance. Le plateau descend un peu trop. Garrun ne dit rien. Derrière toi, les mineurs non plus, et ils sont nombreux."
+Note = "C’était mon client. Il a remboursé, panier par panier. La prime, évidemment, je l’attends encore."
+After = PackedStringArray("scree", "ask_zelie")
+Xp = 190
+Standing = 4
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("e0")
+Id = "quiet_weight"
+Label = "ENTRE NOUS"
+Hint = "Lui rendre son vrai poids, sans témoin."
+Reply = "Il le reconnaît. Il devient très rouge, puis très vieux. « Le toit fuyait. » Le lendemain, dix paniers pèsent dix paniers."
+Note = "J’ai rendu le vrai poids à Garrun, sans témoin. Le minerai a cessé de maigrir. Personne n’a su pourquoi."
+After = PackedStringArray("scree")
+Xp = 140
+Gets = ExtResource("e2")
+GetsCount = 4
+Standing = 1
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("e0")
+Id = "lost_weights"
+Label = "AUCUNE IDÉE"
+Hint = "Avouer que tu ne sais pas."
+Reply = "Il a l’air soulagé. C’est rare, chez un client déçu."
+Note = "Je n’ai pas trouvé. Garrun m’a remercié avec beaucoup trop de chaleur."
+Xp = 20
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("e3")
+Id = "ask_dorn"
+Goal = "Parler à Dorn"
+Villager = "dorn"
+Topic = "LE MINERAI"
+Text = "Il ouvre un carnet. « Dix paniers, pesés devant deux gars. Signé, signé. » Il tourne trois ans de pages. « Ça ne manque que depuis l’automne. »"
+Note = "Le carnet de Dorn est signé par deux témoins à chaque pesée. Le minerai ne manque que depuis l’automne."
+
+[sub_resource type="Resource" id="s9"]
+script = ExtResource("e3")
+Id = "ask_zelie"
+Goal = "Parler à Zélie"
+Villager = "zelie"
+Topic = "LE MINERAI"
+Text = "« Voler des cailloux ? Je les porte déjà trop. » Elle compte sur ses doigts. « Garrun, lui, m’a commandé un poids neuf. À l’automne. Il voulait qu’il soit “un peu généreux”. »"
+Note = "Zélie a vendu à Garrun un poids de balance, à l’automne. Il le voulait « un peu généreux »."
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("e3")
+Id = "ask_gerda"
+Goal = "Parler à Gerda"
+Villager = "gerda"
+Topic = "LE MINERAI"
+Text = "« Garrun paie la mine au poids reçu. Moins il pèse, moins il paie. Je dis ça en tant que patronne. En tant que voisine, je n’ai rien dit. »"
+Note = "Garrun paie les mineurs au poids qu’il trouve sur sa balance. Moins il pèse, moins il paie."
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("e8")
+Id = "story"
+Title = "L’éboulis"
+Prompt = "fouiller les pierres"
+Props = Array[PackedScene]([ExtResource("e4"), ExtResource("e5"), ExtResource("e6")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(1.25, 1.1, 20), Vector3(-1.8, 0.3, 0)])
+People = Array[ExtResource("e7")]([])
+PeopleSpots = Array[Vector3]([])
+
+[sub_resource type="Resource" id="s12"]
+script = ExtResource("e9")
+Stage = SubResource("s11")
+Bearing = 120
+Distance = 7
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("e3")
+Id = "scree"
+Goal = "Fouiller l’éboulis de la fonderie"
+Scene = SubResource("s12")
+Text = "Entre deux pierres, un poids de laiton. Il est frappé « 10 » et porte la marque de la fonderie. C’est l’ancien. Quelqu’un l’a jeté loin."
+Note = "Dans l’éboulis, l’ancien poids de la fonderie. Un vrai dix. Garrun l’a remplacé par un dix qui en pèse onze."
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("e1")
+Id = "trail"
+Goal = "Trouver où passe le minerai, puis le dire à Garrun"
+Villager = "garrun"
+Topic = "DONNER UN NOM"
+Text = "« Un nom, et la prime est à toi. Un nom qui me convienne, ce serait encore mieux. » Il pose une bourse sur la balance."
+Waiting = "« C’est tout ? La prime, c’est pour un nom. Pas pour une promenade. »"
+Floor = 0
+Leads = Array[ExtResource("e3")]([SubResource("s8"), SubResource("s9"), SubResource("s10"), SubResource("s13")])
+Enough = 3
+Choices = Array[ExtResource("e0")]([SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")])
+
+[sub_resource type="Resource" id="s15"]
+script = ExtResource("e10")
+Choice = "name_dorn"
+Villager = "dorn"
+Lines = PackedStringArray("« Trois mois, je paie. Et j’écris tout. Un jour, quelqu’un saura lire. »")
+
+[sub_resource type="Resource" id="s16"]
+script = ExtResource("e10")
+Choice = "name_zelie"
+Villager = "zelie"
+Lines = PackedStringArray("« Pour toi ? Le double. C’est un prix juste : je l’ai pesé chez Garrun. »")
+
+[sub_resource type="Resource" id="s17"]
+script = ExtResource("e10")
+Choice = "name_client"
+Villager = "dorn"
+Lines = PackedStringArray("« Dix paniers, dix paniers. J’ai encadré la page. »", "« Tu as laissé une bourse sur la table pour nous. Ici, tu ne paieras pas ta soupe. Sauf à Gerda. Gerda s’en fiche. »")
+
+[sub_resource type="Resource" id="s18"]
+script = ExtResource("e10")
+Choice = "quiet_weight"
+Villager = "garrun"
+Lines = PackedStringArray("« Le toit ne fuit plus. J’ai vendu la belle balance. L’ancienne suffit. »")
+
+[sub_resource type="Resource" id="s19"]
+script = ExtResource("e10")
+Choice = "lost_weights"
+Villager = "garrun"
+Lines = PackedStringArray("« Toujours un dixième qui manque. Un vrai mystère ! » Il rit trop fort.")
+
+[resource]
+script = ExtResource("e11")
+Id = "weights"
+Title = "Il manque un dixième"
+MinRank = 1
+Village = "combegrise"
+Whispers = PackedStringArray("« Le minerai maigrit entre la mine et la fonderie. Un dixième, à chaque fois. Moi, je maigris pour moins que ça. »")
+Steps = Array[ExtResource("e1")]([SubResource("s2"), SubResource("s14")])
+Echoes = Array[ExtResource("e10")]([SubResource("s15"), SubResource("s16"), SubResource("s17"), SubResource("s18"), SubResource("s19")])
+IsPosted = true

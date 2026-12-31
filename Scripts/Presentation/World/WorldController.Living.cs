@@ -316,6 +316,7 @@ public partial class WorldController
         QuestKind.Gather => _dungeonSites.FirstOrDefault(d => d.Data.Keepsake?.Id == quest.TargetId)?.Cell ?? SourceOf(quest.TargetId),
         QuestKind.Raid => _living?.Camp?.Cell,
         QuestKind.Delve => SiteOf(quest.TargetId)?.Cell,
+        QuestKind.Inquiry => Stories.FirstOrDefault(s => s.Id == quest.TargetId) is { } affair ? PlaceOf(affair) : null,
         _ => null,
     };
 

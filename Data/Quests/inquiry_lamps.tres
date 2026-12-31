@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Story/lamps.tres" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="e1"]
+
+
+[resource]
+script = ExtResource("e1")
+Id = "inquiry_lamps"
+Title = "Lampes soufflées, galerie deux"
+Description = "On éteint mes lampes. Tous les soirs, toute la galerie. Je veux savoir qui, avant que mes gars ne veuillent plus descendre."
+Author = "Dorn, chef de galerie"
+Hand = 0
+Kind = 6
+Tale = ExtResource("e0")
+Count = 1
+MinRank = 1
+RewardGold = 90
+RewardXp = 150
+RankPoints = 32
+Once = true
+Advice = "Demandez-vous qui, mais aussi pourquoi. Dans une mine, le pourquoi a souvent meilleure odeur que le qui. Ou pire."
+Thanks = "C’est réglé. J’ai fait écrire sur la porte : « Si ça sent l’œuf, on remonte. » On rit, mais on remonte."

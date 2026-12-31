@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Isekai.Data;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Living;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Saves;
 using Isekai.Simulation.Town;
@@ -77,6 +78,7 @@ public partial class WorldController
     {
         _tutorial.Skip();
         StoryLog kept = _stories;
+        int purse = _purse.Copper;
         Probe(Catalog.Stories.Count >= 3, "il manque des histoires");
         foreach (TaleResource story in Catalog.Stories)
         {
@@ -88,8 +90,10 @@ public partial class WorldController
             Settlement village = _settlements.First(s => s.Data.Id == story.Village);
             bool Lives(string id) => village.Data.Villagers.Any(v => v.Id == id && v.Post != "desk");
             Probe(story.Steps[0].Villager.Length > 0 && story.Whispers.Length > 0, $"{story.Id} : personne pour la commencer");
-            Probe(story.Steps.All(s => s.Scene is null ? Lives(s.Villager) && s.Topic.Length > 0 : s.Scene.Stage is not null), $"{story.Id} : une étape sans personne ni endroit");
-            Probe(story.Steps.All(s => s.Goal.Length > 0 && s.Text.Length > 0 && (s.Prey is null || s.Waiting.Length > 0) && s.Choices.All(c => c.Reply.Length > 0 && c.Note.Length > 0)), $"{story.Id} : un texte manque");
+            Probe(story.Steps.All(s => s.Dungeon.Length > 0 ? SiteOf(s.Dungeon) is not null && s.Prompt.Length > 0 : s.Scene is null ? Lives(s.Villager) && s.Topic.Length > 0 : s.Scene.Stage is not null), $"{story.Id} : une étape sans personne ni endroit");
+            Probe(story.Steps.SelectMany(s => s.Leads).All(l => l.Goal.Length > 0 && l.Text.Length > 0 && l.Note.Length > 0 && (l.Scene is { Stage: not null } || (Lives(l.Villager) && l.Topic.Length > 0))), $"{story.Id} : une piste sans personne ni endroit");
+            Probe(!story.IsPosted || _guild.Quests.Any(q => q.Kind == QuestKind.Inquiry && q.TargetId == story.Id && q.Once), $"{story.Id} : une enquête sans contrat au tableau");
+            Probe(story.Steps.All(s => s.Goal.Length > 0 && s.Text.Length > 0 && ((s.Prey is null && s.Enough == 0) || s.Waiting.Length > 0) && s.Choices.All(c => c.Reply.Length > 0 && c.Note.Length > 0)), $"{story.Id} : un texte manque");
             HashSet<string> ids = story.Steps.SelectMany(s => s.Choices).Select(c => c.Id).ToHashSet();
             Probe(story.Echoes.All(e => ids.Contains(e.Choice) && (e.Scene is not null || (Lives(e.Villager) && e.Lines.Length > 0))), $"{story.Id} : une suite ne mène à personne");
             Probe(story.Steps.SelectMany(s => s.Choices).Where(c => c.Next.Length == 0).All(c => story.Echoes.Any(e => e.Choice == c.Id)), $"{story.Id} : une fin ne laisse aucune trace");
@@ -116,10 +120,12 @@ public partial class WorldController
             }
 
             Probe(tried.SetEquals(ids) && paths >= 4, $"{story.Id} : des choix que personne ne verra jamais");
+            TakeContract(story);
             await ProbeStoryScenes(story);
         }
 
         _stories = kept;
+        _purse.TrySpend(System.Math.Max(0, _purse.Copper - purse));
         StandOn(HexCoord.Zero);
         TickStories();
     }
@@ -131,6 +137,11 @@ public partial class WorldController
         foreach (string choice in path)
         {
             Probe(_stories.Choose(story.Plan, AdventurerRank.S, choice), $"{story.Id} : « {choice} » est refusé");
+            foreach (StoryLeadPlan lead in Enumerable.Range(0, 9).SelectMany(_ => _stories.Leads(story.Plan, AdventurerRank.S)))
+            {
+                _stories.Follow(story.Plan, AdventurerRank.S, lead.Id);
+            }
+
             while (_stories.PreyLeft(story.Plan, AdventurerRank.S) > 0)
             {
                 _stories.Slay(new[] { story.Plan }, _stories.StepOf(story.Plan, AdventurerRank.S)!.Prey);
@@ -148,6 +159,16 @@ public partial class WorldController
             if (step.Scene is { } scene)
             {
                 await ProbeScene(story, scene);
+            }
+
+            if (step.Dungeon.Length > 0)
+            {
+                await ProbeDungeonStep(story, step);
+            }
+
+            if (step.Leads.Count > 0)
+            {
+                await ProbeLeads(story, step);
             }
 
             while (_stories.PreyLeft(story.Plan, _guild.Rank) > 0)
@@ -172,10 +193,109 @@ public partial class WorldController
         }
 
         Probe(_stories.IsOver(story.Id), $"{story.Id} ne finit pas");
+        if (story.IsPosted)
+        {
+            QuestDefinition contract = _guild.ActiveQuests.First(q => q.TargetId == story.Id);
+            Probe(StatusNow(contract) == QuestStatus.Ready, $"{story.Id} : nommé quelqu'un, et le contrat n'est pas rempli");
+            _guild.Abandon(contract.Id);
+        }
+
+        if (story.Ending is not null)
+        {
+            await ProbeEnding(story);
+        }
+
         foreach (StoryEchoResource echo in Echoes(story).Where(e => e.Scene is not null))
         {
             await ProbeScene(story, echo.Scene!);
         }
+    }
+
+    /// <summary>Le contrat en poche, quitte à faire de la place.</summary>
+    private void TakeContract(TaleResource story)
+    {
+        if (!story.IsPosted || HoldsContract(story))
+        {
+            return;
+        }
+
+        Probe(CurrentStep(story) is null, $"{story.Id} : l'enquête avance sans contrat");
+        QuestDefinition contract = _guild.Quests.First(q => q.Kind == QuestKind.Inquiry && q.TargetId == story.Id);
+        _guild.ActiveQuests.ToList().ForEach(q => _guild.Abandon(q.Id));
+        while (!QuestBoard.IsNear(_guild.Rank, contract.MinRank) && _guild.Rank < contract.MinRank)
+        {
+            _guild.AddRankPoints(1000, Guild.QuestsPerRank);
+            _guild.BeginExam(HexCoord.Zero);
+            _guild.PassExam();
+            _guild.Promote();
+        }
+
+        Probe(_guild.Accept(contract.Id, _inventory, PlaySeconds) || HoldsContract(story), $"{story.Id} : contrat refusé au rang {_guild.Rank}");
+    }
+
+    /// <summary>On ne conclut pas trop tôt, chaque piste se suit pour de vrai et se retrouve dans le carnet.</summary>
+    private async Task ProbeLeads(TaleResource story, StoryStepResource step)
+    {
+        Probe(_stories.Options(story.Plan, _guild.Rank).Count == 0, $"{story.Id} : on accuse sans avoir rien vu");
+        while (Leads(story).FirstOrDefault(l => !IsFollowed(story, l)) is { } lead)
+        {
+            Probe(PlaceOf(story) is not null && ReadStories().First(e => e.Title == story.Title).Leads.Count > 0, $"{story.Id} : le carnet ne dit pas où chercher");
+            if (lead.Scene is { } scene)
+            {
+                await ProbeScene(story, scene);
+            }
+
+            Probe(FollowLead(story, lead).StartsWith(lead.Text, System.StringComparison.Ordinal) && IsFollowed(story, lead) && FollowLead(story, lead) == lead.Text, $"{story.Id} : la piste {lead.Id} se perd");
+            Probe(CaptureSave().World.Stories[story.Id].Seen.Contains(lead.Id) && ReadStories().First(e => e.Title == story.Title).Notes.Contains(lead.Note), $"{story.Id} : la piste {lead.Id} n'est pas notée");
+        }
+
+        Probe(step.Leads.All(l => IsFollowed(story, l)) && _stories.Options(story.Plan, _guild.Rank).Count == step.Choices.Count, $"{story.Id} : tout vu, et tous les noms ne se proposent pas");
+    }
+
+    /// <summary>L'étape ne se lit qu'une fois le maître battu, à l'entrée de son donjon.</summary>
+    private async Task ProbeDungeonStep(TaleResource story, StoryStepResource step)
+    {
+        DungeonSite site = SiteOf(step.Dungeon)!;
+        (TrophyRoom trophies, OutingRecord record) = (_trophies, RecordOf(site));
+        _trophies = new TrophyRoom();
+        _outingRecords[step.Dungeon] = new OutingRecord();
+        StandOn(site.Cell);
+        await Frames(2);
+        Probe(!IsUnlocked(step) && StoryOffer(_heroView.GlobalPosition) is null, $"{story.Id} : {step.Id} se lit avant d'avoir vidé le donjon");
+        Probe(StoriesOnMap().Any(p => p.Cell == site.Cell) || !_stories.IsStarted(story.Id), $"{story.Id} : {step.Dungeon} n'est pas marqué sur la carte");
+        KeepMemento(site);
+        _outingRecords[step.Dungeon] = new OutingRecord(1, 3);
+        Probe(IsUnlocked(step) && ChapterText().Length > 0, $"{story.Id} : {step.Id} reste fermé");
+        if (IsInstanceValid(site.View))
+        {
+            _heroView.SnapTo(site.View!.GlobalPosition);
+            Probe(StoryOffer(_heroView.GlobalPosition) is not null, $"{story.Id} : rien à lire à l'entrée de {step.Dungeon}");
+        }
+
+        _trophies = trophies;
+        _outingRecords[step.Dungeon] = record;
+    }
+
+    /// <summary>Les planches de fin se lisent, la page se tourne, et la partie reprend.</summary>
+    private async Task ProbeEnding(TaleResource story)
+    {
+        Probe(_ending == story, $"{story.Id} : la fin ne vient pas");
+        _choiceMenu.Close();
+        _ = PlayEnding(story);
+        for (int i = 0; i < 600 && FindChild("ChapterScreen", true, false) is null; i++)
+        {
+            await Frames(1);
+        }
+
+        var screen = FindChild("ChapterScreen", true, false) as UI.ChapterScreen;
+        Probe(screen is not null && UI.StoryPlayer.DurationOf(story.Ending!) < 40f, $"{story.Id} : la fin ne se joue pas, ou elle traîne");
+        screen?.Hurry();
+        for (int i = 0; i < 900 && _changingRoom; i++)
+        {
+            await Frames(1);
+        }
+
+        Probe(!_changingRoom && _ending is null, $"{story.Id} : la partie ne reprend pas après la fin");
     }
 
     /// <summary>Outil de développement : une histoire avancée jusque-là, le héros devant la scène.</summary>
@@ -184,6 +304,13 @@ public partial class WorldController
         _tutorial.Skip();
         TaleResource story = Catalog.Stories.First(s => s.Id == parts[0]);
         Replay(story, parts.Length > 1 ? parts[1].Split(',', System.StringSplitOptions.RemoveEmptyEntries) : System.Array.Empty<string>());
+        TakeContract(story);
+        if (parts.Contains("end"))
+        {
+            _ = PlayEnding(story);
+            return;
+        }
+
         if (StoryScenes().LastOrDefault(s => s.Story == story).Scene is { } scene)
         {
             HexCoord cell = StoryCell(story, scene);
@@ -195,6 +322,27 @@ public partial class WorldController
             {
                 VisitStory(story, scene, view);
             }
+        }
+
+        if (parts.Contains("talk") || parts.Contains("sell"))
+        {
+            StandOn(_settlements.First(s => s.Data.Id == story.Village).Cell);
+        }
+
+        // « talk » : toutes les pistes suivies, on revient en parler ; « sell » : un contrat rempli que quelqu'un d'autre convoite.
+        if (parts.Contains("talk") && CurrentStep(story) is { Villager.Length: > 0 } step)
+        {
+            Villager asker = Villagers.First(v => v.Data.Id == step.Villager);
+            _heroView.SnapTo(asker.View.GlobalPosition + new Godot.Vector3(1.2f, 0f, 1.2f));
+            StoryChoices(asker).First(c => c.Label == step.Topic.ToUpperInvariant()).Action();
+        }
+
+        if (parts.Contains("sell"))
+        {
+            QuestDefinition pelts = _guild.Quests.First(q => QuestSource(q.Id) is { Bidder.Length: > 0 } && q.Kind == QuestKind.Gather);
+            _guild.Accept(pelts.Id, _inventory, PlaySeconds);
+            _inventory.Add(pelts.TargetId, pelts.Count);
+            OpenCounter(Villagers.First(v => v.Data.Post == "desk"));
         }
 
         if (parts.Contains("journal"))

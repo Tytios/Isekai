@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Story/torn_page.tres" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="e1"]
+
+
+[resource]
+script = ExtResource("e1")
+Id = "inquiry_page"
+Title = "Une page du registre dix-neuf"
+Description = "On a arraché une page à un registre de la guilde. Papier sans valeur. Nous la voulons quand même, avant demain."
+Author = "Capitaine Roswitha, garde de Hautegarde"
+Hand = 0
+Kind = 6
+Tale = ExtResource("e0")
+Count = 1
+MinRank = 2
+RewardGold = 190
+RewardXp = 420
+RankPoints = 50
+Once = true
+Advice = "La page des absents. Aurore n’en dort plus. Parlez à ceux qui veillent la nuit : ils voient les autres veiller."
+Thanks = "Dossier refermé. J’ai demandé à la guilde de compter quatre ans, désormais. Personne n’a discuté."

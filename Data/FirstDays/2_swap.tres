@@ -11,6 +11,6 @@ Deed = 1
 Goal = "Change d'arme en plein combat [{swap}]"
 Person = "garin"
 Errand = "Va voir ton père, à la porte ou à la maison"
-Speech = "Fais voir la lame. … Le fil s’en va. Tout s’use, une veste aussi. Garde ça dans ton sac. Et passe à la guilde : un contrat rendu, c’est une journée payée."
+Speech = "Fais voir la lame. … Le fil s’en va. Tout s’use, une veste aussi. Garde ça dans ton sac. Et passe à la guilde : un contrat rendu, c’est une journée payée. Ah, et j’ai une vieille histoire de paquet. Demande-moi."
 Coins = 10
 Items = [ExtResource("i0"), ExtResource("i1")]

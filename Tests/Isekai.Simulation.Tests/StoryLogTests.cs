@@ -43,6 +43,44 @@ public class StoryLogTests
         Assert.True(log.Choose(Tale, AdventurerRank.E, "give"));
     }
 
+    private static readonly StoryPlan Inquiry = new("inquiry", AdventurerRank.F, new[]
+    {
+        new StoryStepPlan("brief", new[] { Choice("take", "trail") }),
+        new StoryStepPlan("trail", new[] { Choice("baker", string.Empty, "flour"), Choice("goose", string.Empty, "pond"), Choice("nobody", string.Empty) })
+        {
+            Leads = new[] { new StoryLeadPlan("flour", Array.Empty<string>()), new StoryLeadPlan("feather", Array.Empty<string>()), new StoryLeadPlan("pond", new[] { "feather" }) },
+            Enough = 2,
+        },
+    });
+
+    /// <summary>On suit les pistes dans l'ordre qu'on veut ; on n'accuse que ceux dont on a appris quelque chose.</summary>
+    [Fact]
+    public void Leads_OpenOthers_AndOnlyNameWhatTheyProve()
+    {
+        Assert.Empty(Inquiry.Problems());
+        var log = new StoryLog();
+        Assert.False(log.Follow(Inquiry, AdventurerRank.F, "flour"));
+        log.Choose(Inquiry, AdventurerRank.F, "take");
+        Assert.Equal(new[] { "flour", "feather" }, log.Leads(Inquiry, AdventurerRank.F).Select(l => l.Id));
+        Assert.False(log.Follow(Inquiry, AdventurerRank.F, "pond"));
+        Assert.True(log.Follow(Inquiry, AdventurerRank.F, "feather"));
+        Assert.False(log.Follow(Inquiry, AdventurerRank.F, "feather"));
+        Assert.Equal(1, log.LeadsShort(Inquiry, AdventurerRank.F));
+        Assert.Empty(log.Options(Inquiry, AdventurerRank.F));
+        Assert.True(log.Follow(Inquiry, AdventurerRank.F, "pond"));
+        Assert.Equal(new[] { "goose", "nobody" }, log.Options(Inquiry, AdventurerRank.F).Select(c => c.Id));
+        Assert.True(log.Choose(Inquiry, AdventurerRank.F, "goose"));
+        Assert.True(log.IsOver("inquiry"));
+        Assert.Equal(new[] { "feather", "pond" }, new StoryLog(log.Capture()).SeenIn("inquiry"));
+    }
+
+    [Fact]
+    public void Problems_CatchALeadNothingOpens()
+    {
+        StoryStepPlan trail = Inquiry.Steps[1] with { Leads = new[] { new StoryLeadPlan("pond", new[] { "nowhere" }) } };
+        Assert.True((Inquiry with { Steps = new[] { Inquiry.Steps[0], trail } }).Problems().Count() >= 2);
+    }
+
     [Fact]
     public void EarlierChoices_OpenLaterOnes()
     {

@@ -1,0 +1,242 @@
+[gd_resource type="Resource" script_class="TaleResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/StoryChoiceResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryStepResource.cs" id="e1"]
+[ext_resource type="Resource" path="res://Data/Weapons/six_years_sword.tres" id="e2"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryEchoResource.cs" id="e3"]
+[ext_resource type="Resource" path="res://Data/Story/chapter_one.tres" id="e4"]
+[ext_resource type="Script" path="res://Scripts/Data/TaleResource.cs" id="e5"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e0")
+Id = "promise"
+Label = "JE LA RAMÈNE"
+Hint = "« Je passe devant, de toute façon. »"
+Reply = "« Elle sera trop petite. » Un temps. « Ramène-la quand même. »"
+Note = "Mon père avait commandé une épée pour mes six ans. Elle n’est jamais arrivée. Le livreur dormait au Vieux-Moulin."
+Next = "mill"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("e0")
+Id = "why_now"
+Label = "POURQUOI MAINTENANT ?"
+Hint = "« Tu n’en avais jamais parlé. »"
+Reply = "« Ta mère y pense encore. Moi, non. » Il y pense."
+Note = "Mon père m’a parlé d’une épée commandée pour mes six ans, jamais arrivée. Il n’y pense plus. Il connaît encore la date de la commande."
+Next = "mill"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("e1")
+Id = "errand"
+Goal = "Demander à Garin ce qu’est ce vieux paquet"
+Villager = "garin"
+Topic = "LE VIEUX PAQUET"
+Text = "« Pour tes six ans, on t’avait commandé une épée. Une petite. Elle n’est jamais arrivée. » Son épaule grince. « Le livreur dormait au Vieux-Moulin. Je n’ai jamais demandé. »"
+Floor = 0
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s1"), SubResource("s2")])
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("e0")
+Id = "mill_keep"
+Label = "GARDER LE TALON"
+Hint = "Un bout de papier de plus."
+Reply = "Il était là. À une heure de marche de chez toi. On l’a renvoyé pour un prénom."
+Note = "Le paquet est bien arrivé au moulin, tout près de chez nous. On l’a renvoyé : l’adresse était juste, le prénom illisible."
+Next = "quarry"
+Xp = 60
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("e1")
+Id = "mill"
+Goal = "Chercher la trace du paquet dans les Caves du Vieux-Moulin"
+Text = "« Une petite épée, pour la Croisée. Adresse juste. Prénom illisible. Retour par la Carrière. »"
+Dungeon = "vieux_moulin"
+Floor = 0
+Prompt = "lire le talon de livraison"
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s4")])
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("e0")
+Id = "quarry_keep"
+Label = "GARDER LE TALON"
+Hint = "Un bout de papier de plus."
+Reply = "Tu passes le doigt dessus. Le papier est lisse. Comme si l’on n’avait rien écrit."
+Note = "À la Carrière, même histoire. L’encre a coulé à l’endroit du prénom, et nulle part ailleurs."
+Next = "well"
+Xp = 140
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("e1")
+Id = "quarry"
+Goal = "Suivre le paquet jusqu’à la Carrière éteinte"
+Text = "« Vu passer. L’encre a coulé, juste à l’endroit du prénom. Le reste est sec. Retour par le Puits des Fileuses. »"
+Dungeon = "carriere"
+Floor = 0
+Prompt = "lire le talon de la carrière"
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s6")])
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("e0")
+Id = "well_keep"
+Label = "GARDER LE TALON"
+Hint = "Un bout de papier de plus."
+Reply = "Une étiquette toute neuve, avec un trou au milieu de la phrase."
+Note = "Au Puits, quelqu’un a recopié l’étiquette, prénom compris. Le prénom n’y est plus."
+Next = "garrison"
+Xp = 260
+
+[sub_resource type="Resource" id="s9"]
+script = ExtResource("e1")
+Id = "well"
+Goal = "Suivre le paquet jusqu’au Puits des Fileuses"
+Text = "« J’ai recopié l’étiquette, elle était abîmée. Prénom compris. Je l’ai relue trois fois. » Sous la phrase, une étiquette neuve. À la place du prénom, rien."
+Dungeon = "puits_fileuses"
+Floor = 0
+Prompt = "lire le talon du puits"
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s8")])
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("e0")
+Id = "write_name"
+Label = "ÉCRIRE TON PRÉNOM"
+Hint = "La place est libre. C’est ton paquet, après tout."
+Reply = "L’encre prend tout de suite. Ton prénom tient dans la place à la lettre près. Comme s’il n’avait jamais été ailleurs."
+Note = "À la Garnison, j’ai écrit mon prénom dans le blanc. Il y tient à la lettre près. L’encre n’a pas bougé, cette fois."
+Next = "depot"
+Xp = 420
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("e0")
+Id = "leave_blank"
+Label = "LAISSER LE BLANC"
+Hint = "Quelqu’un tenait à cette place."
+Reply = "Tu refermes le registre. Derrière toi, tu jurerais que la plume a roulé."
+Note = "À la Garnison, le prénom écrit le soir avait disparu le matin. J’ai laissé la ligne vide. Elle n’est peut-être pas à moi."
+Next = "depot"
+Xp = 420
+
+[sub_resource type="Resource" id="s12"]
+script = ExtResource("e1")
+Id = "garrison"
+Goal = "Suivre le paquet jusqu’à la Garnison oubliée"
+Text = "« Colis suspect. Une épée d’enfant. J’ai écrit le prénom hier soir au registre. Ce matin, la ligne est vide. Je n’ai pas bu. » La place est toujours vide."
+Dungeon = "garnison"
+Floor = 0
+Prompt = "lire le registre des colis"
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s10"), SubResource("s11")])
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("e0")
+Id = "take_blade"
+Label = "PRENDRE L’ÉPÉE"
+Hint = "C’est pour ça que tu es là."
+Reply = "Elle est légère. La garde tourne du mauvais côté. Dans ta main droite, elle tire un peu, comme une main qu’on te reprend."
+Note = "J’ai retrouvé l’épée de mes six ans. Elle est faite pour la main gauche. Je me sers de la droite."
+Next = "home"
+Xp = 700
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("e1")
+Id = "depot"
+Goal = "Descendre au dépôt de la Garnison, un étage plus bas"
+Text = "Le paquet est là, rangé tout seul. « Motif : ne concerne personne. » Le bon de commande est de la main de ton père : la date, le prix, « pour la main gauche ». Le prénom a été gratté."
+Dungeon = "garnison"
+Floor = 1
+Prompt = "ouvrir le paquet"
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s13")])
+
+[sub_resource type="Resource" id="s15"]
+script = ExtResource("e0")
+Id = "say_it"
+Label = "LE DIRE"
+Hint = "« Je ne me souviens d’aucun avant. »"
+Reply = "Elle ne pleure pas. Elle prend ta main droite, et la garde. « Alors il y a un petit garçon que personne n’a cherché. » Puis : « Ne t’arrête pas de rentrer pour ça. »"
+Note = "Je le lui ai dit. Elle a gardé ma main longtemps. Nous sommes deux à le chercher, maintenant."
+GetsWeapon = ExtResource("e2")
+Xp = 900
+
+[sub_resource type="Resource" id="s16"]
+script = ExtResource("e0")
+Id = "lie_home"
+Label = "« J’AI CHANGÉ DE MAIN »"
+Hint = "Un mensonge, pour ce soir."
+Reply = "« Bien sûr. » Elle range le bon de commande avec tes habits de cinq ans. Elle laisse le coffre ouvert. « Garde l’épée. Elle t’attendait. »"
+Note = "J’ai dit que j’avais changé de main. Elle m’a cru. Elle a laissé le coffre ouvert toute la nuit."
+GetsWeapon = ExtResource("e2")
+Xp = 900
+
+[sub_resource type="Resource" id="s17"]
+script = ExtResource("e0")
+Id = "ask_name"
+Label = "LE PRÉNOM"
+Hint = "« Dans le blanc, mon prénom tenait. »"
+Reply = "« Évidemment, c’est le tien. » La cuillère s’arrête. « Pourquoi dis-tu “tenait” ? » Aucun de vous deux n’a fini sa soupe."
+Note = "Je lui ai parlé du prénom. Elle a compris avant moi : si l’encre me l’a pris, c’est qu’elle l’avait pris à quelqu’un."
+After = PackedStringArray("write_name")
+GetsWeapon = ExtResource("e2")
+Xp = 900
+
+[sub_resource type="Resource" id="s18"]
+script = ExtResource("e1")
+Id = "home"
+Goal = "Rapporter l’épée à ta mère"
+Villager = "ysane"
+Topic = "L’ÉPÉE"
+Text = "Elle la pose sur sa paume. « Pour la main gauche, oui. Tu faisais tout de la gauche. » Elle regarde ta main droite. « Avant la fièvre. »"
+Floor = 0
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s15"), SubResource("s16"), SubResource("s17")])
+
+[sub_resource type="Resource" id="s19"]
+script = ExtResource("e3")
+Choice = "say_it"
+Villager = "ysane"
+Lines = PackedStringArray("« J’ai remis deux cuillères. Une de chaque côté. On ne sait jamais. »", "« Mange. On cherche mieux le ventre plein. Ça vaut pour vous deux. »")
+
+[sub_resource type="Resource" id="s20"]
+script = ExtResource("e3")
+Choice = "say_it"
+Villager = "garin"
+Lines = PackedStringArray("« Ta mère m’a dit. » Il regarde la route. « Je n’ai rien vu. Un garde. Sous mon toit. » Puis : « Tu es de la maison. Ça, je l’ai vu. »")
+
+[sub_resource type="Resource" id="s21"]
+script = ExtResource("e3")
+Choice = "lie_home"
+Villager = "ysane"
+Lines = PackedStringArray("« Tu tiens ta cuillère de la droite. Je regarde, c’est tout. Une mère, ça regarde. »")
+
+[sub_resource type="Resource" id="s22"]
+script = ExtResource("e3")
+Choice = "lie_home"
+Villager = "garin"
+Lines = PackedStringArray("« Belle lame. Trop petite. » Il la tient de la main gauche, un instant. « Bien équilibrée. »")
+
+[sub_resource type="Resource" id="s23"]
+script = ExtResource("e3")
+Choice = "ask_name"
+Villager = "ysane"
+Lines = PackedStringArray("« J’ai cousu ce prénom sur tout. J’ai vérifié. Il est partout. Je ne sais plus à qui je l’ai cousu. »")
+
+[sub_resource type="Resource" id="s24"]
+script = ExtResource("e3")
+Choice = "ask_name"
+Villager = "garin"
+Lines = PackedStringArray("« Un prénom, ça se partage. Le pain aussi. » C’est la phrase la plus longue de sa semaine.")
+
+[resource]
+script = ExtResource("e5")
+Id = "parcel"
+Title = "Le paquet de tes six ans"
+MinRank = 0
+Village = "croisee"
+Whispers = PackedStringArray("« Ton père attend un paquet depuis onze ans. Il dit que non. Il regarde la route tous les matins. »")
+Steps = Array[ExtResource("e1")]([SubResource("s3"), SubResource("s5"), SubResource("s7"), SubResource("s9"), SubResource("s12"), SubResource("s14"), SubResource("s18")])
+Echoes = Array[ExtResource("e3")]([SubResource("s19"), SubResource("s20"), SubResource("s21"), SubResource("s22"), SubResource("s23"), SubResource("s24")])
+IsChapter = true
+Ending = ExtResource("e4")

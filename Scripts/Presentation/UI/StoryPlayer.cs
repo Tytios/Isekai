@@ -59,6 +59,9 @@ public partial class StoryPlayer : Control
     [Export]
     public GameStateId Next { get; set; } = GameStateId.HeroCreation;
 
+    /// <summary>Quoi faire à la fin, au lieu de changer d'écran (fin de chapitre, au milieu d'une partie).</summary>
+    public Action? Told { get; set; }
+
     /// <summary>Temps qu'une case reste à l'écran.</summary>
     private static float HoldFor(string text) => BaseHold + (HoldPerCharacter * text.Length);
 
@@ -298,7 +301,16 @@ public partial class StoryPlayer : Control
         Game.Instance.Audio.PlayUi(UiSound.Confirm);
         Tween tween = CreateTween();
         tween.TweenProperty(this, "modulate", Colors.Black, 0.5);
-        tween.TweenCallback(Callable.From(() => Game.Instance.Flow.ChangeState(Next)));
+        tween.TweenCallback(Callable.From(() =>
+        {
+            if (Told is { } told)
+            {
+                told();
+                return;
+            }
+
+            Game.Instance.Flow.ChangeState(Next);
+        }));
     }
 
     /// <summary>Une case à l'écran et son mouvement.</summary>

@@ -42,6 +42,19 @@ def short_sword():
     return m
 
 
+def child_sword():
+    """L'épée des six ans : une vraie lame, courte, dont la garde tourne vers la main gauche."""
+    m = Mesh()
+    grip(m, -.09, .08)
+    m.gem((0, 0, -.115), .026, .024, .030, "or", sides=6)
+    m.box((-.070, -.022, .080), (.070, .022, .104), "or")
+    # L'arceau ne protège que les doigts d'une main gauche.
+    for z, x in ((-.10, .040), (-.04, .072), (.02, .084)):
+        m.box((x - .012, -.010, z), (x + .012, .010, z + .068), "or")
+    blade(m, .10, .66, .044, .014, "acier", .16, fuller="eclair")
+    return m
+
+
 def dagger():
     m = Mesh()
     grip(m, -.10, .09)
@@ -609,7 +622,7 @@ WEAPONS = {"fourreau": scabbard, "carquois": quiver, "epee_courte": short_sword,
            "dague_rouillee": rusty_dagger, "hache_ebrechee": notched_axe, "bouclier_cabosse": dented_shield,
            "arc_raidi": braced_bow, "arc_frene": ash_bow, "silex_emmanche": bound_flint, "couteau_veneur": huntsman_knife, "baton_ferre": shod_staff,
            "baton_marcheur": wayfarer_staff, "ecu_peau": hide_shield, "ecu_voyageur": traveller_shield,
-           "epee_bois": wooden_sword, "epee_usee": worn_sword, "epee_acier": steel_sword, "fleche": arrow}
+           "epee_bois": wooden_sword, "epee_enfant": child_sword, "epee_usee": worn_sword, "epee_acier": steel_sword, "fleche": arrow}
 
 
 from armes_niveaux import TIERS  # noqa: E402  (elles se servent des formes d'ici)

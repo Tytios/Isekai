@@ -207,7 +207,7 @@ public partial class WorldController
             TutorialStep.Dress => $"Mets ta ceinture et garnis-la [{InputActions.KeyOf(InputActions.Bag)}]",
             TutorialStep.Graduate => $"{InstructorName} a quelque chose pour toi",
             _ when InGuild && _guild.RankPoints == 0 && !_guild.ActiveQuests.Any() => $"Prends une quête au tableau, au fond",
-            _ => FirstDayText(),
+            _ => FirstDayText() is { Length: > 0 } day ? day : ChapterText(),
         };
         _objective.Text = text;
         _objective.Visible = text.Length > 0 && Hall?.Board.IsOpen != true && _counterView?.Current != true;

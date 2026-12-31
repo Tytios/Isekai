@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Story/attic.tres" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="e1"]
+
+
+[resource]
+script = ExtResource("e1")
+Id = "inquiry_attic"
+Title = "Présence au grenier"
+Description = "Des pas, la nuit, au-dessus de ma tête. Du fromage manque. J’ai du monde chez moi, et je les trouve tous louches."
+Author = "Léopold, quartier haut"
+Hand = 2
+Kind = 6
+Tale = ExtResource("e0")
+Count = 1
+MinRank = 3
+RewardGold = 380
+RewardXp = 900
+RankPoints = 90
+Once = true
+Advice = "Un voleur prend ce qui se vend. Regardez ce qui manque : le fromage, la couverture. Ça ne se vend pas."
+Thanks = "La guilde a son argent, moi, mon silence. Dites… passez quand vous voulez. Le grenier est grand."

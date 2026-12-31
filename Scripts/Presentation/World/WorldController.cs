@@ -514,6 +514,11 @@ public partial class WorldController : Node3D
         CameraRig.PanWithMoveKeys = _combat is not null || (!InHamlet && !WalksWithKeys);
         TickSprint((float)delta);
         TickMeal();
+        if (_ending is { } told && !MenuOpen && _combat is null)
+        {
+            _ = PlayEnding(told);
+        }
+
         FollowToGuild();
         WatchHamletBorder();
         // Avant tout le reste : l'autre joueur ne doit pas se figer parce que celui-ci lit un menu.

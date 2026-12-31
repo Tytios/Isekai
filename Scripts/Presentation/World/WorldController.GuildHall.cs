@@ -485,6 +485,11 @@ public partial class WorldController
             return "Ce papier n'est plus valable.";
         }
 
+        if (IsGuest && quest.Kind == QuestKind.Inquiry)
+        {
+            return "Cette affaire est de ton pays à toi : elle t'attendra dans ta partie.";
+        }
+
         ClauseResource? clause = ClauseOf(quest)?.Clause;
         if (!Board.Tear(questId, _guild, _inventory, PlaySeconds))
         {
@@ -496,6 +501,12 @@ public partial class WorldController
         if (clause is not null)
         {
             _clauses.Take(questId, clause.ToDefinition());
+        }
+
+        if (quest.Kind == QuestKind.Inquiry && _stories.IsOver(quest.TargetId))
+        {
+            // Papier rendu après avoir donné un nom : il ne reste qu'à toucher la prime.
+            Credit(QuestKind.Inquiry, quest.TargetId, 1, withFriend: false);
         }
 
         _otherHandAt = _time + OtherHandDelay;

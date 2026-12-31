@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Story/weights.tres" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="e1"]
+
+
+[resource]
+script = ExtResource("e1")
+Id = "inquiry_weights"
+Title = "Un dixième en moins"
+Description = "Du minerai disparaît en route. Prime pour un nom. N’importe lequel fera l’affaire, pourvu qu’il soit vite trouvé."
+Author = "Garrun, maître fondeur"
+Hand = 0
+Kind = 6
+Tale = ExtResource("e0")
+Count = 1
+MinRank = 2
+RewardGold = 150
+RewardXp = 320
+RankPoints = 45
+Once = true
+Advice = "Il paie beaucoup pour une petite affaire. Je dis ça comme ça. Regardez aussi ce qu’on vous demande de ne pas regarder."
+Thanks = "Payé. C’est la guilde qui a insisté. Longuement."

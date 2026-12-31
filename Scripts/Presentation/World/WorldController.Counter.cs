@@ -136,6 +136,15 @@ public partial class WorldController
                         Stamp(clerk);
                         return TurnInQuest(quest.Id) ?? "Il manque quelque chose.";
                     }, true, TargetText(quest)) { Glyph = "check" });
+                    if (QuestSource(quest.Id) is { Bidder.Length: > 0 } wanted)
+                    {
+                        choices.Add(new MenuChoice(wanted.Bidder.ToUpperInvariant(), () =>
+                        {
+                            Stamp(clerk);
+                            return TurnInQuest(quest.Id, wanted) ?? "Il manque quelque chose.";
+                        }, true, $"« {wanted.Bid} »  {Coins.Text(BidGold(quest, wanted))}") { Glyph = "coin" });
+                    }
+
                     break;
                 case QuestStatus.Active:
                     choices.Add(new MenuChoice(quest.Title.ToUpperInvariant(), () => AdviceFor(quest), true, TargetText(quest)) { Page = AdvicePage, Glyph = "paper" });
@@ -304,10 +313,14 @@ public partial class WorldController
         }
     }
 
-    private string? TurnInQuest(string questId)
+    private int BidGold(QuestDefinition quest, QuestResource wanted) => (int)System.Math.Round(_guild.GoldOf(quest) * wanted.BidShare);
+
+    /// <summary>Rend une quête, à celui qui l'a écrite ou à l'autre preneur.</summary>
+    private string? TurnInQuest(string questId, QuestResource? bidder = null)
     {
         QuestDefinition? quest = _guild.Quests.FirstOrDefault(q => q.Id == questId);
         (ClauseResource Clause, bool Kept)? clause = quest is null ? null : ClauseOf(quest);
+        int bid = quest is null || bidder is null ? 0 : BidGold(quest, bidder);
         if (quest is null || _guild.TurnIn(questId, _inventory, PlaySeconds) is not { } reward)
         {
             return null;
@@ -317,10 +330,22 @@ public partial class WorldController
         reward = reward with { Gold = reward.Gold + _fates.GoldFor(quest) - quest.RewardGold };
         int extra = clause is { Kept: true } kept ? kept.Clause.ToDefinition().BonusOn(reward.Gold) : 0;
         reward = reward with { Gold = reward.Gold + extra };
+        if (bidder is not null)
+        {
+            reward = reward with { Gold = bid };
+            Settlement? home = OwnerOf(questId);
+            if (home is not null)
+            {
+                home.Standing = Standing.Shift(home.Standing, bidder.BidStanding);
+            }
+
+            Log.Info(LogCategory, $"Rendue à l'autre preneur : {bidder.Bidder}.");
+        }
+
         _clauses.Forget(questId);
         _fates.Clear(questId);
         OwnerOf(questId)?.Board.Forget(questId);
-        if (quest.Kind == QuestKind.Gather)
+        if (quest.Kind == QuestKind.Gather && bidder is null)
         {
             // Ce qu'on rapporte sert vraiment : le village en a de nouveau, et le prix retombe.
             OwnerOf(questId)?.Market.Flow(quest.TargetId, _guild.CountOf(quest));
@@ -336,7 +361,7 @@ public partial class WorldController
         Log.Info(LogCategory, $"Quête rendue : {questId} (+{reward.Gold} cuivre, +{reward.Xp} XP, +{reward.RankPoints} pts).");
 
         var lines = new List<string>();
-        lines.Add(QuestSource(questId) is { Thanks.Length: > 0 } source ? $"{source.Author} : « {source.Thanks} »" : Say(Village?.Counter?.TurnedIn ?? System.Array.Empty<string>()));
+        lines.Add(bidder is not null ? $"{bidder.Bidder} : « {bidder.BidThanks} »" : QuestSource(questId) is { Thanks.Length: > 0 } source ? $"{source.Author} : « {source.Thanks} »" : Say(Village?.Counter?.TurnedIn ?? System.Array.Empty<string>()));
 
         _receipt.Clear();
         _receipt.Add(new MenuNeed(null, "bourse", $"+{Coins.Text(reward.Gold)}", false));
@@ -351,7 +376,12 @@ public partial class WorldController
             _receipt.Add(new MenuNeed(null, GameTranslation.Say(won.Clause.Short), "clause tenue", true));
         }
 
-        if (HelpTheVillage(questId) is { } help)
+        if (bidder is not null && bidder.BidStanding != 0)
+        {
+            _receipt.Add(new MenuNeed(null, "réputation au village", $"{bidder.BidStanding:+0;−0}", bidder.BidStanding > 0));
+        }
+
+        if (bidder is null && HelpTheVillage(questId) is { } help)
         {
             lines.Add(help);
         }

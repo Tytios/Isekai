@@ -80,9 +80,12 @@ public sealed class QuestFates
     /// <summary>Traces laissées sur ce papier (<c>null</c> : il est neuf).</summary>
     public QuestMark? MarkOf(string questId) => _marks.GetValueOrDefault(questId);
 
-    /// <summary>Prime d'une quête, relevée à chaque échec.</summary>
+    /// <summary>Prime d'une quête, relevée à chaque échec : d'une pièce au moins, même pour trois sous.</summary>
     public int GoldFor(QuestDefinition quest)
-        => quest.RewardGold + (quest.RewardGold * BonusPerFailure * Math.Min(MaxCountedFailures, MarkOf(quest.Id)?.Times ?? 0) / 100);
+    {
+        int failures = Math.Min(MaxCountedFailures, MarkOf(quest.Id)?.Times ?? 0);
+        return quest.RewardGold + Math.Max(failures, quest.RewardGold * BonusPerFailure * failures / 100);
+    }
 
     /// <summary>Chances de réussite d'un groupe, en pour cent : les hauts rangs dévorent les imprudents.</summary>
     public static int SuccessChance(AdventurerRank rank) => 72 - (8 * (int)rank);

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="StoryResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Story/3_swords.png" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryPanelResource.cs" id="e1"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryPageResource.cs" id="e2"]
+[ext_resource type="Texture2D" path="res://Assets/Story/3_fever.png" id="e3"]
+[ext_resource type="Texture2D" path="res://Assets/Story/4_mirror.png" id="e4"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryResource.cs" id="e5"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e1")
+Image = ExtResource("e0")
+Text = "Mon père m’a appris à tenir une épée. De la main droite."
+Accent = Color(0.95, 0.66, 0.28, 1)
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("e2")
+Panels = Array[ExtResource("e1")]([SubResource("s1")])
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("e1")
+Image = ExtResource("e3")
+Text = "Mais dans ce lit, avant la fièvre, un petit garçon faisait tout de la gauche."
+Accent = Color(0.95, 0.66, 0.28, 1)
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("e2")
+Panels = Array[ExtResource("e1")]([SubResource("s3")])
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("e1")
+Image = ExtResource("e4")
+Text = "Ce soir, dans le miroir, mon reflet tient la petite épée de la main gauche. Il la tient mieux que moi."
+Accent = Color(0.35, 0.68, 1, 1)
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("e2")
+Panels = Array[ExtResource("e1")]([SubResource("s5")])
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("e1")
+Text = "Quelqu’un vivait ici avant moi. Il avait cinq ans. Je vais le retrouver."
+Accent = Color(0.35, 0.68, 1, 1)
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("e2")
+Panels = Array[ExtResource("e1")]([SubResource("s7")])
+
+[resource]
+script = ExtResource("e5")
+Pages = Array[ExtResource("e2")]([SubResource("s2"), SubResource("s4"), SubResource("s6"), SubResource("s8")])

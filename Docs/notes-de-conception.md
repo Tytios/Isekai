@@ -125,7 +125,7 @@ Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses o
 - **Deux donjons à règle propre (27/12/2026, validé par l'auteur, réalisé ; noms et textes provisoires)** :
   - **La Citerne du Péage** (niveau 17) : à partir du troisième tour, l'eau gagne une couronne de cases par tour, du bord vers le
     milieu. Les cases menacées se voient un tour avant. Qui s'y trouve est repoussé au sec et perd des PD. Le milieu, surélevé, reste sec.
-  - **La Carrière éteinte** (niveau 6) : on ne voit qu'à deux cases. Un ennemi hors de la lumière **n'est pas dessiné du tout** :
+  - **La Carrière éteinte** (niveau 5) : on ne voit qu'à deux cases. Un ennemi hors de la lumière **n'est pas dessiné du tout** :
     monter la luminosité n'y change rien. On entend seulement que quelqu'un est là. Pas de torche à chercher : une lanterne pend au
     porche, on la prend en descendant. Passer à côté d'un brasero l'allume.
   - Chaque salle de combat suit sa règle (`RoomRule`, `CombatSession.Rooms`), aussi pour les ennemis et pour la partie à deux.
@@ -544,6 +544,13 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
 une esquive réussie, jusqu'à la fin du tour qui suit, ou contre une cible ébranlée. Les enchaînements, connus ou non, gardent le leur.
 
 - Sur la **dernière attaque du tour**, un anneau se referme : appuyer au bon moment ajoute 30 % de dégâts, 60 % si c'est parfait. Rater ne coûte rien. Une fois par tour, pour que cela reste un plaisir et non une corvée.
+
+### 7.11 ter Garde ou coup préparé, à chaque tour (31/12/2026, demandé par l'auteur, réalisé)
+
+- Chaque arme a **deux postures**, toujours à portée : une garde et un coup préparé. Elles ne se piochent pas, ne prennent pas de
+  place dans le deck, et se prennent une fois par tour. Se protéger ou punir devient un choix, jamais un tirage.
+- Chaque arme a les siennes : la hache repousse, la dague rend le coup, le bâton tient à distance…
+- **Les ennemis armés font pareil**, et leur intention l'annonce : on n'attaque pas de face celui qui attend.
 
 ### 7.12 Lisibilité des cartes et de la progression (décidé le 16/12/2026)
 
@@ -1225,6 +1232,23 @@ L'univers et l'histoire du héros sont dans `Docs/lore.md`.
 - Trois pour commencer (`Data/Story/`) : l'impôt sur la pluie (rang F), Cinq tasses (rang E), la galerie qui frappe (rang E,
   Combegrise). Résumés dans `lore.md` §9 bis.
 
+### 10.11 bis Enquêtes, enchères et fin de chapitre (31/12/2026, demandé par l'auteur, réalisé ; scénarios provisoires)
+
+- **Une enquête** se prend au tableau de la guilde. Le client explique, puis on suit les pistes dans l'ordre qu'on veut : des gens à
+  interroger, un endroit à regarder. Certaines en ouvrent d'autres. À partir de trois, on peut nommer quelqu'un, et seulement ceux
+  dont on a appris quelque chose. **On a le droit de se tromper** : la prime tombe, l'estime baisse, et la victime s'en souvient.
+  On peut toujours avouer qu'on ne sait pas. La meilleure fin n'est jamais un simple nom.
+- **Un autre preneur** : dix contrats peuvent se rendre à quelqu'un d'autre, au comptoir. Payé plus cher, il coûte l'estime du
+  village ; payé moins, il la gagne. Le mot de remerciement dit ce que ça a changé.
+- **Le premier chapitre** : un but toujours affiché (sous le cadre du héros), un talon à lire à l'entrée de chaque donjon vidé, une
+  vraie fin (planches, puis un petit bilan), et le jeu continue. Récompense : une épée courte de main gauche.
+- **Où s'arrête le chapitre** : à la Garnison, pas aux Forges. D'après `Tools/mesurer_rythme.py`, les Forges ne viennent que vers
+  vingt heures de jeu : la plupart des joueurs n'auraient jamais vu la fin.
+- **Rythme corrigé** : la Carrière, le Puits et la Garnison descendent d'un niveau (5, 8 et 11). Le deuxième donjon arrivait vers la
+  sixième heure ; il arrive vers la quatrième. Ces heures sont **calculées** (vraies données, durées tirées des journaux de
+  partie), pas jouées. Point faible restant : du niveau 4 au niveau 5, près de deux heures.
+- Les textes s'écrivent dans `Tools/generer_enquetes.py`, qui produit les fichiers de `Data/Story`.
+
 ### 10.12 Trophées à la maison (26/12/2026, validé par l'auteur, réalisé)
 
 - La tête des grandes bêtes vaincues va au mur chez les parents (six places, les plus belles), et un souvenir de chaque
@@ -1264,6 +1288,10 @@ Vieux-Moulin** seulement. Critère : après cinq sorties, l'auteur en veut-il un
 - **Limites connues.** Quitter le jeu en bas garde les objets (pas les cartes). La durée (visée : 20 à 30 minutes) et l'envie
   de recommencer ne se mesurent qu'en jouant ; la difficulté a été mesurée combat par combat, à pleine santé
   (`--balance=dungeon --only=moulin_1` à `moulin_5`) : l'étage 1 convient au niveau 4, l'étage 5 au niveau 7 ou 8.
+- **Les cinq autres donjons** (31/12/2026) : trois étages chacun, un gardien au dernier, deux cartes propres au lieu. Chacun a son
+  passage à lui, avec sa règle de combat : étais qui cèdent (Carrière), toiles qui retiennent et brûlent (Puits), relève bien
+  entraînée (Garnison), péage à payer (Citerne), pluie de braises (Forges). La fissure qui évite le maître n'existe qu'au
+  Vieux-Moulin.
 
 ## 11. PNJ
 

@@ -38,6 +38,9 @@ public enum QuestKind
 
     /// <summary>Vider des salles d'un donjon.</summary>
     Delve,
+
+    /// <summary>Mener une enquête jusqu'à un nom (la cible est l'histoire).</summary>
+    Inquiry,
 }
 
 /// <summary>Une quête du tableau de la guilde (données, éditées en <c>.tres</c>).</summary>

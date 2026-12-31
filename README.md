@@ -216,6 +216,7 @@ Isekai/
 │                            generer_reperes.py : arbre géant, tour, arche, aiguille, pierres levées ;
 │                            generer_enseignes.py : enseignes des établissements (`--poser` les remet dans les scènes) ;
 │                            generer_autels.py : les sanctuaires d’Élumine, sa statue, ses haltes et les petits autels ;
+│                            generer_enquetes.py (textes des enquêtes et du premier chapitre) ; mesurer_rythme.py (une partie moyenne, heure par heure) ;
 │                            generer_theme.py (thème de l'interface) ; generer_competences.py (arbre de compétences et ses icônes) ; generer_versions.py (deux versions par carte)
 ├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences

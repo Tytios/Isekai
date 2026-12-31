@@ -1,0 +1,191 @@
+[gd_resource type="Resource" script_class="TaleResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/StoryChoiceResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryStepResource.cs" id="e1"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryLeadResource.cs" id="e2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/den/den_hatch.glb" id="e3"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_b.glb" id="e4"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_d.glb" id="e5"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="e6"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="e7"]
+[ext_resource type="Script" path="res://Scripts/Data/StorySceneResource.cs" id="e8"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryEchoResource.cs" id="e9"]
+[ext_resource type="Script" path="res://Scripts/Data/TaleResource.cs" id="e10"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e0")
+Id = "accept_lamps"
+Label = "QUI ÉTAIT LÀ ?"
+Hint = "« Qui passe par là, le soir ? »"
+Reply = "« Garrun, qui compte tout. Gerda, qui vend l’huile. Ysolde, qui renifle. Et l’air, mais lui, on ne peut pas le renvoyer. »"
+Note = "On éteint les lampes de la galerie deux. Dorn soupçonne Garrun, Gerda et Ysolde."
+Next = "trail"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("e1")
+Id = "brief"
+Goal = "Voir Dorn pour l’affaire des lampes"
+Villager = "dorn"
+Topic = "LES LAMPES"
+Text = "« Galerie deux. Chaque soir, on retrouve les lampes éteintes. Toutes. Mes gars parlent de fantômes, et les fantômes, ça ne prend pas de pioche. »"
+Floor = 0
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s1")])
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("e0")
+Id = "name_garrun"
+Label = "GARRUN"
+Hint = "Il compte la moindre goutte."
+Reply = "Garrun est descendu se défendre. Sur un genou. Trois jours plus tard, les lampes s’éteignaient encore. Dorn te regarde autrement."
+Note = "J’ai accusé Garrun. Il a fallu quatre hommes pour le remonter. Les lampes s’éteignent toujours."
+After = PackedStringArray("ask_garrun")
+Xp = 25
+Standing = -2
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("e0")
+Id = "name_gerda"
+Label = "GERDA"
+Hint = "Elle vend l’huile."
+Reply = "« Elle perd de l’argent, donc c’est elle. » Dorn répète ta phrase lentement, pour voir. « Tu veux t’asseoir ? »"
+Note = "J’ai accusé Gerda. Mon raisonnement tenait jusqu’à ce que je le dise à voix haute."
+After = PackedStringArray("ask_gerda")
+Xp = 25
+Standing = -1
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("e0")
+Id = "name_ysolde"
+Label = "YSOLDE"
+Hint = "La suie sur ses doigts."
+Reply = "« Oui, c’est moi », dit Ysolde. « Et tant que ça sentira l’œuf, je recommencerai. » Dorn l’a renvoyée. Il a rallumé les lampes lui-même."
+Note = "C’était Ysolde. Dorn l’a mise dehors et a rallumé. Le soir même, un grand bruit. Personne dedans, par chance."
+After = PackedStringArray("ask_ysolde")
+Xp = 60
+Standing = -1
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("e0")
+Id = "name_gas"
+Label = "LE GAZ"
+Hint = "Montrer la flamme bleue."
+Reply = "Dorn regarde ta flamme bleue. Puis les trente hommes qui mangent leur soupe. « Elle me l’avait dit. » Il s’assied. « Elle me l’avait dit. »"
+Note = "Ce n’était pas qui, c’était pourquoi. Ysolde soufflait les lampes pour que personne ne saute. Dorn lui a présenté ses excuses. Devant tout le monde."
+After = PackedStringArray("shaft")
+Xp = 110
+Standing = 3
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("e0")
+Id = "lost_lamps"
+Label = "AUCUNE IDÉE"
+Hint = "Avouer que tu ne sais pas."
+Reply = "« Des fantômes, alors. Il va falloir que je les paie. »"
+Note = "Je n’ai pas trouvé. Combegrise a maintenant officiellement des fantômes."
+Xp = 15
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("e2")
+Id = "ask_garrun"
+Goal = "Parler à Garrun"
+Villager = "garrun"
+Topic = "LES LAMPES"
+Text = "« Une lampe allumée pour personne, c’est de l’huile brûlée. Oui, ça m’agace. Non, je n’y descends pas : j’ai le genou. » Il a vraiment le genou."
+Note = "Garrun déteste gaspiller l’huile. Mais avec son genou, il ne descend plus depuis l’hiver."
+
+[sub_resource type="Resource" id="s9"]
+script = ExtResource("e2")
+Id = "ask_gerda"
+Goal = "Parler à Gerda"
+Villager = "gerda"
+Topic = "LES LAMPES"
+Text = "« Une lampe éteinte ne consomme rien, et moi, je vends l’huile. Réfléchis. » Tu réfléchis. Elle a raison."
+Note = "Gerda vend l’huile. Des lampes éteintes, c’est de l’argent perdu pour elle."
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("e2")
+Id = "ask_ysolde"
+Goal = "Parler à Ysolde"
+Villager = "ysolde"
+Topic = "LES LAMPES"
+Text = "« J’ai le nez. L’autre jour, j’ai dit à Dorn que ça sentait l’œuf, dans la deux. Il m’a dit de moins manger d’œufs. » Elle a de la suie sur deux doigts."
+Note = "Ysolde a de la suie sur deux doigts, ceux qui pincent une mèche. Elle avait prévenu Dorn d’une odeur."
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("e7")
+Id = "story"
+Title = "Le puits d’aération"
+Prompt = "approcher ta lanterne"
+Props = Array[PackedScene]([ExtResource("e3"), ExtResource("e4"), ExtResource("e5")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(1.7, 0.4, 0), Vector3(-1.5, 0.9, 50)])
+People = Array[ExtResource("e6")]([])
+PeopleSpots = Array[Vector3]([])
+
+[sub_resource type="Resource" id="s12"]
+script = ExtResource("e8")
+Stage = SubResource("s11")
+Bearing = 200
+Distance = 8
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("e2")
+Id = "shaft"
+Goal = "Renifler le puits d’aération"
+Scene = SubResource("s12")
+Text = "Tu approches ta lanterne de la fente. La flamme s’allonge et devient bleue. Tu recules très poliment."
+Note = "Au puits d’aération, ma flamme est devenue bleue. Il y a du gaz dans la galerie deux. Une étincelle, et il n’y a plus de galerie."
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("e1")
+Id = "trail"
+Goal = "Trouver qui éteint les lampes, puis le dire à Dorn"
+Villager = "dorn"
+Topic = "DONNER UN NOM"
+Text = "« J’écoute. Un nom, et il dort dehors ce soir. »"
+Waiting = "« Tu en as vu combien ? … Retournes-y. Je ne renvoie personne sur une moitié d’histoire. »"
+Floor = 0
+Leads = Array[ExtResource("e2")]([SubResource("s8"), SubResource("s9"), SubResource("s10"), SubResource("s13")])
+Enough = 3
+Choices = Array[ExtResource("e0")]([SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")])
+
+[sub_resource type="Resource" id="s15"]
+script = ExtResource("e9")
+Choice = "name_garrun"
+Villager = "garrun"
+Lines = PackedStringArray("« Mon genou te salue. L’autre aussi, maintenant. »")
+
+[sub_resource type="Resource" id="s16"]
+script = ExtResource("e9")
+Choice = "name_gerda"
+Villager = "gerda"
+Lines = PackedStringArray("« Pour toi, l’huile est au prix fort. Comme ça, tu comprendras le commerce. »")
+
+[sub_resource type="Resource" id="s17"]
+script = ExtResource("e9")
+Choice = "name_ysolde"
+Villager = "dorn"
+Lines = PackedStringArray("« La galerie deux n’existe plus. J’ai repris Ysolde. Je n’ai pas trouvé quoi lui dire, alors je l’ai augmentée. »")
+
+[sub_resource type="Resource" id="s18"]
+script = ExtResource("e9")
+Choice = "name_gas"
+Villager = "ysolde"
+Lines = PackedStringArray("« Dorn m’écoute, maintenant. C’est épuisant. Il veut mon avis sur la soupe. »", "« Une flamme bleue. Moi, je n’avais que mon nez. On croit plus facilement une lampe. »")
+
+[sub_resource type="Resource" id="s19"]
+script = ExtResource("e9")
+Choice = "lost_lamps"
+Villager = "ysolde"
+Lines = PackedStringArray("« Des fantômes, il paraît. Ils ont de la suie sur les doigts, si tu les croises. »")
+
+[resource]
+script = ExtResource("e10")
+Id = "lamps"
+Title = "Quelqu’un souffle les lampes"
+MinRank = 0
+Village = "combegrise"
+Whispers = PackedStringArray("« Galerie deux, les lampes s’éteignent toutes seules. Dorn cherche qui. Moi, je cherche surtout la sortie. »")
+Steps = Array[ExtResource("e1")]([SubResource("s2"), SubResource("s14")])
+Echoes = Array[ExtResource("e9")]([SubResource("s15"), SubResource("s16"), SubResource("s17"), SubResource("s18"), SubResource("s19")])
+IsPosted = true

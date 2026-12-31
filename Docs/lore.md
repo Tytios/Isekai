@@ -245,6 +245,20 @@ Fins : il revient souper, la mère reçoit son mot, ou l'on se tait. Maude et Ta
 soupe. C'est un golem qui travaillait avec les mineurs sans qu'on le remarque, coincé par l'éboulement. On le libère, on lui
 frappe la fin du service, ou l'on prend son cristal ; puis on dit la vérité à Ysolde, ou non.
 
+## 9 ter. Le premier chapitre et les enquêtes **[P : tout, à corriger ou à jeter]**
+
+**Le paquet de tes six ans** (fil du premier chapitre). Garin avait commandé une petite épée pour les six ans de l'enfant. Elle
+n'est jamais arrivée. On remonte sa trace, un talon par donjon : au Vieux-Moulin, « prénom illisible » ; à la Carrière, l'encre a
+coulé juste sur le prénom ; au Puits, l'étiquette recopiée a perdu le prénom ; à la Garnison, le prénom écrit le soir a disparu
+le matin. Le héros peut y écrire le sien : il tient à la lettre près. L'épée est au dépôt, faite **pour la main gauche**. Ysane :
+« Tu faisais tout de la gauche. Avant la fièvre. » On le lui dit, on lui ment, ou on lui parle du prénom. Puis quatre planches, et
+« Fin du premier chapitre ». Le but qui s'ouvre est celui retenu par l'auteur : retrouver l'enfant effacé **[A]**. Rien n'est dit
+de l'entité, ni de qui efface.
+
+**Les enquêtes.** *L'oie du maire* : Bram l'a sauvée du four. *Les lampes* : Ysolde les souffle parce que la galerie sent le gaz.
+*Le minerai* : c'est le client, Garrun, qui triche sur son poids. *La page arrachée* : Radegonde a pris la page des absents pour
+qu'on ne barre pas son fils Renaud. *Le grenier* : Garance y dort parce que chez elle, la nuit, c'est très grand.
+
 ## 10. Critique
 
 **Ce qui marche**

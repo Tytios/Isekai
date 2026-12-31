@@ -55,6 +55,9 @@ public partial class StoryChoiceResource : Resource
     [Export(PropertyHint.Range, "1,20")]
     public int GetsCount { get; set; } = 1;
 
+    [Export]
+    public WeaponResource? GetsWeapon { get; set; }
+
     /// <summary>Cuivre gagné (négatif : payé).</summary>
     [Export]
     public int Copper { get; set; }

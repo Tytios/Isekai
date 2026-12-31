@@ -38,6 +38,10 @@ public partial class QuestResource : Resource
     [Export]
     public ItemResource? Item { get; set; }
 
+    /// <summary>L'affaire à élucider (enquête).</summary>
+    [Export]
+    public TaleResource? Tale { get; set; }
+
     [Export(PropertyHint.Range, "1,50")]
     public int Count { get; set; } = 1;
 
@@ -81,8 +85,34 @@ public partial class QuestResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string Thanks { get; set; } = string.Empty;
 
+    /// <summary>Quelqu'un d'autre en veut : son offre, faite au comptoir quand le travail est fini (vide : personne).</summary>
+    [ExportGroup("Autre preneur")]
+    [Export]
+    public string Bidder { get; set; } = string.Empty;
+
+    /// <summary>Ce qu'il propose, en une phrase.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string Bid { get; set; } = string.Empty;
+
+    /// <summary>Ce qu'il en fait, et ce que l'auteur de l'annonce en dit.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string BidThanks { get; set; } = string.Empty;
+
+    /// <summary>Sa part, comparée à la prime.</summary>
+    [Export(PropertyHint.Range, "0,4,0.1")]
+    public float BidShare { get; set; } = 1.6f;
+
+    /// <summary>Ce que le village en pense (négatif : du mal).</summary>
+    [Export(PropertyHint.Range, "-6,6")]
+    public int BidStanding { get; set; } = -2;
+
     /// <summary>Identifiant de la cible : espèce de monstre ou objet.</summary>
-    public string TargetId => Kind == QuestKind.Hunt ? Monster?.Id ?? string.Empty : Item?.Id ?? string.Empty;
+    public string TargetId => Kind switch
+    {
+        QuestKind.Hunt => Monster?.Id ?? string.Empty,
+        QuestKind.Inquiry => Tale?.Id ?? string.Empty,
+        _ => Item?.Id ?? string.Empty,
+    };
 
     public QuestDefinition ToDefinition() => new(Id, Title, Description, Kind, TargetId, Count, MinRank, RewardGold, RewardXp, RankPoints, RenewSeconds) { Once = Once, TrueCount = TrueCount, Reveal = Reveal };
 }

@@ -26383,3 +26383,1983 @@ msgstr "YOUR TURN"
 
 msgid "À toi."
 msgstr "Your turn."
+
+#: WorldController.Stories
+msgid "Affaire classée. La guilde attend ton rapport."
+msgstr "Case closed. The guild is waiting for your report."
+
+#: WorldController.Outing
+msgid "Le feu est encore bon : ton arme ressort plus dure. +1 dégât jusqu’à la sortie."
+msgstr "The fire is still good: your weapon comes out harder. +1 damage until you leave."
+
+#: CombatController
+msgid "·   DES BRAISES VONT TOMBER ICI"
+msgstr " ·   EMBERS WILL FALL HERE"
+
+#: CombatHud
+msgid "·  COUP PRÉPARÉ"
+msgstr " ·  PREPARED STRIKE"
+
+#: CombatHud
+msgid "·  GARDE"
+msgstr " ·  GUARD"
+
+#: Story/attic:Label
+msgid "AUCUNE IDÉE"
+msgstr "NO IDEA"
+
+#: Quests/inquiry_goose:Thanks
+msgid "Affaire classée. J’ai fait graver une plaque. Il n’y a pas de quoi, mais le graveur avait besoin de travail."
+msgstr "Case closed. I had a plaque engraved. No need to thank me: the engraver needed the work."
+
+#: Story/parcel:Note
+msgid "Au Puits, quelqu’un a recopié l’étiquette, prénom compris. Le prénom n’y est plus."
+msgstr "At the Well, someone copied the label out again, name included. The name is gone."
+
+#: Story/lamps:Note
+msgid "Au puits d’aération, ma flamme est devenue bleue. Il y a du gaz dans la galerie deux. Une étincelle, et il n’y a plus de galerie."
+msgstr "At the air shaft, my flame turned blue. There's gas in gallery two. One spark, and there's no more gallery."
+
+#: Story/attic:Hint
+msgid "Avouer que tu ne sais pas."
+msgstr "Admit you don't know."
+
+#: Story/goose:Label
+msgid "BRAM"
+msgstr "BRAM"
+
+#: Cards/outing_forge:Name
+msgid "Battre le fer"
+msgstr "Strike the Iron"
+
+#: Cards/staff_prepared_b:Name
+msgid "Bout ferré"
+msgstr "Shod Tip"
+
+#: Story/goose:Reply
+msgid "Bram a rendu l’oie en la portant dans ses bras. Au banquet, il n’a pas mangé. Le maire a trouvé l’oie un peu triste, en goût."
+msgstr "Bram brought the goose back in his arms. He didn't eat at the banquet. The mayor found the goose a little sad, flavour-wise."
+
+#: Story/goose:Note
+msgid "Bram dit « elle » en parlant de l’oie. Et il m’a parlé d’un étang, comme ça."
+msgstr "Bram says “she” when he talks about the goose. And he mentioned a pond, just like that."
+
+#: Cards/staff_prepared:Name
+msgid "Bâton tendu"
+msgstr "Staff Held Out"
+
+#: Story/goose:Label
+msgid "CORVIN"
+msgstr "CORVIN"
+
+#: Quests/inquiry_page:Author
+msgid "Capitaine Roswitha, garde de Hautegarde"
+msgstr "Captain Roswitha, Hautegarde guard"
+
+#: Story/lamps:Note
+msgid "Ce n’était pas qui, c’était pourquoi. Ysolde soufflait les lampes pour que personne ne saute. Dorn lui a présenté ses excuses. Devant tout le monde."
+msgstr "The question wasn't who, but why. Ysolde was putting out the lamps so nobody would blow up. Dorn apologised to her. In front of everyone."
+
+#: Quests/story_garrison:Bid
+msgid "Ce registre, c’est l’écriture de mon père. La guilde a déjà des étagères."
+msgstr "That register is in my father's handwriting. The guild has enough shelves."
+
+#: Story/chapter_one:Text
+msgid "Ce soir, dans le miroir, mon reflet tient la petite épée de la main gauche. Il la tient mieux que moi."
+msgstr "Tonight, in the mirror, my reflection holds the little sword in its left hand. It holds it better than I do."
+
+#: WorldController.GuildHall
+msgid "Cette affaire est de ton pays à toi : elle t'attendra dans ta partie."
+msgstr "This matter belongs to your own land: it will wait for you in your game."
+
+#: Outings/garnison_3:BlowName
+msgid "Changement de garde"
+msgstr "Changing of the Guard"
+
+#: Story/torn_page:Goal
+msgid "Chercher la bougie, hors des murs"
+msgstr "Look for the candle, outside the walls"
+
+#: Story/parcel:Goal
+msgid "Chercher la trace du paquet dans les Caves du Vieux-Moulin"
+msgstr "Look for a trace of the parcel in the Old Mill Cellars"
+
+#: Quests/gather_herbs:Bid
+msgid "Cinq brins ? Je triple. Les gens inquiets paient très bien, en ville."
+msgstr "Five sprigs? I'll triple it. Worried people pay very well in the city."
+
+#: Outings/citerne_3:BlowName
+msgid "Contrôle général"
+msgstr "General Inspection"
+
+#: Story/goose:Note
+msgid "Corvin a une plume blanche dans la manche. Vieille et jaunie : elle date d’avant."
+msgstr "Corvin has a white feather up his sleeve. Old and yellowed: it's from before."
+
+#: Cards/staff_prepared_a:Name
+msgid "Coup de bélier"
+msgstr "Battering Ram"
+
+#: Cards/shield_prepared_b:Name
+msgid "Coup de porte"
+msgstr "Slammed Door"
+
+#: Cards/outing_bellows:Name
+msgid "Coup de soufflet"
+msgstr "Bellows Blast"
+
+#: Cards/dagger_prepared_b:Name
+msgid "Coup de théâtre"
+msgstr "Curtain Call"
+
+#: Story/parcel:Hint
+msgid "C’est pour ça que tu es là."
+msgstr "That's what you came for."
+
+#: Quests/inquiry_lamps:Thanks
+msgid "C’est réglé. J’ai fait écrire sur la porte : « Si ça sent l’œuf, on remonte. » On rit, mais on remonte."
+msgstr "It's settled. I had a sign put on the door: “If it smells of eggs, up we go.” We laugh, but up we go."
+
+#: Story/goose:Note
+msgid "C’était Bram. Il l’avait sauvée du four. J’ai trouvé le coupable, et l’oie a été délicieuse. Paraît-il."
+msgstr "It was Bram. He'd saved her from the oven. I found the culprit, and the goose was delicious. So I'm told."
+
+#: Story/attic:Note
+msgid "C’était Garance. Elle a rendu la couverture. Léopold dort au calme, maintenant. Il dit que c’est très calme."
+msgstr "It was Garance. She gave the blanket back. Léopold sleeps in peace now. He says it's very quiet."
+
+#: Story/torn_page:Note
+msgid "C’était Radegonde. La règle est la règle : on a barré Renaud. La bougie du lavoir s’est éteinte."
+msgstr "It was Radegonde. Rules are rules: Renaud was struck off. The candle at the wash house has gone out."
+
+#: Story/lamps:Note
+msgid "C’était Ysolde. Dorn l’a mise dehors et a rallumé. Le soir même, un grand bruit. Personne dedans, par chance."
+msgstr "It was Ysolde. Dorn threw her out and lit the lamps again. That same night, a loud bang. Nobody inside, by luck."
+
+#: Story/weights:Note
+msgid "C’était mon client. Il a remboursé, panier par panier. La prime, évidemment, je l’attends encore."
+msgstr "It was my client. He paid it all back, basket by basket. As for the bounty, I'm still waiting, obviously."
+
+#: Story/attic:Label
+msgid "DES RATS"
+msgstr "RATS"
+
+#: Story/attic:Topic
+msgid "DONNER UN NOM"
+msgstr "NAME SOMEONE"
+
+#: Story/weights:Label
+msgid "DORN"
+msgstr "DORN"
+
+#: Outings/citerne_3:Story
+msgid "Dans la caisse, pas une pièce : des reçus. Tout l’argent du péage est passé en papier."
+msgstr "Not a single coin in the cash box: receipts. All the toll money went on paper."
+
+#: WorldController.Outing
+msgid "Dans le coffre : {0}.{1}{2}"
+msgstr "In the chest: {0}.{1}{2}"
+
+#: Story/weights:Note
+msgid "Dans l’éboulis, l’ancien poids de la fonderie. Un vrai dix. Garrun l’a remplacé par un dix qui en pèse onze."
+msgstr "In the scree, the foundry's old weight. A true ten. Garrun replaced it with a ten that weighs eleven."
+
+#: Story/goose:Goal
+msgid "Demander à Firmin ce qui a disparu"
+msgstr "Ask Firmin what has gone missing"
+
+#: Story/parcel:Goal
+msgid "Demander à Garin ce qu’est ce vieux paquet"
+msgstr "Ask Garin about this old parcel"
+
+#: Quests/inquiry_lamps:Advice
+msgid "Demandez-vous qui, mais aussi pourquoi. Dans une mine, le pourquoi a souvent meilleure odeur que le qui. Ou pire."
+msgstr "Ask yourself who, but also why. In a mine, the why often smells better than the who. Or worse."
+
+#: Dungeons/carriere:HatchText
+msgid "Derrière les wagonnets, une échelle descend. Deux galeries, et un courant d’air froid."
+msgstr "Behind the mine carts, a ladder goes down. Two galleries, and a cold draught."
+
+#: Dungeons/forges:HatchText
+msgid "Derrière l’enclume, la fosse à charbon. Deux conduits. Il fait chaud dans les deux."
+msgstr "Behind the anvil, the coal pit. Two flues. It's hot in both."
+
+#: CombatController.Rooms
+msgid "Des gravats partout : les franchir coûte deux pas."
+msgstr "Rubble everywhere: crossing it costs two steps."
+
+#: WorldController.Outing
+msgid "Des gravats partout : on trébuche en chargeant. Dessous, un filon de fer."
+msgstr "Rubble everywhere: you trip when you charge. Underneath, a vein of iron."
+
+#: Story/attic:Title
+msgid "Des pas au-dessus de Léopold"
+msgstr "Footsteps above Léopold"
+
+#: Quests/inquiry_attic:Description
+msgid "Des pas, la nuit, au-dessus de ma tête. Du fromage manque. J’ai du monde chez moi, et je les trouve tous louches."
+msgstr "Footsteps, at night, above my head. Cheese is missing. I have people staying, and I find every one of them suspicious."
+
+#: WorldController.Outing
+msgid "Des toiles dans chaque salle. Ça colle, ça brûle, et ça se vend."
+msgstr "Webs in every room. They stick, they burn, and they sell."
+
+#: CombatController.Rooms
+msgid "Des toiles partout. Elles retiennent, et elles brûlent."
+msgstr "Webs everywhere. They hold you, and they burn."
+
+#: Cards/outing_curtain:Description
+msgid "Des toiles à 2 cases autour de toi. Frappez avant d’entrer. Ou n’entrez pas."
+msgstr "Webs within 2 tiles of you. Knock before entering. Or don't enter."
+
+#: Story/parcel:Goal
+msgid "Descendre au dépôt de la Garnison, un étage plus bas"
+msgstr "Go down to the Garrison storeroom, one floor below"
+
+#: Quests/inquiry_goose:Title
+msgid "Disparition d’une oie"
+msgstr "Disappearance of a goose"
+
+#: Cards/lance_guard_b:Name
+msgid "Distance tenue"
+msgstr "Kept at a Distance"
+
+#: Quests/story_mill:Bid
+msgid "Donnez-moi l’ardoise. Si le vieux était malhonnête, sa clientèle est à moi."
+msgstr "Give me the slate. If the old man was dishonest, his customers are mine."
+
+#: Story/lamps:Reply
+msgid "Dorn regarde ta flamme bleue. Puis les trente hommes qui mangent leur soupe. « Elle me l’avait dit. » Il s’assied. « Elle me l’avait dit. »"
+msgstr "Dorn looks at your blue flame. Then at the thirty men eating their soup. “She told me.” He sits down. “She told me.”"
+
+#: Quests/gather_cores:Bidder
+msgid "Dorn, chef de galerie"
+msgstr "Dorn, gallery foreman"
+
+#: Quests/inquiry_page:Thanks
+msgid "Dossier refermé. J’ai demandé à la guilde de compter quatre ans, désormais. Personne n’a discuté."
+msgstr "File closed. I've asked the guild to count four years from now on. Nobody argued."
+
+#: Quests/city_nails:Bid
+msgid "Double prix, si la grille reste ouverte une semaine de plus. Une seule petite semaine."
+msgstr "Double the price, if the gate stays open one more week. Just one little week."
+
+#: Quests/inquiry_weights:Description
+msgid "Du minerai disparaît en route. Prime pour un nom. N’importe lequel fera l’affaire, pourvu qu’il soit vite trouvé."
+msgstr "Ore is vanishing on the way. Bounty for a name. Any name will do, as long as it's found quickly."
+
+#: Story/goose:Hint
+msgid "Du pain à la bière, et une écuelle à lui."
+msgstr "Bread in beer, and one of his own bowls."
+
+#: Story/weights:Label
+msgid "ENTRE NOUS"
+msgstr "BETWEEN US"
+
+#: Story/attic:Label
+msgid "EVRARD"
+msgstr "EVRARD"
+
+#: Story/goose:Hint
+msgid "Elle avait la clé, et le four."
+msgstr "She had the key, and the oven."
+
+#: Story/parcel:Reply
+msgid "Elle est légère. La garde tourne du mauvais côté. Dans ta main droite, elle tire un peu, comme une main qu’on te reprend."
+msgstr "It's light. The guard curves the wrong way. In your right hand it pulls a little, like a hand being taken back."
+
+#: Story/parcel:Text
+msgid "Elle la pose sur sa paume. « Pour la main gauche, oui. Tu faisais tout de la gauche. » Elle regarde ta main droite. « Avant la fièvre. »"
+msgstr "She lays it across her palm. “For the left hand, yes. You did everything with your left.” She looks at your right hand. “Before the fever.”"
+
+#: Story/parcel:Reply
+msgid "Elle ne pleure pas. Elle prend ta main droite, et la garde. « Alors il y a un petit garçon que personne n’a cherché. » Puis : « Ne t’arrête pas de rentrer pour ça. »"
+msgstr "She doesn't cry. She takes your right hand and keeps it. “Then there's a little boy nobody ever looked for.” And then: “Don't stop coming home over it.”"
+
+#: Story/weights:Hint
+msgid "Elle n’est pas d’ici : ça arrange tout le monde."
+msgstr "She's not from here: that suits everyone."
+
+#: Story/torn_page:Text
+msgid "Elle plie un drap sans te regarder. « Je rapportais les nappes, oui. » Un temps. « Tu sais ce qu’ils font, quand ils barrent ? Ils rendent le lit. »"
+msgstr "She folds a sheet without looking at you. “I was bringing back the tablecloths, yes.” A pause. “Do you know what they do, when they strike a name? They give back the bed.”"
+
+#: CampMenu
+msgid "Elle va avec l’arme : à chaque tour, sans prendre de place dans le deck."
+msgstr "It comes with the weapon: every turn, without taking up room in the deck."
+
+#: Story/lamps:Hint
+msgid "Elle vend l’huile."
+msgstr "She sells the oil."
+
+#: Story/weights:Text
+msgid "Entre deux pierres, un poids de laiton. Il est frappé « 10 » et porte la marque de la fonderie. C’est l’ancien. Quelqu’un l’a jeté loin."
+msgstr "Between two stones, a brass weight. It's stamped “10” and bears the foundry's mark. It's the old one. Someone threw it a long way."
+
+#: Story/attic:Reply
+msgid "Evrard dort à la caserne, maintenant. Léopold est ravi : une chambre de gagnée. Les pas, eux, continuent."
+msgstr "Evrard sleeps at the barracks now. Léopold is delighted: one more spare room. The footsteps carry on."
+
+#: Story/attic:Note
+msgid "Evrard ne supporte pas le lait. Et celui du grenier connaît la marche qui grince : ce n’est pas sa première nuit."
+msgstr "Evrard can't stand milk. And whoever is in the attic knows which stair creaks: it isn't their first night."
+
+#: ChapterScreen
+msgid "FIN DU PREMIER CHAPITRE"
+msgstr "END OF CHAPTER ONE"
+
+#: FirstDays/2_swap:Speech
+msgid "Fais voir la lame. … Le fil s’en va. Tout s’use, une veste aussi. Garde ça dans ton sac. Et passe à la guilde : un contrat rendu, c’est une journée payée. Ah, et j’ai une vieille histoire de paquet. Demande-moi."
+msgstr "Let's see that blade. … The edge is going. Everything wears out, even a jacket. Keep this in your bag. And drop by the guild: a contract handed in is a day's pay. Oh, and I have an old story about a parcel. Ask me."
+
+#: Quests/gather_moon:BidThanks
+msgid "Fascinant. Tout à fait fascinant. Ne regardez pas le ciel ce soir. Demain non plus."
+msgstr "Fascinating. Quite fascinating. Don't look at the sky tonight. Nor tomorrow."
+
+#: Cards/outing_anchor:Name
+msgid "Fil d’ancre"
+msgstr "Anchor Thread"
+
+#: Quests/inquiry_goose:Author
+msgid "Firmin Courtepaille, maire"
+msgstr "Firmin Courtepaille, mayor"
+
+#: Story/attic:Goal
+msgid "Fouiller derrière les remparts"
+msgstr "Search behind the ramparts"
+
+#: Story/weights:Goal
+msgid "Fouiller l’éboulis de la fonderie"
+msgstr "Search the scree by the foundry"
+
+#: Story/attic:Label
+msgid "GARANCE"
+msgstr "GARANCE"
+
+#: Story/parcel:Label
+msgid "GARDER LE TALON"
+msgstr "KEEP THE STUB"
+
+#: Story/lamps:Label
+msgid "GARRUN"
+msgstr "GARRUN"
+
+#: Story/lamps:Label
+msgid "GERDA"
+msgstr "GERDA"
+
+#: Story/attic:Note
+msgid "Garance a une miette de fromage au col. Sa mère travaille la nuit. Elle dit que chez elle, la nuit, c’est très grand."
+msgstr "Garance has a crumb of cheese on her collar. Her mother works nights. She says that at home, at night, it's very big."
+
+#: Story/weights:Reply
+msgid "Garrun compte les pièces dans ta main. Dorn a payé trois mois de « dette », sans crier. Le carnet, il l’a gardé."
+msgstr "Garrun counts the coins into your hand. Dorn paid three months of “debt” without raising his voice. The notebook, he kept."
+
+#: Story/lamps:Note
+msgid "Garrun déteste gaspiller l’huile. Mais avec son genou, il ne descend plus depuis l’hiver."
+msgstr "Garrun hates wasting oil. But with that knee, he hasn't been down since winter."
+
+#: Story/lamps:Reply
+msgid "Garrun est descendu se défendre. Sur un genou. Trois jours plus tard, les lampes s’éteignaient encore. Dorn te regarde autrement."
+msgstr "Garrun went down to defend himself. On one knee. Three days later, the lamps were still going out. Dorn looks at you differently."
+
+#: Quests/mine_ore:Bid
+msgid "Garrun le pèse à sa façon. Moi, je le paie au vrai poids."
+msgstr "Garrun weighs it his way. I pay for the true weight."
+
+#: Story/weights:Note
+msgid "Garrun paie les mineurs au poids qu’il trouve sur sa balance. Moins il pèse, moins il paie."
+msgstr "Garrun pays the miners by whatever his scales say. The less he weighs, the less he pays."
+
+#: Story/lamps:Note
+msgid "Gerda vend l’huile. Des lampes éteintes, c’est de l’argent perdu pour elle."
+msgstr "Gerda sells the oil. Lamps that are out are money lost to her."
+
+#: Cards/lance_guard:Name
+msgid "Hampe en travers"
+msgstr "Shaft Across"
+
+#: Cards/lance_guard_a:Name
+msgid "Hampe haute"
+msgstr "High Shaft"
+
+#: Outings/carriere_3:BlowName
+msgid "Heures supplémentaires"
+msgstr "Overtime"
+
+#: WorldController.Stories
+msgid "Histoire {0} : {1}"
+msgstr "Story {0}: {1}"
+
+#: Story/torn_page:Label
+msgid "ISIDORE"
+msgstr "ISIDORE"
+
+#: Story/weights:Reply
+msgid "Il a l’air soulagé. C’est rare, chez un client déçu."
+msgstr "He looks relieved. That's rare in a disappointed client."
+
+#: Outings/fileuses_3:AngryCry
+msgid "Il a un bail. Il compte bien le faire respecter."
+msgstr "He has a lease. He fully intends to enforce it."
+
+#: Story/goose:Hint
+msgid "Il avait une plume sur lui."
+msgstr "He had a feather on him."
+
+#: Story/lamps:Hint
+msgid "Il compte la moindre goutte."
+msgstr "He counts every drop."
+
+#: Story/torn_page:Text
+msgid "Il déballe une pomme pour te montrer le papier. « Une affiche de foire. Je ne prends que les affiches : l’encre des registres donne un goût. » Il a donc essayé."
+msgstr "He unwraps an apple to show you the paper. “A fair poster. I only take posters: register ink leaves a taste.” So he has tried it."
+
+#: Story/torn_page:Hint
+msgid "Il emballe avec du papier."
+msgstr "He wraps things in paper."
+
+#: Story/attic:Reply
+msgid "Il la fait descendre. Elle rend la couverture, pliée. « Pardon, monsieur. » Il referme la lucarne lui-même. Il a mis longtemps à trouver le loquet."
+msgstr "He has her come down. She hands back the blanket, folded. “Sorry, sir.” He closes the skylight himself. It took him a long time to find the latch."
+
+#: Story/weights:Reply
+msgid "Il le reconnaît. Il devient très rouge, puis très vieux. « Le toit fuyait. » Le lendemain, dix paniers pèsent dix paniers."
+msgstr "He recognises it. He turns very red, then very old. “The roof was leaking.” The next day, ten baskets weigh ten baskets."
+
+#: Story/attic:Hint
+msgid "Il loge juste dessous."
+msgstr "He lodges right underneath."
+
+#: Story/weights:Title
+msgid "Il manque un dixième"
+msgstr "One tenth missing"
+
+#: Story/weights:Text
+msgid "Il ouvre un carnet. « Dix paniers, pesés devant deux gars. Signé, signé. » Il tourne trois ans de pages. « Ça ne manque que depuis l’automne. »"
+msgstr "He opens a notebook. “Ten baskets, weighed in front of two lads. Signed, signed.” He turns three years of pages. “It's only been short since autumn.”"
+
+#: Quests/inquiry_weights:Advice
+msgid "Il paie beaucoup pour une petite affaire. Je dis ça comme ça. Regardez aussi ce qu’on vous demande de ne pas regarder."
+msgstr "He pays a lot for a small matter. I'm just saying. Also look at what you're asked not to look at."
+
+#: CombatController.Rooms
+msgid "Il pleut des braises : les cases orange brûleront au prochain tour."
+msgstr "Embers are raining down: the orange tiles will burn next turn."
+
+#: WorldController.Outing
+msgid "Il pleut des braises. Au bout, tu retrempes ton arme : +1 dégât jusqu’à la sortie."
+msgstr "Embers are raining down. At the end, you re-temper your weapon: +1 damage until you leave."
+
+#: Outings/forges_3:Story
+msgid "Il venait chercher sa commande : une lame à la taille d’un enfant. Sur le bon, le nom de l’enfant a été gratté. Proprement."
+msgstr "He'd come for his order: a blade sized for a child. On the slip, the child's name has been scratched out. Neatly."
+
+#: Story/parcel:Reply
+msgid "Il était là. À une heure de marche de chez toi. On l’a renvoyé pour un prénom."
+msgstr "It was there. An hour's walk from your home. They sent it back over a name."
+
+#: Story/torn_page:Note
+msgid "Isidore emballe ses pommes dans des affiches. L’encre des registres donne un goût. Il en a l’air sûr."
+msgstr "Isidore wraps his apples in posters. Register ink leaves a taste. He seems very sure of it."
+
+#: Story/parcel:Label
+msgid "JE LA RAMÈNE"
+msgstr "I'LL BRING IT BACK"
+
+#: Story/parcel:Note
+msgid "Je le lui ai dit. Elle a gardé ma main longtemps. Nous sommes deux à le chercher, maintenant."
+msgstr "I told her. She held my hand for a long time. There are two of us looking for him now."
+
+#: Story/parcel:Note
+msgid "Je lui ai parlé du prénom. Elle a compris avant moi : si l’encre me l’a pris, c’est qu’elle l’avait pris à quelqu’un."
+msgstr "I told her about the name. She understood before I did: if the ink gave it to me, it had taken it from someone."
+
+#: Story/torn_page:Note
+msgid "Je n’ai pas trouvé la page. Elle doit être bien là où elle est."
+msgstr "I didn't find the page. It must be fine where it is."
+
+#: Story/lamps:Note
+msgid "Je n’ai pas trouvé. Combegrise a maintenant officiellement des fantômes."
+msgstr "I didn't find out. Combegrise now officially has ghosts."
+
+#: Story/weights:Note
+msgid "Je n’ai pas trouvé. Garrun m’a remercié avec beaucoup trop de chaleur."
+msgstr "I didn't find out. Garrun thanked me far too warmly."
+
+#: Story/goose:Note
+msgid "Je n’ai pas trouvé. Le maire a l’habitude."
+msgstr "I didn't find out. The mayor is used to it."
+
+#: Story/attic:Note
+msgid "Je n’ai pas trouvé. Léopold raconte partout que sa maison est hantée. On l’invite davantage."
+msgstr "I didn't find out. Léopold tells everyone his house is haunted. He gets invited out more."
+
+#: Cards/outing_fuse:Description
+msgid "Jusqu’à 4 cases : {dmg} dégâts à la cible et à ses voisins, et la cible recule de {push} cases."
+msgstr "Up to 4 tiles away: deal {dmg} damage to the target and its neighbours, and push the target back {push} tiles."
+
+#: Cards/outing_anchor:Description
+msgid "Jusqu’à 4 cases : {dmg} dégâts, et des toiles tout autour de la cible. Elle ne va plus loin."
+msgstr "Up to 4 tiles away: deal {dmg} damage, and put webs all around the target. It isn't going any further."
+
+#: Story/goose:Note
+msgid "J’ai accusé Corvin, pour une plume jaunie. Il a payé sans rien dire. C’est pire."
+msgstr "I accused Corvin, over a yellowed feather. He paid without a word. That's worse."
+
+#: Story/attic:Note
+msgid "J’ai accusé Evrard. Il a refait son paquetage sans un mot. Le soir même, on marchait encore au grenier."
+msgstr "I accused Evrard. He packed his things without a word. That same night, someone was still walking in the attic."
+
+#: Story/lamps:Note
+msgid "J’ai accusé Garrun. Il a fallu quatre hommes pour le remonter. Les lampes s’éteignent toujours."
+msgstr "I accused Garrun. It took four men to carry him back up. The lamps are still going out."
+
+#: Story/lamps:Note
+msgid "J’ai accusé Gerda. Mon raisonnement tenait jusqu’à ce que je le dise à voix haute."
+msgstr "I accused Gerda. My reasoning held up until I said it out loud."
+
+#: Story/torn_page:Note
+msgid "J’ai accusé Isidore. Soixante pommes déballées, et aucune page. Il les a toutes remballées, une par une."
+msgstr "I accused Isidore. Sixty apples unwrapped, and no page. He wrapped them all again, one by one."
+
+#: Story/goose:Note
+msgid "J’ai accusé Marthe. Elle avait une clé et un four. Je crois maintenant qu’elle disait vrai."
+msgstr "I accused Marthe. She had a key and an oven. I now believe she was telling the truth."
+
+#: Story/attic:Note
+msgid "J’ai dit que c’étaient des rats. Léopold leur laisse du fromage. Et depuis hier, une bougie."
+msgstr "I said it was rats. Léopold leaves them cheese. And since yesterday, a candle."
+
+#: Story/parcel:Note
+msgid "J’ai dit que j’avais changé de main. Elle m’a cru. Elle a laissé le coffre ouvert toute la nuit."
+msgstr "I said I'd changed hands. She believed me. She left the chest open all night."
+
+#: Story/goose:Note
+msgid "J’ai dit que l’oie avait pris son envol. Bram ne m’a rien dit. Il m’a servi double."
+msgstr "I said the goose had flown away. Bram said nothing to me. He poured me a double."
+
+#: Story/weights:Note
+msgid "J’ai donné Dorn, et j’ai pris la bourse. Elle est lourde. Pas au point de l’oublier."
+msgstr "I gave them Dorn, and I took the purse. It's heavy. Not heavy enough to forget."
+
+#: Story/weights:Note
+msgid "J’ai donné Zélie. Elle n’a même pas eu l’air surprise. C’est ça qui m’ennuie."
+msgstr "I gave them Zélie. She didn't even look surprised. That's what bothers me."
+
+#: Story/weights:Note
+msgid "J’ai rendu le vrai poids à Garrun, sans témoin. Le minerai a cessé de maigrir. Personne n’a su pourquoi."
+msgstr "I gave Garrun back the true weight, with no witnesses. The ore stopped losing weight. Nobody knew why."
+
+#: Story/parcel:Note
+msgid "J’ai retrouvé l’épée de mes six ans. Elle est faite pour la main gauche. Je me sers de la droite."
+msgstr "I found the sword meant for my sixth birthday. It's made for the left hand. I use my right."
+
+#: Story/torn_page:Note
+msgid "J’ai trempé la page avant de la rendre. On ne barre pas ce qu’on ne peut pas lire. Je crois que Roswitha a compris avant moi."
+msgstr "I soaked the page before handing it in. You can't strike off what you can't read. I think Roswitha understood before I did."
+
+#: Story/torn_page:Note
+msgid "J’ai trouvé la page. Renaud, le fils de Radegonde, y est inscrit. Demain, on devait le barrer. Elle a écrit : « il a pris son manteau »."
+msgstr "I found the page. Renaud, Radegonde's son, is on it. Tomorrow they were going to strike him off. She wrote: “he took his coat”."
+
+#: WorldController.Outing
+msgid "LA FOURNAISE"
+msgstr "THE FURNACE"
+
+#: Story/torn_page:Topic
+msgid "LA PAGE"
+msgstr "THE PAGE"
+
+#: WorldController.Outing
+msgid "LA RELÈVE"
+msgstr "THE RELIEF"
+
+#: WorldController.Outing
+msgid "LA SOIE"
+msgstr "THE SILK"
+
+#: Story/parcel:Label
+msgid "LAISSER LE BLANC"
+msgstr "LEAVE IT BLANK"
+
+#: Story/parcel:Label
+msgid "LE DIRE"
+msgstr "TELL HER"
+
+#: Story/lamps:Label
+msgid "LE GAZ"
+msgstr "THE GAS"
+
+#: Story/attic:Topic
+msgid "LE GRENIER"
+msgstr "THE ATTIC"
+
+#: Story/weights:Topic
+msgid "LE MINERAI"
+msgstr "THE ORE"
+
+#: Story/parcel:Label
+msgid "LE PRÉNOM"
+msgstr "THE NAME"
+
+#: WorldController.Outing
+msgid "LE PÉAGE"
+msgstr "THE TOLL"
+
+#: Story/parcel:Topic
+msgid "LE VIEUX PAQUET"
+msgstr "THE OLD PARCEL"
+
+#: Story/lamps:Topic
+msgid "LES LAMPES"
+msgstr "THE LAMPS"
+
+#: Story/goose:Label
+msgid "LES NOMS ?"
+msgstr "WHICH NAMES?"
+
+#: Outings/citerne_3:Name
+msgid "La Caisse"
+msgstr "The Cash Room"
+
+#: Outings/fileuses_3:Name
+msgid "La Chambre à louer"
+msgstr "The Room to Let"
+
+#: Outings/fileuses_1:Name
+msgid "La Nurserie"
+msgstr "The Nursery"
+
+#: Outings/garnison_3:Name
+msgid "La Porte du bas"
+msgstr "The Lower Gate"
+
+#: Outings/garnison_3:MasterName
+msgid "La Relève"
+msgstr "The Relief"
+
+#: Outings/citerne_2:Name
+msgid "La Salle des retards"
+msgstr "The Hall of Late Arrivals"
+
+#: Outings/forges_1:Name
+msgid "La Soufflerie"
+msgstr "The Bellows Room"
+
+#: Outings/carriere_2:Name
+msgid "La Veine perdue"
+msgstr "The Lost Vein"
+
+#: Quests/gather_iron:Bidder
+msgid "La garde de nuit"
+msgstr "The night watch"
+
+#: Quests/inquiry_attic:Thanks
+msgid "La guilde a son argent, moi, mon silence. Dites… passez quand vous voulez. Le grenier est grand."
+msgstr "The guild has its money, and I have my silence. Say… drop by whenever you like. The attic is big."
+
+#: Outings/carriere_3:Story
+msgid "La lampe douze est là, allumée. Il l’a gardée tout ce temps. Même quand il n’en a plus eu besoin pour y voir."
+msgstr "Lamp twelve is there, lit. He kept it all this time. Even when he no longer needed it to see."
+
+#: Story/attic:Hint
+msgid "La miette, la lucarne, le livre."
+msgstr "The crumb, the skylight, the book."
+
+#: Quests/inquiry_page:Advice
+msgid "La page des absents. Aurore n’en dort plus. Parlez à ceux qui veillent la nuit : ils voient les autres veiller."
+msgstr "The page of the missing. Aurore can't sleep over it. Talk to those who stay up at night: they see who else is awake."
+
+#: Story/torn_page:Title
+msgid "La pierre à laver"
+msgstr "The washing stone"
+
+#: Story/parcel:Hint
+msgid "La place est libre. C’est ton paquet, après tout."
+msgstr "The space is free. It's your parcel, after all."
+
+#: Story/goose:Text
+msgid "La porte est fermée à clé. Pas une plume par terre. Dans l’auge, du pain trempé. Tu renifles : de la bière."
+msgstr "The door is locked. Not one feather on the ground. In the trough, soaked bread. You sniff: beer."
+
+#: Outings/garnison_3:Story
+msgid "La relève était bien arrivée. Un étage trop bas. Elle attendait qu’on lui ouvre, depuis tout ce temps."
+msgstr "The relief had arrived after all. One floor too low. It has been waiting to be let in, all this time."
+
+#: Story/lamps:Hint
+msgid "La suie sur ses doigts."
+msgstr "The soot on her fingers."
+
+#: ChapterScreen
+msgid "La suite s'écrit. Le monde, lui, reste ouvert."
+msgstr "The next part is being written. The world stays open."
+
+#: Cards/dagger_prepared:Name
+msgid "Lame cachée"
+msgstr "Hidden Blade"
+
+#: Cards/dagger_prepared_a:Name
+msgid "Lame du serpent"
+msgstr "Serpent's Blade"
+
+#: Quests/inquiry_lamps:Title
+msgid "Lampes soufflées, galerie deux"
+msgstr "Lamps blown out, gallery two"
+
+#: Outings/forges_3:MasterName
+msgid "Le Client"
+msgstr "The Customer"
+
+#: Outings/garnison_1:Name
+msgid "Le Corps de garde"
+msgstr "The Guardroom"
+
+#: Outings/carriere_3:MasterName
+msgid "Le Douze"
+msgstr "Number Twelve"
+
+#: Outings/carriere_3:Name
+msgid "Le Fond de taille"
+msgstr "The Rock Face"
+
+#: Outings/fileuses_2:Name
+msgid "Le Garde-manger"
+msgstr "The Larder"
+
+#: Outings/citerne_1:Name
+msgid "Le Guichet"
+msgstr "The Ticket Window"
+
+#: Outings/fileuses_3:MasterName
+msgid "Le Locataire"
+msgstr "The Tenant"
+
+#: Outings/forges_2:Name
+msgid "Le Râtelier des ratées"
+msgstr "The Rack of Failures"
+
+#: Outings/carriere_1:Name
+msgid "Le Vestiaire"
+msgstr "The Cloakroom"
+
+#: Story/weights:Note
+msgid "Le carnet de Dorn est signé par deux témoins à chaque pesée. Le minerai ne manque que depuis l’automne."
+msgstr "Dorn's notebook is signed by two witnesses at every weighing. The ore has only been short since autumn."
+
+#: Story/attic:Note
+msgid "Le chandelier est caché dehors avec un livre d’images. Personne ne voulait le vendre. Quelqu’un lisait."
+msgstr "The candlestick is hidden outside with a picture book. Nobody meant to sell it. Someone was reading."
+
+#: Quests/mine_bread:Bidder
+msgid "Le convoi du soir"
+msgstr "The evening convoy"
+
+#: Quests/story_garrison:Bidder
+msgid "Le fils du capitaine"
+msgstr "The captain's son"
+
+#: Quests/gather_iron:Bid
+msgid "Le forgeron en fera des clous. Nous, des pointes de lance. Au même prix."
+msgstr "The blacksmith will make nails of it. We'd make spearheads. Same price."
+
+#: Story/goose:Note
+msgid "Le maire a perdu son oie. Quatre clés : Marthe, Bram, Corvin, Aubrée."
+msgstr "The mayor has lost his goose. Four keys: Marthe, Bram, Corvin, Aubrée."
+
+#: Quests/story_mill:Bidder
+msgid "Le meunier d’en face"
+msgstr "The miller across the way"
+
+#: Story/parcel:Title
+msgid "Le paquet de tes six ans"
+msgstr "The parcel for your sixth birthday"
+
+#: Story/parcel:Note
+msgid "Le paquet est bien arrivé au moulin, tout près de chez nous. On l’a renvoyé : l’adresse était juste, le prénom illisible."
+msgstr "The parcel did reach the mill, right by our home. It was sent back: right address, unreadable name."
+
+#: Story/parcel:Text
+msgid "Le paquet est là, rangé tout seul. « Motif : ne concerne personne. » Le bon de commande est de la main de ton père : la date, le prix, « pour la main gauche ». Le prénom a été gratté."
+msgstr "The parcel is there, on a shelf of its own. “Reason: concerns nobody.” The order slip is in your father's hand: the date, the price, “for the left hand”. The name has been scratched out."
+
+#: WorldController.Outing
+msgid "Le passage"
+msgstr "The passage"
+
+#: Story/weights:Reply
+msgid "Le poids tombe sur la balance. Le plateau descend un peu trop. Garrun ne dit rien. Derrière toi, les mineurs non plus, et ils sont nombreux."
+msgstr "The weight drops onto the scales. The pan sinks a little too far. Garrun says nothing. Neither do the miners behind you, and there are a lot of them."
+
+#: WorldController.Outing
+msgid "Le péage n’accepte ni promesses, ni œufs."
+msgstr "The toll accepts neither promises nor eggs."
+
+#: Outings/citerne_3:MasterName
+msgid "Les Trois Contrôleurs"
+msgstr "The Three Inspectors"
+
+#: Cards/dagger_parry_b:Description
+msgid "Les deux lames en croix. Pare {block} dégâts. Un coup arrêté en rend {riposte}."
+msgstr "Both blades crossed. Gain {block} guard. A blow you stop returns {riposte}."
+
+#: Story/torn_page:Hint
+msgid "Lui rendre la page, et dire qui l’a prise."
+msgstr "Give her the page back, and say who took it."
+
+#: Story/weights:Hint
+msgid "Lui rendre son vrai poids, sans témoin."
+msgstr "Give him back his true weight, with no witnesses."
+
+#: Story/attic:Note
+msgid "Léopold entend des pas au grenier. Il lui manque du fromage et une couverture. Il soupçonne Evrard, Ludmilla et Ségolène."
+msgstr "Léopold hears footsteps in the attic. Cheese and a blanket are missing. He suspects Evrard, Ludmilla and Ségolène."
+
+#: Outings/garnison_2:Name
+msgid "L’Armurerie"
+msgstr "The Armoury"
+
+#: Outings/forges_3:Name
+msgid "L’Arrière-boutique"
+msgstr "The Back Shop"
+
+#: Story/goose:Topic
+msgid "L’OIE"
+msgstr "THE GOOSE"
+
+#: Story/goose:Topic
+msgid "L’OIE DU MAIRE"
+msgstr "THE MAYOR'S GOOSE"
+
+#: Story/goose:Note
+msgid "L’enclos : fermé à clé, sans bagarre. L’oie a eu droit à du pain trempé dans la bière."
+msgstr "The pen: locked, no struggle. The goose was given bread soaked in beer."
+
+#: Story/goose:Title
+msgid "L’enclos vide"
+msgstr "The empty pen"
+
+#: Story/parcel:Reply
+msgid "L’encre prend tout de suite. Ton prénom tient dans la place à la lettre près. Comme s’il n’avait jamais été ailleurs."
+msgstr "The ink takes at once. Your name fits the gap to the letter. As if it had never been anywhere else."
+
+#: Story/goose:Title
+msgid "L’oie du maire"
+msgstr "The mayor's goose"
+
+#: Story/goose:Text
+msgid "L’oie est là, grasse et contente. À côté, une écuelle de taverne pleine de pain à la bière. Elle te siffle dessus. Elle a l’air chez elle."
+msgstr "The goose is there, fat and happy. Beside her, a tavern bowl full of bread in beer. She hisses at you. She looks at home."
+
+#: Story/goose:Note
+msgid "L’oie vit à l’est, nourrie au pain et à la bière, dans une écuelle de la taverne."
+msgstr "The goose lives to the east, fed on bread and beer, from a tavern bowl."
+
+#: WorldController.Outing
+msgid "L’ÉBOULIS"
+msgstr "THE SCREE"
+
+#: Story/parcel:Topic
+msgid "L’ÉPÉE"
+msgstr "THE SWORD"
+
+#: Story/weights:Title
+msgid "L’éboulis"
+msgstr "The scree"
+
+#: Weapons/six_years_sword:Name
+msgid "L’épée de tes six ans"
+msgstr "The sword for your sixth birthday"
+
+#: Story/goose:Label
+msgid "MARTHE"
+msgstr "MARTHE"
+
+#: Story/chapter_one:Text
+msgid "Mais dans ce lit, avant la fièvre, un petit garçon faisait tout de la gauche."
+msgstr "But in this bed, before the fever, a little boy did everything with his left."
+
+#: Story/goose:Note
+msgid "Marthe voulait cette oie au four. Sa disparition lui a coûté un banquet."
+msgstr "Marthe wanted that goose in the oven. Losing it cost her a banquet."
+
+#: Outings/fileuses_3:Story
+msgid "Mille pattes, et presque autant de clochettes de mouton, une à chacune. Voilà où elles passaient."
+msgstr "A thousand legs, and almost as many sheep bells, one on each. So that's where they went."
+
+#: Quests/inquiry_goose:Description
+msgid "Mon oie de banquet a disparu. Porte fermée, quatre clés, aucun aveu. Je paie pour un nom. Discrétion exigée."
+msgstr "My banquet goose has vanished. Locked door, four keys, no confession. I'm paying for a name. Discretion required."
+
+#: Story/parcel:Note
+msgid "Mon père avait commandé une épée pour mes six ans. Elle n’est jamais arrivée. Le livreur dormait au Vieux-Moulin."
+msgstr "My father had ordered a sword for my sixth birthday. It never arrived. The courier used to sleep at the Old Mill."
+
+#: Story/chapter_one:Text
+msgid "Mon père m’a appris à tenir une épée. De la main droite."
+msgstr "My father taught me to hold a sword. In my right hand."
+
+#: Story/parcel:Note
+msgid "Mon père m’a parlé d’une épée commandée pour mes six ans, jamais arrivée. Il n’y pense plus. Il connaît encore la date de la commande."
+msgstr "My father told me about a sword ordered for my sixth birthday that never arrived. He's forgotten all about it. He still knows the date of the order."
+
+#: Story/lamps:Hint
+msgid "Montrer la flamme bleue."
+msgstr "Show him the blue flame."
+
+#: Cards/outing_fuse:Name
+msgid "Mèche courte"
+msgstr "Short Fuse"
+
+#: Quests/inquiry_page:Description
+msgid "On a arraché une page à un registre de la guilde. Papier sans valeur. Nous la voulons quand même, avant demain."
+msgstr "A page has been torn from a guild register. Worthless paper. We want it all the same, before tomorrow."
+
+#: Story/torn_page:Reply
+msgid "On a déballé soixante pommes devant tout le marché. Soixante affiches de foire. La page n’y était pas. Les pommes ne se sont pas vendues."
+msgstr "Sixty apples were unwrapped in front of the whole market. Sixty fair posters. The page wasn't there. The apples didn't sell."
+
+#: Quests/mine_bread:BidThanks
+msgid "On a mangé au col, face au vent. À Combegrise, ils ont repris des fèves. Personne n’a rien dit. Très fort."
+msgstr "We ate at the pass, facing the wind. In Combegrise, they had beans again. Nobody said a word. Very loudly."
+
+#: Story/torn_page:Note
+msgid "On a volé la page des absents, la veille du jour où l’on barre leurs noms. Au hall : Isidore, Mélisande, Radegonde."
+msgstr "Someone stole the page of the missing, the day before their names were to be struck off. At the hall: Isidore, Mélisande, Radegonde."
+
+#: Quests/gather_cores:BidThanks
+msgid "On les a remis là où ils étaient. Ça s’est arrêté de craquer. Corvin a dit un mot que je ne répéterai pas."
+msgstr "We put them back where they were. The creaking stopped. Corvin said a word I won't repeat."
+
+#: Quests/mine_bread:Bid
+msgid "On part à jeun, trois jours de route. Eux, ils ont des fèves."
+msgstr "We set off on empty stomachs, three days on the road. They still have beans."
+
+#: Story/lamps:Note
+msgid "On éteint les lampes de la galerie deux. Dorn soupçonne Garrun, Gerda et Ysolde."
+msgstr "Someone is putting out the lamps in gallery two. Dorn suspects Garrun, Gerda and Ysolde."
+
+#: Quests/inquiry_lamps:Description
+msgid "On éteint mes lampes. Tous les soirs, toute la galerie. Je veux savoir qui, avant que mes gars ne veuillent plus descendre."
+msgstr "Someone puts out my lamps. Every night, the whole gallery. I want to know who, before my lads refuse to go down."
+
+#: Story/weights:Label
+msgid "PAR OÙ PASSE-T-IL ?"
+msgstr "WHICH WAY DOES IT GO?"
+
+#: Story/parcel:Label
+msgid "POURQUOI MAINTENANT ?"
+msgstr "WHY NOW?"
+
+#: Story/parcel:Label
+msgid "PRENDRE L’ÉPÉE"
+msgstr "TAKE THE SWORD"
+
+#: Cards/outing_prop:Description
+msgid "Pare {block} dégâts, et des gravats tout autour : on n’arrive plus sur toi, on trébuche."
+msgstr "Gain {block} guard, and rubble all around: nobody lands on you any more, they trip."
+
+#: Cards/dagger_parry:Description
+msgid "Pare {block} dégâts. Un coup arrêté en rend {riposte} aussitôt : politesse de dague."
+msgstr "Gain {block} guard. A blow you stop returns {riposte} at once: dagger manners."
+
+#: Cards/outing_line:Description
+msgid "Pare {block} dégâts. Un coup arrêté rend {riposte} dégâts et repousse de {push} case."
+msgstr "Gain {block} guard. A blow you stop returns {riposte} damage and pushes back {push} tile."
+
+#: Cards/lance_guard:Description
+msgid "Pare {block} dégâts. Un coup arrêté repousse l’attaquant de {push} case : reste là-bas."
+msgstr "Gain {block} guard. A blow you stop pushes the attacker back {push} tile: stay over there."
+
+#: Cards/lance_guard_a:Description
+msgid "Pare {block} dégâts. Un coup arrêté repousse l’attaquant de {push} case."
+msgstr "Gain {block} guard. A blow you stop pushes the attacker back {push} tile."
+
+#: Cards/lance_guard_b:Description
+msgid "Pare {block} dégâts. Un coup arrêté repousse l’attaquant de {push} cases."
+msgstr "Gain {block} guard. A blow you stop pushes the attacker back {push} tiles."
+
+#: Quests/city_nails:BidThanks
+msgid "Parfait. … Jehanne a posé une chaîne à la place. Elle a dormi devant."
+msgstr "Perfect. … Jehanne put up a chain instead. She slept in front of it."
+
+#: Story/goose:Goal
+msgid "Parler à Bram"
+msgstr "Talk to Bram"
+
+#: Story/goose:Goal
+msgid "Parler à Corvin"
+msgstr "Talk to Corvin"
+
+#: Story/weights:Goal
+msgid "Parler à Dorn"
+msgstr "Talk to Dorn"
+
+#: Story/attic:Goal
+msgid "Parler à Evrard"
+msgstr "Talk to Evrard"
+
+#: Story/attic:Goal
+msgid "Parler à Garance"
+msgstr "Talk to Garance"
+
+#: Story/lamps:Goal
+msgid "Parler à Garrun"
+msgstr "Talk to Garrun"
+
+#: Story/lamps:Goal
+msgid "Parler à Gerda"
+msgstr "Talk to Gerda"
+
+#: Story/torn_page:Goal
+msgid "Parler à Isidore"
+msgstr "Talk to Isidore"
+
+#: Story/torn_page:Goal
+msgid "Parler à Ludmilla"
+msgstr "Talk to Ludmilla"
+
+#: Story/goose:Goal
+msgid "Parler à Marthe"
+msgstr "Talk to Marthe"
+
+#: Story/torn_page:Goal
+msgid "Parler à Mathurin"
+msgstr "Talk to Mathurin"
+
+#: Story/torn_page:Goal
+msgid "Parler à Radegonde"
+msgstr "Talk to Radegonde"
+
+#: Story/attic:Goal
+msgid "Parler à Ségolène"
+msgstr "Talk to Ségolène"
+
+#: Story/lamps:Goal
+msgid "Parler à Ysolde"
+msgstr "Talk to Ysolde"
+
+#: Story/weights:Goal
+msgid "Parler à Zélie"
+msgstr "Talk to Zélie"
+
+#: Quests/gather_pelts:BidThanks
+msgid "Parties au chariot du matin. Aldous a ressorti son vieux manteau. Il dit qu’il lui va encore. Il ne lui va plus."
+msgstr "Gone on the morning cart. Aldous got his old coat out again. He says it still fits. It doesn't."
+
+#: Quests/inquiry_weights:Thanks
+msgid "Payé. C’est la guilde qui a insisté. Longuement."
+msgstr "Paid. The guild insisted. At length."
+
+#: Quests/mine_ore:BidThanks
+msgid "Pesé devant deux gars, signé deux fois. Garrun a son convoi en retard et un drôle de sourire."
+msgstr "Weighed in front of two lads, signed twice. Garrun has a late convoy and an odd smile."
+
+#: Story/weights:Hint
+msgid "Prendre la bourse. Il sourit déjà."
+msgstr "Take the purse. He's already smiling."
+
+#: Quests/inquiry_attic:Title
+msgid "Présence au grenier"
+msgstr "Presence in the attic"
+
+#: Story/attic:Label
+msgid "QUI LOGE ICI ?"
+msgstr "WHO LIVES HERE?"
+
+#: Story/torn_page:Label
+msgid "QUI ÉTAIT AU HALL ?"
+msgstr "WHO WAS AT THE HALL?"
+
+#: Story/lamps:Label
+msgid "QUI ÉTAIT LÀ ?"
+msgstr "WHO WAS THERE?"
+
+#: Story/lamps:Title
+msgid "Quelqu’un souffle les lampes"
+msgstr "Someone is blowing out the lamps"
+
+#: Story/parcel:Hint
+msgid "Quelqu’un tenait à cette place."
+msgstr "Someone was attached to that space."
+
+#: Story/chapter_one:Text
+msgid "Quelqu’un vivait ici avant moi. Il avait cinq ans. Je vais le retrouver."
+msgstr "Someone lived here before me. He was five years old. I'm going to find him."
+
+#: Story/torn_page:Label
+msgid "RADEGONDE"
+msgstr "RADEGONDE"
+
+#: Story/torn_page:Note
+msgid "Radegonde est sortie à l’aube avec un panier sans linge. Elle pleurait."
+msgstr "Radegonde went out at dawn with a basket and no laundry. She was crying."
+
+#: Story/torn_page:Note
+msgid "Radegonde rapportait les nappes. Elle sait très bien ce qu’il arrive quand on barre un nom : on rend le lit à un autre."
+msgstr "Radegonde was bringing back the tablecloths. She knows very well what happens when a name is struck off: the bed goes to someone else."
+
+#: Story/parcel:Goal
+msgid "Rapporter l’épée à ta mère"
+msgstr "Bring the sword back to your mother"
+
+#: Story/goose:Goal
+msgid "Regarder l’enclos"
+msgstr "Look at the pen"
+
+#: Story/torn_page:Title
+msgid "Registre dix-neuf, page arrachée"
+msgstr "Register nineteen, page torn out"
+
+#: Quests/gather_cores:Bid
+msgid "Rendez-les à la montagne. Je paie moins. Eux, ils tenaient le plafond."
+msgstr "Give them back to the mountain. I pay less. But they were holding up the ceiling."
+
+#: Story/torn_page:Hint
+msgid "Rendre une page trempée dans la rivière."
+msgstr "Hand in a page soaked in the river."
+
+#: Story/lamps:Goal
+msgid "Renifler le puits d’aération"
+msgstr "Sniff the air shaft"
+
+#: WorldController.Stories
+msgid "Reprendre le contrat au tableau de la guilde"
+msgstr "Take the contract again at the guild board"
+
+#: Story/torn_page:Goal
+msgid "Retrouver la page, puis en parler à Roswitha"
+msgstr "Find the page, then talk to Roswitha about it"
+
+#: Cards/outing_curtain:Name
+msgid "Rideau de soie"
+msgstr "Silk Curtain"
+
+#: Story/torn_page:Reply
+msgid "Roswitha lit la page, puis le nom souligné. Elle barre quand même : c’est la règle. Le lendemain, il n’y a pas eu de bougie au lavoir."
+msgstr "Roswitha reads the page, then the underlined name. She strikes it off anyway: it's the rule. The next day, there was no candle at the wash house."
+
+#: Story/torn_page:Reply
+msgid "Roswitha regarde l’encre couler sur son bureau. « Illisible. Donc, on ne peut rien barrer. » Elle la range avec beaucoup de soin. « C’est la règle. »"
+msgstr "Roswitha watches the ink run across her desk. “Unreadable. So nothing can be struck off.” She puts it away with great care. “It's the rule.”"
+
+#: Outings/forges_3:BlowName
+msgid "Réclamation"
+msgstr "Complaint"
+
+#: Quests/gather_moon:Bid
+msgid "Six ! Avec six, je peux enfin savoir. La capitale, elle, veut seulement que ça s’arrête."
+msgstr "Six! With six, I can finally know. The capital only wants it to stop."
+
+#: Quests/gather_iron:BidThanks
+msgid "Six pointes, une pour chaque veilleur. Le forgeron boude. La nuit, il dort mieux quand même."
+msgstr "Six spearheads, one per watchman. The blacksmith is sulking. He sleeps better at night all the same."
+
+#: Dungeons/garnison:HatchText
+msgid "Sous le registre, une trappe de service. Deux escaliers, taillés au même pas."
+msgstr "Under the register, a service hatch. Two staircases, cut to the same step."
+
+#: Dungeons/puits_fileuses:HatchText
+msgid "Sous les cocons, un trou d’aération. Deux boyaux. L’un des deux brille."
+msgstr "Under the cocoons, an air hole. Two tunnels. One of them glistens."
+
+#: Story/torn_page:Text
+msgid "Sous une pierre à laver, la page, pliée en huit. Onze noms. Un seul est souligné : « Renaud, fils de Radegonde, parti au printemps ». À côté : « il a pris son manteau »."
+msgstr "Under a washing stone, the page, folded in eight. Eleven names. Only one is underlined: “Renaud, son of Radegonde, left in spring”. Beside it: “he took his coat”."
+
+#: Story/parcel:Goal
+msgid "Suivre le paquet jusqu’au Puits des Fileuses"
+msgstr "Follow the parcel to the Spinners' Well"
+
+#: Story/parcel:Goal
+msgid "Suivre le paquet jusqu’à la Carrière éteinte"
+msgstr "Follow the parcel to the Unlit Quarry"
+
+#: Story/parcel:Goal
+msgid "Suivre le paquet jusqu’à la Garnison oubliée"
+msgstr "Follow the parcel to the Forgotten Garrison"
+
+#: Story/attic:Note
+msgid "Ségolène a laissé une lucarne ouverte. Un adulte n’y passe pas."
+msgstr "Ségolène left a skylight open. No adult could get through it."
+
+#: CampMenu
+msgid "TOUJOURS PRÊTE ·"
+msgstr "ALWAYS READY ·"
+
+#: CombatController.Queue
+msgid "TOUJOURS PRÊTS"
+msgstr "ALWAYS READY"
+
+#: Outings/fileuses_3:BlowName
+msgid "Tapage nocturne"
+msgstr "Disturbing the Peace"
+
+#: Cards/outing_line:Name
+msgid "Tenir la ligne"
+msgstr "Hold the Line"
+
+#: WorldController.Equipment
+msgid "Toujours prête avec son arme : elle ne prend pas de place dans le deck."
+msgstr "Always ready with its weapon: it takes up no room in the deck."
+
+#: Cards/outing_sluice:Description
+msgid "Tous ceux qui te touchent reculent de {push} cases. Et de leur dignité."
+msgstr "Everyone who hits you is pushed back {push} tiles. Along with their dignity."
+
+#: Weapons/six_years_sword:Description
+msgid "Trop petite, et faite pour la main gauche. Elle attendait quelqu’un. Pour l’instant, c’est toi."
+msgstr "Too small, and made for the left hand. It was waiting for someone. For now, that's you."
+
+#: Story/weights:Goal
+msgid "Trouver où passe le minerai, puis le dire à Garrun"
+msgstr "Find out where the ore goes, then tell Garrun"
+
+#: Story/goose:Goal
+msgid "Trouver qui a pris l’oie, puis le dire à Firmin"
+msgstr "Find out who took the goose, then tell Firmin"
+
+#: Story/attic:Goal
+msgid "Trouver qui marche au grenier, puis le dire à Léopold"
+msgstr "Find out who walks in the attic, then tell Léopold"
+
+#: Story/lamps:Goal
+msgid "Trouver qui éteint les lampes, puis le dire à Dorn"
+msgstr "Find out who puts out the lamps, then tell Dorn"
+
+#: Story/lamps:Text
+msgid "Tu approches ta lanterne de la fente. La flamme s’allonge et devient bleue. Tu recules très poliment."
+msgstr "You hold your lantern up to the crack. The flame stretches and turns blue. You step back very politely."
+
+#: WorldController.Outing
+msgid "Tu paies, ils s’écartent presque tous. En échange, rien à prendre."
+msgstr "You pay, and nearly all of them step aside. In return, nothing to loot."
+
+#: Story/parcel:Reply
+msgid "Tu passes le doigt dessus. Le papier est lisse. Comme si l’on n’avait rien écrit."
+msgstr "You run a finger over it. The paper is smooth. As if nothing had been written."
+
+#: Story/parcel:Reply
+msgid "Tu refermes le registre. Derrière toi, tu jurerais que la plume a roulé."
+msgstr "You close the register. Behind you, you could swear the quill rolled."
+
+#: Cards/dagger_parry_a:Description
+msgid "Un battement de lame. Pare {block} dégâts. Un coup arrêté en rend {riposte}."
+msgstr "One beat of the blade. Gain {block} guard. A blow you stop returns {riposte}."
+
+#: Story/parcel:Hint
+msgid "Un bout de papier de plus."
+msgstr "One more scrap of paper."
+
+#: Story/attic:Text
+msgid "Un chandelier d’argent, soigneusement caché. Autour, des bouts de bougie et un livre d’images. Il n’a jamais été à vendre : il servait à lire."
+msgstr "A silver candlestick, carefully hidden. Around it, candle stubs and a picture book. It was never for sale: it was for reading."
+
+#: Story/goose:Title
+msgid "Un coin tranquille"
+msgstr "A quiet spot"
+
+#: Quests/gather_herbs:Bidder
+msgid "Un colporteur pressé"
+msgstr "A pedlar in a hurry"
+
+#: Story/weights:Note
+msgid "Un dixième du minerai disparaît avant la fonderie. Dorn le pèse, Zélie le transporte. Garrun m’a dit de ne pas regarder sa balance."
+msgstr "A tenth of the ore disappears before the foundry. Dorn weighs it, Zélie carries it. Garrun told me not to look at his scales."
+
+#: Quests/inquiry_weights:Title
+msgid "Un dixième en moins"
+msgstr "One tenth short"
+
+#: Quests/city_nails:Bidder
+msgid "Un inconnu ganté"
+msgstr "A stranger in gloves"
+
+#: Story/parcel:Hint
+msgid "Un mensonge, pour ce soir."
+msgstr "A lie, for tonight."
+
+#: Cards/outing_step:Name
+msgid "Un pas, un coup"
+msgstr "One Step, One Strike"
+
+#: WorldController.Outing
+msgid "Un seul garde par salle : le meilleur. Il a une carte sur lui."
+msgstr "Only one guard per room: the best. He carries a card."
+
+#: Quests/inquiry_attic:Advice
+msgid "Un voleur prend ce qui se vend. Regardez ce qui manque : le fromage, la couverture. Ça ne se vend pas."
+msgstr "A thief takes what sells. Look at what's missing: the cheese, the blanket. Those don't sell."
+
+#: Story/torn_page:Note
+msgid "Une bougie brûle chaque nuit au lavoir depuis trois ans. Hier, il y en avait une au bord de l’eau, hors des murs."
+msgstr "A candle has burned every night at the wash house for three years. Yesterday there was one by the water, outside the walls."
+
+#: WorldController.Village
+msgid "Une enquête : interroger, regarder, nommer"
+msgstr "An inquiry: ask, look, name"
+
+#: Quests/inquiry_goose:Advice
+msgid "Une enquête, ça se marche. Interrogez dans l’ordre qui vous plaît, puis retournez voir le maire. Vous avez le droit de vous tromper. Eux s’en souviendront."
+msgstr "An inquiry is done on foot. Question people in any order you like, then go back to the mayor. You're allowed to be wrong. They'll remember it."
+
+#: Dungeons/citerne:HatchText
+msgid "Une grille, un guichet fermé, deux passages. Une petite cloche, pour appeler."
+msgstr "A gate, a closed ticket window, two passages. A little bell, to call."
+
+#: Quests/inquiry_page:Title
+msgid "Une page du registre dix-neuf"
+msgstr "A page from register nineteen"
+
+#: Quests/gather_pelts:Bid
+msgid "Une peau sans cicatrice, je la vends à la capitale. Aldous attendra l’hiver suivant."
+msgstr "An unscarred pelt, I can sell in the capital. Aldous can wait for next winter."
+
+#: Story/goose:Text
+msgid "Une plume blanche dépasse de sa manche. « Pour écrire. Je les ramasse. Elle les perd sans qu’on l’aide. » La plume est vieille et jaunie."
+msgstr "A white feather sticks out of his sleeve. “For writing. I pick them up. She sheds them without any help.” The feather is old and yellowed."
+
+#: Story/parcel:Reply
+msgid "Une étiquette toute neuve, avec un trou au milieu de la phrase."
+msgstr "A brand new label, with a hole in the middle of the sentence."
+
+#: Cards/outing_sluice:Name
+msgid "Vanne ouverte"
+msgstr "Open Sluice"
+
+#: Quests/gather_herbs:BidThanks
+msgid "Vendu ! Dites à la petite que c’était en rupture. … Vous la connaissez ? Ah."
+msgstr "Sold! Tell the little one it was out of stock. … You know her? Ah."
+
+#: Story/lamps:Goal
+msgid "Voir Dorn pour l’affaire des lampes"
+msgstr "See Dorn about the lamps"
+
+#: Story/weights:Goal
+msgid "Voir Garrun pour l’affaire du minerai"
+msgstr "See Garrun about the ore"
+
+#: Story/attic:Goal
+msgid "Voir Léopold, au quartier haut"
+msgstr "See Léopold, in the upper quarter"
+
+#: Story/torn_page:Goal
+msgid "Voir la capitaine Roswitha, à Hautegarde"
+msgstr "See Captain Roswitha, in Hautegarde"
+
+#: Story/goose:Goal
+msgid "Voir l’étang, à l’est"
+msgstr "See the pond, to the east"
+
+#: Story/lamps:Label
+msgid "YSOLDE"
+msgstr "YSOLDE"
+
+#: Story/lamps:Note
+msgid "Ysolde a de la suie sur deux doigts, ceux qui pincent une mèche. Elle avait prévenu Dorn d’une odeur."
+msgstr "Ysolde has soot on two fingers, the ones that pinch a wick. She had warned Dorn about a smell."
+
+#: Story/weights:Label
+msgid "ZÉLIE"
+msgstr "ZÉLIE"
+
+#: Story/weights:Note
+msgid "Zélie a vendu à Garrun un poids de balance, à l’automne. Il le voulait « un peu généreux »."
+msgstr "Zélie sold Garrun a scale weight, in autumn. He wanted it “a little generous”."
+
+#: Story/goose:Prompt
+msgid "approcher sans bruit"
+msgstr "approach quietly"
+
+#: Story/lamps:Prompt
+msgid "approcher ta lanterne"
+msgstr "hold up your lantern"
+
+#: WorldController.Stories
+msgid "de jeu"
+msgstr "played"
+
+#: WorldController.Stories
+msgid "donjons vidés"
+msgstr "dungeons cleared"
+
+#: Story/weights:Prompt
+msgid "fouiller les pierres"
+msgstr "search the stones"
+
+#: Story/parcel:Prompt
+msgid "lire le registre des colis"
+msgstr "read the parcel register"
+
+#: Story/parcel:Prompt
+msgid "lire le talon de la carrière"
+msgstr "read the quarry stub"
+
+#: Story/parcel:Prompt
+msgid "lire le talon de livraison"
+msgstr "read the delivery stub"
+
+#: Story/parcel:Prompt
+msgid "lire le talon du puits"
+msgstr "read the well stub"
+
+#: Story/parcel:Prompt
+msgid "ouvrir le paquet"
+msgstr "open the parcel"
+
+#: WorldController.Stories
+msgid "quêtes rendues"
+msgstr "quests handed in"
+
+#: Story/attic:Prompt
+msgid "regarder derrière la caisse"
+msgstr "look behind the crate"
+
+#: Story/goose:Prompt
+msgid "regarder l’enclos"
+msgstr "look at the pen"
+
+#: WorldController.Counter
+msgid "réputation au village"
+msgstr "standing in the village"
+
+#: Story/torn_page:Prompt
+msgid "soulever la pierre"
+msgstr "lift the stone"
+
+#: WorldController.Stories
+msgid "{0}\n\nNouvelle piste : {1}."
+msgstr "{0}\n\nNew lead: {1}."
+
+#: WorldController.Stories
+msgid "{0}\n(Pistes à suivre : encore {1})"
+msgstr "{0}\n(Leads to follow: {1} more)"
+
+#: StoryLog
+msgid "{0} : pas assez de pistes ouvertes pour conclure"
+msgstr "{0}: not enough open leads to conclude"
+
+#: StoryLog
+msgid "{0} : rien ne mène à cette piste"
+msgstr "{0}: nothing leads to this lead"
+
+#: WorldController.Stories
+msgid "{0}, à l'entrée"
+msgstr "{0}, at the entrance"
+
+#: Cards/outing_forge:Description
+msgid "{dmg} dégâts au contact, et le sol brûle dessous. Tant qu’il est chaud."
+msgstr "{dmg} damage in melee, and the ground burns underneath. While it's hot."
+
+#: Cards/outing_step:Description
+msgid "{dmg} dégâts au contact, puis {steps} pas de plus ce tour-ci. Règlement, article 1."
+msgstr "{dmg} damage in melee, then {steps} more steps this turn. Regulations, article 1."
+
+#: Cards/shield_prepared_a:Description
+msgid "{dmg} dégâts au premier qui vient au contact : sonné, il perd {daze} PD."
+msgstr "{dmg} damage to the first to come into contact: stunned, it loses {daze} DP."
+
+#: Cards/fist_prepared:Description
+msgid "{dmg} dégâts au premier qui vient au contact, avant qu’il frappe. Il ne l’a pas vu partir."
+msgstr "{dmg} damage to the first to come into contact, before it strikes. It never saw it coming."
+
+#: Cards/staff_prepared_b:Description
+msgid "{dmg} dégâts au premier qui vient au contact, repoussé de {push} case avant qu’il frappe."
+msgstr "{dmg} damage to the first to come into contact, pushed back {push} tile before it strikes."
+
+#: Cards/staff_prepared_a:Description
+msgid "{dmg} dégâts au premier qui vient au contact, repoussé de {push} cases avant qu’il frappe."
+msgstr "{dmg} damage to the first to come into contact, pushed back {push} tiles before it strikes."
+
+#: Story/goose:Waiting
+msgid "« Alors ? Un nom ! … Tu n’as pas interrogé grand monde. Moi, au moins, j’ai fini. »"
+msgstr "“Well? A name! … You haven't questioned many people. I, at least, have finished.”"
+
+#: Story/goose:Text
+msgid "« Alors ? Un nom. Je note. J’ai un carnet exprès. »"
+msgstr "“Well? A name. I'm writing it down. I have a notebook specially.”"
+
+#: Story/torn_page:Text
+msgid "« Alors, cette page ? Demain à l’aube, on barre. C’est la règle : trois ans. »"
+msgstr "“Well, that page? At dawn tomorrow, we strike them off. It's the rule: three years.”"
+
+#: Story/goose:Reply
+msgid "« Au moins, c’est honnête. J’écrirai : “affaire en cours”. J’en ai déjà onze. »"
+msgstr "“At least that's honest. I'll write: ‘case ongoing’. I already have eleven.”"
+
+#: Story/parcel:Lines
+msgid "« Belle lame. Trop petite. » Il la tient de la main gauche, un instant. « Bien équilibrée. »"
+msgstr "“Fine blade. Too small.” He holds it in his left hand for a moment. “Well balanced.”"
+
+#: Story/parcel:Reply
+msgid "« Bien sûr. » Elle range le bon de commande avec tes habits de cinq ans. Elle laisse le coffre ouvert. « Garde l’épée. Elle t’attendait. »"
+msgstr "“Of course.” She puts the order slip away with your clothes from when you were five. She leaves the chest open. “Keep the sword. It was waiting for you.”"
+
+#: Story/torn_page:Reply
+msgid "« Bien. On les barrera de mémoire. » Elle s’arrête. « Non. En fait, non. »"
+msgstr "“Fine. We'll strike them off from memory.” She stops. “No. Actually, no.”"
+
+#: Story/parcel:Text
+msgid "« Colis suspect. Une épée d’enfant. J’ai écrit le prénom hier soir au registre. Ce matin, la ligne est vide. Je n’ai pas bu. » La place est toujours vide."
+msgstr "“Suspicious parcel. A child's sword. I wrote the name in the register last night. This morning, the line is empty. I haven't been drinking.” The space is still empty."
+
+#: Story/attic:Waiting
+msgid "« C’est maigre. J’avais demandé une enquête, pas une visite. »"
+msgstr "“That's thin. I asked for an inquiry, not a visit.”"
+
+#: Story/weights:Waiting
+msgid "« C’est tout ? La prime, c’est pour un nom. Pas pour une promenade. »"
+msgstr "“Is that all? The bounty is for a name. Not for a stroll.”"
+
+#: Story/parcel:Hint
+msgid "« Dans le blanc, mon prénom tenait. »"
+msgstr "“My name fitted the gap.”"
+
+#: Story/attic:Hint
+msgid "« De gros rats. Qui lisent. »"
+msgstr "“Big rats. That can read.”"
+
+#: Story/lamps:Reply
+msgid "« Des fantômes, alors. Il va falloir que je les paie. »"
+msgstr "“Ghosts, then. I'll have to pay them.”"
+
+#: Story/lamps:Lines
+msgid "« Des fantômes, il paraît. Ils ont de la suie sur les doigts, si tu les croises. »"
+msgstr "“Ghosts, apparently. They have soot on their fingers, if you meet them.”"
+
+#: Story/attic:Reply
+msgid "« Des rats. » Il regarde l’assiette de fromage qu’il vient de poser au pied de l’échelle. « Bien sûr. Alors il faudra leur en remettre demain. »"
+msgstr "“Rats.” He looks at the plate of cheese he has just set down at the foot of the ladder. “Of course. Then they'll need more tomorrow.”"
+
+#: Story/attic:Reply
+msgid "« Des revenants. Dans MON quartier. » Il a l’air un peu flatté."
+msgstr "“Phantoms. In MY quarter.” He looks a little flattered."
+
+#: Story/attic:Reply
+msgid "« Deux gardes, qu’on m’impose : Evrard et Ludmilla. Ils mangent. Et Ségolène a refait mon toit, elle a donc vu mon grenier. »"
+msgstr "“Two guards, forced on me: Evrard and Ludmilla. They eat. And Ségolène redid my roof, so she has seen my attic.”"
+
+#: Story/weights:Lines
+msgid "« Dix paniers, dix paniers. J’ai encadré la page. »"
+msgstr "“Ten baskets, ten baskets. I framed the page.”"
+
+#: Story/weights:Hint
+msgid "« Dix paniers, un poids de onze. »"
+msgstr "“Ten baskets, a weight of eleven.”"
+
+#: Story/weights:Reply
+msgid "« Dorn le pèse en haut, Zélie le charrie quand elle passe. Demande-leur. Inutile de regarder ma balance, elle est neuve. »"
+msgstr "“Dorn weighs it up top, Zélie carts it when she's passing. Ask them. No need to look at my scales, they're new.”"
+
+#: Story/lamps:Lines
+msgid "« Dorn m’écoute, maintenant. C’est épuisant. Il veut mon avis sur la soupe. »"
+msgstr "“Dorn listens to me now. It's exhausting. He wants my opinion on the soup.”"
+
+#: Story/attic:Text
+msgid "« Du fromage ? Je ne supporte pas le lait. Ça s’entend, la nuit, si j’en mange. » Il baisse la voix. « Les pas, là-haut, je les entends aussi. Ils sautent la marche qui grince. »"
+msgstr "“Cheese? I can't stand milk. You'd hear it at night, if I had any.” He lowers his voice. “I hear those footsteps up there too. They skip the stair that creaks.”"
+
+#: Story/attic:Text
+msgid "« Eh bien ? J’ai fait préparer une cave. Elle est très propre. »"
+msgstr "“Well? I've had a cellar prepared. It's very clean.”"
+
+#: Story/goose:Text
+msgid "« Elle ? Aucune idée. » Il essuie un verre propre. « Elle n’aime pas le bruit, c’est tout. Ni les fours. L’étang, à l’est, c’est calme. Je dis ça comme ça. »"
+msgstr "“Her? No idea.” He wipes a clean glass. “She doesn't like noise, that's all. Nor ovens. The pond, to the east, is quiet. I'm just saying.”"
+
+#: Story/goose:Lines
+msgid "« Elle a pris du poids. Je lui ai dit. Elle m’a mordu. »"
+msgstr "“She's put on weight. I told her so. She bit me.”"
+
+#: Story/lamps:Reply
+msgid "« Elle perd de l’argent, donc c’est elle. » Dorn répète ta phrase lentement, pour voir. « Tu veux t’asseoir ? »"
+msgstr "“She's losing money, so it's her.” Dorn repeats your sentence slowly, to see. “Do you want to sit down?”"
+
+#: Story/parcel:Reply
+msgid "« Elle sera trop petite. » Un temps. « Ramène-la quand même. »"
+msgstr "“It'll be too small.” A pause. “Bring it back anyway.”"
+
+#: Story/goose:Hint
+msgid "« Elle s’est enfuie. Avec les autres, vers le sud. »"
+msgstr "“She flew off. With the others, going south.”"
+
+#: Outings/garnison_3:AngryCry
+msgid "« En retard. Vous êtes en retard. »"
+msgstr "“Late. You are late.”"
+
+#: Story/lamps:Whispers
+msgid "« Galerie deux, les lampes s’éteignent toutes seules. Dorn cherche qui. Moi, je cherche surtout la sortie. »"
+msgstr "“Gallery two, the lamps go out all by themselves. Dorn is looking for who. I'm mostly looking for the exit.”"
+
+#: Story/lamps:Text
+msgid "« Galerie deux. Chaque soir, on retrouve les lampes éteintes. Toutes. Mes gars parlent de fantômes, et les fantômes, ça ne prend pas de pioche. »"
+msgstr "“Gallery two. Every evening we find the lamps out. All of them. My lads talk about ghosts, and ghosts don't swing a pickaxe.”"
+
+#: Story/weights:Text
+msgid "« Garrun paie la mine au poids reçu. Moins il pèse, moins il paie. Je dis ça en tant que patronne. En tant que voisine, je n’ai rien dit. »"
+msgstr "“Garrun pays the mine by weight received. The less he weighs, the less he pays. I'm saying that as a landlady. As a neighbour, I said nothing.”"
+
+#: Story/lamps:Reply
+msgid "« Garrun, qui compte tout. Gerda, qui vend l’huile. Ysolde, qui renifle. Et l’air, mais lui, on ne peut pas le renvoyer. »"
+msgstr "“Garrun, who counts everything. Gerda, who sells the oil. Ysolde, who sniffs. And the air, but I can't fire that.”"
+
+#: Story/torn_page:Label
+msgid "« ILLISIBLE »"
+msgstr "“UNREADABLE”"
+
+#: Quests/story_mill:BidThanks
+msgid "« Il manque un sac », j’ai dit à tout le monde. C’est vrai. Adèle a fermé jeudi. Je ne vends pas davantage."
+msgstr "“There's a sack missing,” I told everyone. It's true. Adèle closed on Thursday. I'm not selling any more than before."
+
+#: Story/torn_page:Lines
+msgid "« Il paraît que l’encre a coulé. Je connais ça, les taches. » Elle te tend un linge plié. Il est encore chaud."
+msgstr "“I hear the ink ran. I know all about stains.” She hands you a folded cloth. It's still warm."
+
+#: Story/torn_page:Reply
+msgid "« Isidore, qui emballe ses pommes dans n’importe quoi. Mélisande, qui chante les morts. Radegonde, qui rapportait les nappes. »"
+msgstr "“Isidore, who wraps his apples in anything. Mélisande, who sings for the dead. Radegonde, who was bringing back the tablecloths.”"
+
+#: Story/parcel:Hint
+msgid "« Je ne me souviens d’aucun avant. »"
+msgstr "“I don't remember any before.”"
+
+#: Story/parcel:Hint
+msgid "« Je passe devant, de toute façon. »"
+msgstr "“I'm going past there anyway.”"
+
+#: Story/parcel:Label
+msgid "« J’AI CHANGÉ DE MAIN »"
+msgstr "“I CHANGED HANDS”"
+
+#: Story/parcel:Lines
+msgid "« J’ai cousu ce prénom sur tout. J’ai vérifié. Il est partout. Je ne sais plus à qui je l’ai cousu. »"
+msgstr "“I sewed that name on everything. I checked. It's everywhere. I no longer know who I sewed it for.”"
+
+#: Story/attic:Text
+msgid "« J’ai laissé une lucarne ouverte, pour que le bois respire. Elle est minuscule. Il faudrait être un chat, ou avoir douze ans. »"
+msgstr "“I left a skylight open, so the wood can breathe. It's tiny. You'd have to be a cat, or twelve years old.”"
+
+#: Story/lamps:Text
+msgid "« J’ai le nez. L’autre jour, j’ai dit à Dorn que ça sentait l’œuf, dans la deux. Il m’a dit de moins manger d’œufs. » Elle a de la suie sur deux doigts."
+msgstr "“I have the nose for it. The other day I told Dorn that number two smelled of eggs. He told me to eat fewer eggs.” She has soot on two fingers."
+
+#: Outings/forges_3:AngryCry
+msgid "« J’ai payé d’avance. »"
+msgstr "“I paid in advance.”"
+
+#: Story/parcel:Text
+msgid "« J’ai recopié l’étiquette, elle était abîmée. Prénom compris. Je l’ai relue trois fois. » Sous la phrase, une étiquette neuve. À la place du prénom, rien."
+msgstr "“I copied out the label, it was damaged. Name included. I read it over three times.” Under the sentence, a new label. Where the name should be, nothing."
+
+#: Story/parcel:Lines
+msgid "« J’ai remis deux cuillères. Une de chaque côté. On ne sait jamais. »"
+msgstr "“I put out two spoons again. One on each side. You never know.”"
+
+#: Story/lamps:Text
+msgid "« J’écoute. Un nom, et il dort dehors ce soir. »"
+msgstr "“I'm listening. One name, and they sleep outside tonight.”"
+
+#: Story/goose:Lines
+msgid "« J’écris désormais avec des plumes de corbeau. Cela attire moins les soupçons. »"
+msgstr "“I now write with crow feathers. They attract less suspicion.”"
+
+#: Story/torn_page:Lines
+msgid "« La bougie ? Oh, c’est l’habitude. Et s’il rentre tard. »"
+msgstr "“The candle? Oh, it's just habit. And in case he comes home late.”"
+
+#: Story/attic:Lines
+msgid "« La caserne, ça va. On est quarante. Quelqu’un mange du fromage. »"
+msgstr "“The barracks are all right. There are forty of us. Someone eats cheese.”"
+
+#: Story/weights:Reply
+msgid "« La colporteuse ! Je le savais. » Il ne savait rien, mais il paie. Zélie a haussé les épaules et ses prix."
+msgstr "“The pedlar! I knew it.” He knew nothing, but he pays. Zélie shrugged, and raised her prices."
+
+#: Story/lamps:Lines
+msgid "« La galerie deux n’existe plus. J’ai repris Ysolde. Je n’ai pas trouvé quoi lui dire, alors je l’ai augmentée. »"
+msgstr "“Gallery two is gone. I took Ysolde back. I couldn't think what to say to her, so I gave her a raise.”"
+
+#: Story/torn_page:Text
+msgid "« La nuit, je compte les fenêtres. Au lavoir du bas, il y a une bougie depuis trois ans, toujours la même heure. Hier, il y en avait une autre, au bord de l’eau, dehors. »"
+msgstr "“At night, I count windows. At the lower wash house, there's been a candle for three years, always the same hour. Yesterday there was another, by the water, outside.”"
+
+#: Story/goose:Text
+msgid "« La prendre ? Je devais la rôtir ! J’ai servi des navets à la place. Tu as déjà vu un banquet regarder des navets ? »"
+msgstr "“Take her? I was meant to roast her! I served turnips instead. Have you ever seen a banquet look at turnips?”"
+
+#: Story/goose:Whispers
+msgid "« Le maire interroge tout le monde pour une oie. Il s’est interrogé aussi. Il s’est cru. »"
+msgstr "“The mayor is questioning everyone about a goose. He questioned himself too. He believed himself.”"
+
+#: Story/weights:Whispers
+msgid "« Le minerai maigrit entre la mine et la fonderie. Un dixième, à chaque fois. Moi, je maigris pour moins que ça. »"
+msgstr "“The ore gets thinner between the mine and the foundry. One tenth, every time. I get thinner over less than that.”"
+
+#: Story/torn_page:Text
+msgid "« Le registre des absents. Ceux qui ne sont pas rentrés. Demain, on barre les noms de trois ans. Et cette nuit, on a arraché la page. Trouve-la. »"
+msgstr "“The register of the missing. Those who never came back. Tomorrow we strike off the names that are three years old. And last night, someone tore out the page. Find it.”"
+
+#: Story/weights:Lines
+msgid "« Le toit ne fuit plus. J’ai vendu la belle balance. L’ancienne suffit. »"
+msgstr "“The roof has stopped leaking. I sold the fine scales. The old ones will do.”"
+
+#: Story/attic:Lines
+msgid "« Les rats de Léopold ont eu des biscuits. Je le sais, je connais bien les rats. »"
+msgstr "“Léopold's rats got biscuits. I know, because I know rats very well.”"
+
+#: Story/attic:Lines
+msgid "« Les rats ont fini le livre d’images. J’en ai acheté un autre. Pour les rats. »"
+msgstr "“The rats have finished the picture book. I bought another. For the rats.”"
+
+#: Story/attic:Whispers
+msgid "« Léopold entend marcher dans son grenier. Avec deux gardes chez lui ! Ou justement : avec deux gardes chez lui. »"
+msgstr "“Léopold hears footsteps in his attic. With two guards in the house! Or precisely: with two guards in the house.”"
+
+#: Story/parcel:Lines
+msgid "« Mange. On cherche mieux le ventre plein. Ça vaut pour vous deux. »"
+msgstr "“Eat. You search better on a full stomach. That goes for both of you.”"
+
+#: Story/goose:Reply
+msgid "« Marthe ? » Il pâlit. « C’est elle qui fait la soupe. » Il lui a parlé. Il n’a pas eu de soupe."
+msgstr "“Marthe?” He turns pale. “She's the one who makes the soup.” He had a word with her. He had no soup."
+
+#: Story/goose:Reply
+msgid "« Marthe, Bram, Corvin, Aubrée. Commence par l’enclos, à la sortie. Et sois discret. » Tout le marché a entendu."
+msgstr "“Marthe, Bram, Corvin, Aubrée. Start with the pen, on the way out. And be discreet.” The whole market heard."
+
+#: Story/attic:Text
+msgid "« Moi ? Je dors chez moi ! » Elle a une miette de fromage au col et un pli de couverture sur la joue. « Maman travaille la nuit. Chez moi, la nuit, c’est très grand. »"
+msgstr "“Me? I sleep at home!” She has a crumb of cheese on her collar and a blanket crease on her cheek. “Mum works nights. At home, at night, it's very big.”"
+
+#: Story/lamps:Lines
+msgid "« Mon genou te salue. L’autre aussi, maintenant. »"
+msgstr "“My knee says hello. So does the other one, now.”"
+
+#: Story/goose:Text
+msgid "« Mon oie du banquet. Blanche, grasse, méfiante. Quatre personnes ont la clé de l’enclos. J’ai la cinquième, mais je me suis interrogé : ce n’est pas moi. »"
+msgstr "“My banquet goose. White, fat, suspicious. Four people have the key to the pen. I have the fifth, but I questioned myself: it wasn't me.”"
+
+#: Story/attic:Lines
+msgid "« Mon revenant a rapporté la couverture. Lavée. Je suis hanté par quelqu’un de bien. »"
+msgstr "“My phantom brought the blanket back. Washed. I'm being haunted by someone decent.”"
+
+#: Story/torn_page:Lines
+msgid "« On a rendu le lit. À un petit jeune, très poli. Il a laissé son manteau à la patère. À la même. »"
+msgstr "“They gave the bed back. To a nice young lad, very polite. He hung his coat on the peg. The same one.”"
+
+#: Story/torn_page:Whispers
+msgid "« On a volé une page à la guilde. Une page ! Il y a des gens qui ont vraiment tout. »"
+msgstr "“Someone stole a page from the guild. A page! Some people really do have everything.”"
+
+#: Story/attic:Text
+msgid "« On marche au-dessus de moi. La nuit. Des petits pas. Il me manque du fromage, une couverture et un chandelier. J’exige un coupable de bonne famille. »"
+msgstr "“Someone walks above me. At night. Little footsteps. I'm missing cheese, a blanket and a candlestick. I demand a culprit from a good family.”"
+
+#: Story/weights:Text
+msgid "« On me livre dix paniers, j’en pèse neuf. À chaque fois. Quelqu’un se sert en route. Trouve-moi un nom, et vite : j’ai promis une prime. »"
+msgstr "“They deliver ten baskets, I weigh nine. Every time. Someone is helping themselves on the way. Find me a name, and quickly: I've promised a bounty.”"
+
+#: Story/lamps:Reply
+msgid "« Oui, c’est moi », dit Ysolde. « Et tant que ça sentira l’œuf, je recommencerai. » Dorn l’a renvoyée. Il a rallumé les lampes lui-même."
+msgstr "“Yes, it was me,” says Ysolde. “And as long as it smells of eggs, I'll do it again.” Dorn sent her away. He lit the lamps again himself."
+
+#: Story/torn_page:Lines
+msgid "« Page dix-neuf : manquante. J’ai demandé qu’on arrête de chercher. »"
+msgstr "“Page nineteen: missing. I've asked them to stop looking.”"
+
+#: Outings/carriere_3:AngryCry
+msgid "« Pas... fini... la journée. »"
+msgstr "“Shift... not... over.”"
+
+#: Story/attic:Lines
+msgid "« Plus un bruit. C’est ce que j’avais demandé. » Il regarde le plafond. « C’est ce que j’avais demandé. »"
+msgstr "“Not a sound any more. That's what I asked for.” He looks at the ceiling. “That's what I asked for.”"
+
+#: Story/goose:Lines
+msgid "« Pour l’oie, je continue l’enquête. Je me suis interrogé de nouveau. J’ai tenu bon. »"
+msgstr "“About the goose, my inquiry continues. I questioned myself again. I held firm.”"
+
+#: Story/parcel:Text
+msgid "« Pour tes six ans, on t’avait commandé une épée. Une petite. Elle n’est jamais arrivée. » Son épaule grince. « Le livreur dormait au Vieux-Moulin. Je n’ai jamais demandé. »"
+msgstr "“For your sixth birthday, we ordered you a sword. A small one. It never arrived.” His shoulder creaks. “The courier used to sleep at the Old Mill. I never asked.”"
+
+#: Story/weights:Lines
+msgid "« Pour toi ? Le double. C’est un prix juste : je l’ai pesé chez Garrun. »"
+msgstr "“For you? Double. It's a fair price: I had it weighed at Garrun's.”"
+
+#: Story/lamps:Lines
+msgid "« Pour toi, l’huile est au prix fort. Comme ça, tu comprendras le commerce. »"
+msgstr "“For you, oil is full price. That way you'll understand business.”"
+
+#: Story/goose:Lines
+msgid "« Quelqu’un t’embrasse, à l’étang. Enfin, siffle. C’est pareil. »"
+msgstr "“Someone sends you a kiss, from the pond. Well, a hiss. Same thing.”"
+
+#: Story/goose:Hint
+msgid "« Qui a la clé ? »"
+msgstr "“Who has the key?”"
+
+#: Story/torn_page:Hint
+msgid "« Qui est passé, hier soir ? »"
+msgstr "“Who came by last night?”"
+
+#: Story/lamps:Hint
+msgid "« Qui passe par là, le soir ? »"
+msgstr "“Who goes through there in the evening?”"
+
+#: Story/attic:Hint
+msgid "« Qui vit chez toi ? »"
+msgstr "“Who lives in your house?”"
+
+#: Story/weights:Hint
+msgid "« Qui y touche, en route ? »"
+msgstr "“Who handles it on the way?”"
+
+#: Outings/citerne_3:AngryCry
+msgid "« Reçu ! — Reçu ! — ... Reçu ? »"
+msgstr "“Receipt! — Receipt! — ... Receipt?”"
+
+#: Story/torn_page:Text
+msgid "« Rien vu à la porte. Enfin, si : Radegonde, avec un panier, à l’aube. Elle a dit “le linge”. Il n’y avait pas de linge. Je n’ai pas insisté. Elle pleurait. »"
+msgstr "“Saw nothing at the gate. Well, yes: Radegonde, with a basket, at dawn. She said ‘the laundry’. There was no laundry. I didn't push. She was crying.”"
+
+#: Quests/story_garrison:BidThanks
+msgid "« Rien à signaler. » Il écrivait la même chose dans ses lettres. Je croyais qu’il ne m’aimait pas. Merci."
+msgstr "“Nothing to report.” He wrote the same thing in his letters. I thought he didn't love me. Thank you."
+
+#: Story/parcel:Lines
+msgid "« Ta mère m’a dit. » Il regarde la route. « Je n’ai rien vu. Un garde. Sous mon toit. » Puis : « Tu es de la maison. Ça, je l’ai vu. »"
+msgstr "“Your mother told me.” He looks at the road. “I saw nothing. A guard. Under my own roof.” Then: “You belong to this house. That, I did see.”"
+
+#: Story/parcel:Reply
+msgid "« Ta mère y pense encore. Moi, non. » Il y pense."
+msgstr "“Your mother still thinks about it. I don't.” He does."
+
+#: Story/goose:Lines
+msgid "« Tiens, des navets. Exprès pour toi. Je les ai choisis. »"
+msgstr "“Here, turnips. Just for you. I picked them out.”"
+
+#: Story/parcel:Whispers
+msgid "« Ton père attend un paquet depuis onze ans. Il dit que non. Il regarde la route tous les matins. »"
+msgstr "“Your father has been waiting for a parcel for eleven years. He says he isn't. He watches the road every morning.”"
+
+#: Story/weights:Lines
+msgid "« Toujours un dixième qui manque. Un vrai mystère ! » Il rit trop fort."
+msgstr "“Still a tenth missing. A real mystery!” He laughs too loudly."
+
+#: Story/weights:Lines
+msgid "« Trois mois, je paie. Et j’écris tout. Un jour, quelqu’un saura lire. »"
+msgstr "“Three months I'm paying. And I write it all down. One day, someone will know how to read.”"
+
+#: Story/torn_page:Waiting
+msgid "« Trois personnes au hall, et tu reviens déjà ? Continue. »"
+msgstr "“Three people at the hall, and you're back already? Keep going.”"
+
+#: Story/goose:Lines
+msgid "« Tu as fait ton travail. Moi, je lui avais donné un nom. » Il ne te dit pas lequel."
+msgstr "“You did your job. Me, I'd given her a name.” He doesn't tell you which."
+
+#: Story/weights:Lines
+msgid "« Tu as laissé une bourse sur la table pour nous. Ici, tu ne paieras pas ta soupe. Sauf à Gerda. Gerda s’en fiche. »"
+msgstr "“You left a purse on the table for us. You won't pay for soup here. Except at Gerda's. Gerda doesn't care.”"
+
+#: Story/lamps:Waiting
+msgid "« Tu en as vu combien ? … Retournes-y. Je ne renvoie personne sur une moitié d’histoire. »"
+msgstr "“How many did you see? … Go back. I'm not firing anyone over half a story.”"
+
+#: Story/parcel:Hint
+msgid "« Tu n’en avais jamais parlé. »"
+msgstr "“You never mentioned it.”"
+
+#: Story/parcel:Lines
+msgid "« Tu tiens ta cuillère de la droite. Je regarde, c’est tout. Une mère, ça regarde. »"
+msgstr "“You hold your spoon in your right hand. I'm just looking. Mothers look.”"
+
+#: Story/weights:Text
+msgid "« Un nom, et la prime est à toi. Un nom qui me convienne, ce serait encore mieux. » Il pose une bourse sur la balance."
+msgstr "“One name, and the bounty is yours. A name that suits me would be better still.” He sets a purse on the scales."
+
+#: Story/parcel:Lines
+msgid "« Un prénom, ça se partage. Le pain aussi. » C’est la phrase la plus longue de sa semaine."
+msgstr "“A name can be shared. So can bread.” It's his longest sentence of the week."
+
+#: Story/goose:Reply
+msgid "« Un érudit ! Pour des plumes ! » Corvin a payé l’amende avec une phrase en langue morte que personne n’a su traduire."
+msgstr "“A scholar! Over feathers!” Corvin paid the fine with a sentence in a dead language nobody could translate."
+
+#: Story/lamps:Lines
+msgid "« Une flamme bleue. Moi, je n’avais que mon nez. On croit plus facilement une lampe. »"
+msgstr "“A blue flame. All I had was my nose. People believe a lamp more easily.”"
+
+#: Story/lamps:Text
+msgid "« Une lampe allumée pour personne, c’est de l’huile brûlée. Oui, ça m’agace. Non, je n’y descends pas : j’ai le genou. » Il a vraiment le genou."
+msgstr "“A lamp lit for nobody is burnt oil. Yes, it annoys me. No, I don't go down there: it's my knee.” It really is his knee."
+
+#: Story/lamps:Text
+msgid "« Une lampe éteinte ne consomme rien, et moi, je vends l’huile. Réfléchis. » Tu réfléchis. Elle a raison."
+msgstr "“A lamp that's out uses nothing, and I sell the oil. Think about it.” You think about it. She's right."
+
+#: Story/goose:Reply
+msgid "« Une oie dodue comme ça ? Voler ? » Il regarde le ciel longtemps. « Bon courage à elle, alors. » Derrière le comptoir, un verre a cessé de grincer."
+msgstr "“A goose that plump? Fly?” He looks at the sky for a long time. “Good luck to her, then.” Behind the counter, a glass stopped squeaking."
+
+#: Story/parcel:Text
+msgid "« Une petite épée, pour la Croisée. Adresse juste. Prénom illisible. Retour par la Carrière. »"
+msgstr "“One small sword, for the Crossing. Address correct. Name unreadable. Returned via the Quarry.”"
+
+#: Story/torn_page:Lines
+msgid "« Une pomme ? Je te la donne déballée. Pour que tu voies bien. »"
+msgstr "“An apple? Here, I'm giving it to you unwrapped. So you can have a good look.”"
+
+#: Story/weights:Text
+msgid "« Voler des cailloux ? Je les porte déjà trop. » Elle compte sur ses doigts. « Garrun, lui, m’a commandé un poids neuf. À l’automne. Il voulait qu’il soit “un peu généreux”. »"
+msgstr "“Steal rocks? I already carry too many.” She counts on her fingers. “Garrun, now, ordered a new weight from me. In autumn. He wanted it ‘a little generous’.”"
+
+#: Story/parcel:Text
+msgid "« Vu passer. L’encre a coulé, juste à l’endroit du prénom. Le reste est sec. Retour par le Puits des Fileuses. »"
+msgstr "“Seen in transit. The ink has run, right where the name was. The rest is dry. Returned via the Spinners' Well.”"
+
+#: Story/parcel:Reply
+msgid "« Évidemment, c’est le tien. » La cuillère s’arrête. « Pourquoi dis-tu “tenait” ? » Aucun de vous deux n’a fini sa soupe."
+msgstr "“Of course it did, it's yours.” The spoon stops. “Why do you say ‘fitted’?” Neither of you finished your soup."
+
+#: Cards/outing_toll:Description
+msgid "À 2 cases ou moins : {dmg} dégâts, et {rob} PD de moins à son prochain tour. Reçu sur demande."
+msgstr "Within 2 tiles: deal {dmg} damage, and the target has {rob} less DP next turn. Receipt on request."
+
+#: Cards/outing_bellows:Description
+msgid "À 2 cases ou moins : {dmg} dégâts, le sol brûle sous la cible, et elle recule de {push} case."
+msgstr "Within 2 tiles: deal {dmg} damage, the ground burns under the target, and it is pushed back {push} tile."
+
+#: WorldController.Stories
+msgid "À l'entrée : {0}"
+msgstr "At the entrance: {0}"
+
+#: Story/parcel:Note
+msgid "À la Carrière, même histoire. L’encre a coulé à l’endroit du prénom, et nulle part ailleurs."
+msgstr "At the Quarry, same story. The ink ran where the name was, and nowhere else."
+
+#: Story/parcel:Note
+msgid "À la Garnison, j’ai écrit mon prénom dans le blanc. Il y tient à la lettre près. L’encre n’a pas bougé, cette fois."
+msgstr "At the Garrison, I wrote my name in the gap. It fits to the letter. The ink didn't move, this time."
+
+#: Story/parcel:Note
+msgid "À la Garnison, le prénom écrit le soir avait disparu le matin. J’ai laissé la ligne vide. Elle n’est peut-être pas à moi."
+msgstr "At the Garrison, the name written in the evening was gone by morning. I left the line empty. It may not be mine."
+
+#: Story/parcel:Label
+msgid "ÉCRIRE TON PRÉNOM"
+msgstr "WRITE YOUR NAME"
+
+#: Cards/shield_prepared_a:Name
+msgid "Épaule de fer"
+msgstr "Iron Shoulder"
+
+#: Cards/shield_prepared:Name
+msgid "Épaule prête"
+msgstr "Ready Shoulder"
+
+#: Cards/outing_prop:Name
+msgid "Étai"
+msgstr "Pit Prop"

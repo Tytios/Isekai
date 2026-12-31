@@ -50,6 +50,9 @@ public sealed class TrophyRoom
     /// <summary>Pose le souvenir d'un donjon : le premier compte, on ne le remplace pas.</summary>
     public bool Keep(Trophy memento) => _mementos.TryAdd(memento.Id, memento);
 
+    /// <summary>Le souvenir de ce donjon est à la maison : son maître est tombé au moins une fois.</summary>
+    public bool Has(string dungeon) => _mementos.ContainsKey(dungeon);
+
     public TrophySave Capture() => new(Heads, Mementos);
 
     private static Dictionary<string, Trophy> ById(IEnumerable<Trophy>? trophies)

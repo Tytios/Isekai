@@ -9,7 +9,11 @@ namespace Isekai.Presentation.UI;
 /// <param name="Title">Titre.</param>
 /// <param name="Notes">Une ligne par choix fait, dans l'ordre.</param>
 /// <param name="Goal">Ce qu'il reste à faire (vide : l'histoire est finie).</param>
-public sealed record StoryEntry(string Title, IReadOnlyList<string> Notes, string Goal);
+public sealed record StoryEntry(string Title, IReadOnlyList<string> Notes, string Goal)
+{
+    /// <summary>Pistes d'enquête pas encore suivies.</summary>
+    public IReadOnlyList<string> Leads { get; init; } = System.Array.Empty<string>();
+}
 
 /// <summary>Page « Histoires » du carnet : ce qu'on a choisi, avec ses mots, et la suite s'il y en a une.</summary>
 public partial class StoriesPage : ScrollContainer
@@ -46,6 +50,10 @@ public partial class StoriesPage : ScrollContainer
             }
 
             box.AddChild(entry.Goal.Length > 0 ? Line("À FAIRE : " + entry.Goal, 20, Inks.Halo) : Line("C'est fini. Pour moi, en tout cas.", 19, Inks.Faded));
+            foreach (string lead in entry.Leads)
+            {
+                box.AddChild(Line("·  " + lead, 19, Inks.Text));
+            }
         }
     }
 

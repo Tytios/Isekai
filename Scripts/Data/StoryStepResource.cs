@@ -42,9 +42,30 @@ public partial class StoryStepResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string Waiting { get; set; } = string.Empty;
 
+    /// <summary>Donjon dont il faut avoir battu le maître : l'étape se lit alors à son entrée.</summary>
+    [ExportGroup("Donjon")]
+    [Export]
+    public string Dungeon { get; set; } = string.Empty;
+
+    /// <summary>Étage d'où il faut être remonté (0 : le maître d'en haut suffit).</summary>
+    [Export(PropertyHint.Range, "0,9")]
+    public int Floor { get; set; }
+
+    /// <summary>Invite à l'entrée du donjon (« lire le talon »).</summary>
+    [Export]
+    public string Prompt { get; set; } = string.Empty;
+
+    [ExportGroup("Enquête")]
+    [Export]
+    public Godot.Collections.Array<StoryLeadResource> Leads { get; set; } = new();
+
+    /// <summary>Pistes à suivre avant de pouvoir conclure.</summary>
+    [Export(PropertyHint.Range, "0,9")]
+    public int Enough { get; set; }
+
     [ExportGroup("Choix")]
     [Export]
     public Godot.Collections.Array<StoryChoiceResource> Choices { get; set; } = new();
 
-    public StoryStepPlan ToPlan() => new(Id, Choices.Select(c => c.ToPlan()).ToList()) { Prey = Prey?.Id ?? string.Empty, PreyCount = PreyCount };
+    public StoryStepPlan ToPlan() => new(Id, Choices.Select(c => c.ToPlan()).ToList()) { Prey = Prey?.Id ?? string.Empty, PreyCount = PreyCount, Leads = Leads.Select(l => l.ToPlan()).ToList(), Enough = Enough };
 }

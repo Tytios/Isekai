@@ -1,0 +1,180 @@
+[gd_resource type="Resource" script_class="TaleResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/StoryChoiceResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryStepResource.cs" id="e1"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryLeadResource.cs" id="e2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="e3"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="e4"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_d.glb" id="e5"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="e6"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="e7"]
+[ext_resource type="Script" path="res://Scripts/Data/StorySceneResource.cs" id="e8"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryEchoResource.cs" id="e9"]
+[ext_resource type="Script" path="res://Scripts/Data/TaleResource.cs" id="e10"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e0")
+Id = "accept_attic"
+Label = "QUI LOGE ICI ?"
+Hint = "« Qui vit chez toi ? »"
+Reply = "« Deux gardes, qu’on m’impose : Evrard et Ludmilla. Ils mangent. Et Ségolène a refait mon toit, elle a donc vu mon grenier. »"
+Note = "Léopold entend des pas au grenier. Il lui manque du fromage et une couverture. Il soupçonne Evrard, Ludmilla et Ségolène."
+Next = "trail"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("e1")
+Id = "brief"
+Goal = "Voir Léopold, au quartier haut"
+Villager = "leopold"
+Topic = "LE GRENIER"
+Text = "« On marche au-dessus de moi. La nuit. Des petits pas. Il me manque du fromage, une couverture et un chandelier. J’exige un coupable de bonne famille. »"
+Floor = 0
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s1")])
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("e0")
+Id = "name_evrard"
+Label = "EVRARD"
+Hint = "Il loge juste dessous."
+Reply = "Evrard dort à la caserne, maintenant. Léopold est ravi : une chambre de gagnée. Les pas, eux, continuent."
+Note = "J’ai accusé Evrard. Il a refait son paquetage sans un mot. Le soir même, on marchait encore au grenier."
+After = PackedStringArray("ask_evrard")
+Xp = 40
+Standing = -2
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("e0")
+Id = "name_garance"
+Label = "GARANCE"
+Hint = "La miette, la lucarne, le livre."
+Reply = "Il la fait descendre. Elle rend la couverture, pliée. « Pardon, monsieur. » Il referme la lucarne lui-même. Il a mis longtemps à trouver le loquet."
+Note = "C’était Garance. Elle a rendu la couverture. Léopold dort au calme, maintenant. Il dit que c’est très calme."
+After = PackedStringArray("ask_garance", "backyard")
+Xp = 170
+Standing = 0
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("e0")
+Id = "rats"
+Label = "DES RATS"
+Hint = "« De gros rats. Qui lisent. »"
+Reply = "« Des rats. » Il regarde l’assiette de fromage qu’il vient de poser au pied de l’échelle. « Bien sûr. Alors il faudra leur en remettre demain. »"
+Note = "J’ai dit que c’étaient des rats. Léopold leur laisse du fromage. Et depuis hier, une bougie."
+After = PackedStringArray("ask_garance", "backyard")
+Xp = 220
+Standing = 2
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("e0")
+Id = "lost_attic"
+Label = "AUCUNE IDÉE"
+Hint = "Avouer que tu ne sais pas."
+Reply = "« Des revenants. Dans MON quartier. » Il a l’air un peu flatté."
+Note = "Je n’ai pas trouvé. Léopold raconte partout que sa maison est hantée. On l’invite davantage."
+Xp = 30
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("e2")
+Id = "ask_evrard"
+Goal = "Parler à Evrard"
+Villager = "evrard"
+Topic = "LE GRENIER"
+Text = "« Du fromage ? Je ne supporte pas le lait. Ça s’entend, la nuit, si j’en mange. » Il baisse la voix. « Les pas, là-haut, je les entends aussi. Ils sautent la marche qui grince. »"
+Note = "Evrard ne supporte pas le lait. Et celui du grenier connaît la marche qui grince : ce n’est pas sa première nuit."
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("e2")
+Id = "ask_segolene"
+Goal = "Parler à Ségolène"
+Villager = "segolene"
+Topic = "LE GRENIER"
+Text = "« J’ai laissé une lucarne ouverte, pour que le bois respire. Elle est minuscule. Il faudrait être un chat, ou avoir douze ans. »"
+Note = "Ségolène a laissé une lucarne ouverte. Un adulte n’y passe pas."
+
+[sub_resource type="Resource" id="s9"]
+script = ExtResource("e2")
+Id = "ask_garance"
+Goal = "Parler à Garance"
+Villager = "garance"
+Topic = "LE GRENIER"
+Text = "« Moi ? Je dors chez moi ! » Elle a une miette de fromage au col et un pli de couverture sur la joue. « Maman travaille la nuit. Chez moi, la nuit, c’est très grand. »"
+Note = "Garance a une miette de fromage au col. Sa mère travaille la nuit. Elle dit que chez elle, la nuit, c’est très grand."
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("e7")
+Id = "story"
+Title = "Une cachette"
+Prompt = "regarder derrière la caisse"
+Props = Array[PackedScene]([ExtResource("e3"), ExtResource("e3"), ExtResource("e4"), ExtResource("e5")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 15), Vector3(0.9, 0.5, 60), Vector3(-1.0, 0.6, 0), Vector3(1.9, 1.3, 0)])
+People = Array[ExtResource("e6")]([])
+PeopleSpots = Array[Vector3]([])
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("e8")
+Stage = SubResource("s10")
+Bearing = 60
+Distance = 14
+
+[sub_resource type="Resource" id="s12"]
+script = ExtResource("e2")
+Id = "backyard"
+Goal = "Fouiller derrière les remparts"
+Scene = SubResource("s11")
+Text = "Un chandelier d’argent, soigneusement caché. Autour, des bouts de bougie et un livre d’images. Il n’a jamais été à vendre : il servait à lire."
+Note = "Le chandelier est caché dehors avec un livre d’images. Personne ne voulait le vendre. Quelqu’un lisait."
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("e1")
+Id = "trail"
+Goal = "Trouver qui marche au grenier, puis le dire à Léopold"
+Villager = "leopold"
+Topic = "DONNER UN NOM"
+Text = "« Eh bien ? J’ai fait préparer une cave. Elle est très propre. »"
+Waiting = "« C’est maigre. J’avais demandé une enquête, pas une visite. »"
+Floor = 0
+Leads = Array[ExtResource("e2")]([SubResource("s7"), SubResource("s8"), SubResource("s9"), SubResource("s12")])
+Enough = 3
+Choices = Array[ExtResource("e0")]([SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6")])
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("e9")
+Choice = "name_evrard"
+Villager = "evrard"
+Lines = PackedStringArray("« La caserne, ça va. On est quarante. Quelqu’un mange du fromage. »")
+
+[sub_resource type="Resource" id="s15"]
+script = ExtResource("e9")
+Choice = "name_garance"
+Villager = "leopold"
+Lines = PackedStringArray("« Plus un bruit. C’est ce que j’avais demandé. » Il regarde le plafond. « C’est ce que j’avais demandé. »")
+
+[sub_resource type="Resource" id="s16"]
+script = ExtResource("e9")
+Choice = "rats"
+Villager = "garance"
+Lines = PackedStringArray("« Les rats de Léopold ont eu des biscuits. Je le sais, je connais bien les rats. »")
+
+[sub_resource type="Resource" id="s17"]
+script = ExtResource("e9")
+Choice = "rats"
+Villager = "leopold"
+Lines = PackedStringArray("« Les rats ont fini le livre d’images. J’en ai acheté un autre. Pour les rats. »")
+
+[sub_resource type="Resource" id="s18"]
+script = ExtResource("e9")
+Choice = "lost_attic"
+Villager = "leopold"
+Lines = PackedStringArray("« Mon revenant a rapporté la couverture. Lavée. Je suis hanté par quelqu’un de bien. »")
+
+[resource]
+script = ExtResource("e10")
+Id = "attic"
+Title = "Des pas au-dessus de Léopold"
+MinRank = 2
+Village = "hautegarde"
+Whispers = PackedStringArray("« Léopold entend marcher dans son grenier. Avec deux gardes chez lui ! Ou justement : avec deux gardes chez lui. »")
+Steps = Array[ExtResource("e1")]([SubResource("s2"), SubResource("s13")])
+Echoes = Array[ExtResource("e9")]([SubResource("s14"), SubResource("s15"), SubResource("s16"), SubResource("s17"), SubResource("s18")])
+IsPosted = true

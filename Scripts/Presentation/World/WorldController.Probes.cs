@@ -579,7 +579,8 @@ public partial class WorldController
         int far = view.Papers.First(p => !p.Value.Text.Doable).Key;
         view.TakePaper(far);
         Probe(view.Papers.ContainsKey(far) && !_guild.ActiveQuests.Any(), "une quête hors de portée a été prise");
-        KeyValuePair<int, BoardPaper> near = view.Papers.First(p => p.Value.Text.Doable);
+        // Une enquête ne se compte pas : on en prend une autre pour suivre son papier jusqu’au bout.
+        KeyValuePair<int, BoardPaper> near = view.Papers.First(p => p.Value.Text.Doable && _guild.Quests.First(q => q.Id == p.Value.Text.Id).Kind != QuestKind.Inquiry);
         string taken = near.Value.Text.Id;
         view.TakePaper(near.Key);
         Probe(_guild.ActiveQuests.Any(q => q.Id == taken) && Board.Papers[near.Key] is null, "le papier arraché ne donne pas la quête");

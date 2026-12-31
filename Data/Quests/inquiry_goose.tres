@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Story/goose.tres" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="e1"]
+
+
+[resource]
+script = ExtResource("e1")
+Id = "inquiry_goose"
+Title = "Disparition d’une oie"
+Description = "Mon oie de banquet a disparu. Porte fermée, quatre clés, aucun aveu. Je paie pour un nom. Discrétion exigée."
+Author = "Firmin Courtepaille, maire"
+Hand = 1
+Kind = 6
+Tale = ExtResource("e0")
+Count = 1
+MinRank = 0
+RewardGold = 45
+RewardXp = 60
+RankPoints = 20
+Once = true
+Advice = "Une enquête, ça se marche. Interrogez dans l’ordre qui vous plaît, puis retournez voir le maire. Vous avez le droit de vous tromper. Eux s’en souviendront."
+Thanks = "Affaire classée. J’ai fait graver une plaque. Il n’y a pas de quoi, mais le graveur avait besoin de travail."

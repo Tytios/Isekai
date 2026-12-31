@@ -33,5 +33,17 @@ public partial class TaleResource : Resource
     [Export]
     public Godot.Collections.Array<StoryEchoResource> Echoes { get; set; } = new();
 
+    /// <summary>Une enquête affichée à la guilde : elle n'avance que contrat en poche.</summary>
+    [Export]
+    public bool IsPosted { get; set; }
+
+    /// <summary>Le fil du chapitre : son but reste à l'écran.</summary>
+    [Export]
+    public bool IsChapter { get; set; }
+
+    /// <summary>Les planches qui la referment.</summary>
+    [Export]
+    public StoryResource? Ending { get; set; }
+
     public StoryPlan Plan => _plan ??= new StoryPlan(Id, MinRank, Steps.Select(s => s.ToPlan()).ToList());
 }

@@ -90,6 +90,9 @@
 [ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseTower.tscn" id="house_tower"]
 [ext_resource type="Resource" path="res://Data/Shrines/great_sanctuary.tres" id="sanctuary"]
 
+[ext_resource type="Resource" path="res://Data/Quests/inquiry_page.tres" id="inquiry_page"]
+[ext_resource type="Resource" path="res://Data/Quests/inquiry_attic.tres" id="inquiry_attic"]
+
 [resource]
 script = ExtResource("script")
 Look = "capital"
@@ -120,7 +123,7 @@ LocalPrices = {
 Hearsay = "« La capitale ? {lieu}, après Combegrise. Si tu vois des toits bleus, c’est que tu es encore en vie. »"
 RankThresholds = PackedInt32Array(20, 60, 150, 300, 600, 1000)
 MaxActiveQuests = 3
-Quests = [ExtResource("city_nails"), ExtResource("city_blue"), ExtResource("city_bandages"), ExtResource("city_jackals"), ExtResource("city_wood"), ExtResource("city_knights"), ExtResource("city_wolfman"), ExtResource("city_elves"), ExtResource("city_bears"), ExtResource("city_orcs")]
+Quests = [ExtResource("inquiry_page"), ExtResource("inquiry_attic"), ExtResource("city_nails"), ExtResource("city_blue"), ExtResource("city_bandages"), ExtResource("city_jackals"), ExtResource("city_wood"), ExtResource("city_knights"), ExtResource("city_wolfman"), ExtResource("city_elves"), ExtResource("city_bears"), ExtResource("city_orcs")]
 Stock = [ExtResource("i_travel_ration"), ExtResource("i_bandage"), ExtResource("i_healing_potion"), ExtResource("i_poultice"), ExtResource("i_antidote"), ExtResource("i_acid_flask"), ExtResource("i_camp_kit"), ExtResource("i_whetstone"), ExtResource("i_iron_ingot"), ExtResource("i_cloth"), ExtResource("i_leather_cap"), ExtResource("i_leather_vest"), ExtResource("i_leather_gloves"), ExtResource("i_leather_pants"), ExtResource("i_leather_boots"), ExtResource("i_alchemist_belt"), ExtResource("i_travel_belt"), ExtResource("i_copper_earring"), ExtResource("i_moonstone_earring"), ExtResource("i_antler_pendant")]
 WeaponStock = [ExtResource("w_short_sword"), ExtResource("w_hunting_bow"), ExtResource("w_round_shield"), ExtResource("w_hunter_dagger"), ExtResource("w_battle_axe"), ExtResource("w_apprentice_staff"), ExtResource("w_left_dagger"), ExtResource("w_grimoire"), ExtResource("lance_w")]
 Trainings = [ExtResource("t_long_breath"), ExtResource("t_reserve")]
