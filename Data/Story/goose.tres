@@ -33,6 +33,7 @@ Villager = "firmin"
 Topic = "L’OIE DU MAIRE"
 Text = "« Mon oie du banquet. Blanche, grasse, méfiante. Quatre personnes ont la clé de l’enclos. J’ai la cinquième, mais je me suis interrogé : ce n’est pas moi. »"
 Floor = 0
+TrialLevels = 0
 Enough = 0
 Choices = Array[ExtResource("e0")]([SubResource("s1")])
 
@@ -176,6 +177,7 @@ Topic = "DONNER UN NOM"
 Text = "« Alors ? Un nom. Je note. J’ai un carnet exprès. »"
 Waiting = "« Alors ? Un nom ! … Tu n’as pas interrogé grand monde. Moi, au moins, j’ai fini. »"
 Floor = 0
+TrialLevels = 0
 Leads = Array[ExtResource("e9")]([SubResource("s10"), SubResource("s11"), SubResource("s12"), SubResource("s13"), SubResource("s16")])
 Enough = 3
 Choices = Array[ExtResource("e0")]([SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")])

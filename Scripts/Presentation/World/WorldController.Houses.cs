@@ -55,6 +55,13 @@ public partial class WorldController : IChestHost
 
     private void KnockAt(HouseView house)
     {
+        if (house.OrderOnly.Length > 0 && !IsInAnOrder)
+        {
+            _heroView.PlayIdle();
+            _choiceMenu.Open(house.Title, house.OrderOnly, () => System.Array.Empty<MenuChoice>(), "banner_village");
+            return;
+        }
+
         if (Routine.MayEnter(ResidentsOf(house).Select(v => v.Current?.Place), IsOwnHouse(house)))
         {
             _wornOutWelcomeAt = null;
@@ -92,6 +99,12 @@ public partial class WorldController : IChestHost
     private void LookAt(HouseView house, TownInteraction interaction)
     {
         _heroView.PlayIdle();
+        if (StoryAt(house, interaction.Id) is { } read)
+        {
+            OpenStep(read.Story, read.Step, house.Title);
+            return;
+        }
+
         _choiceMenu.Open(house.Title, interaction.Id == "Trophies" ? TrophyText() : house.Describe(interaction.Id), () => System.Array.Empty<MenuChoice>(), "banner_village");
     }
 

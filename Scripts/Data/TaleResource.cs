@@ -41,6 +41,10 @@ public partial class TaleResource : Resource
     [Export]
     public bool IsChapter { get; set; }
 
+    /// <summary>Ne s'ouvre qu'après la première vraie mort du héros.</summary>
+    [Export]
+    public bool AfterLoss { get; set; }
+
     /// <summary>Les planches qui la referment.</summary>
     [Export]
     public StoryResource? Ending { get; set; }

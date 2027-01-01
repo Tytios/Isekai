@@ -26,6 +26,14 @@ public partial class StoryStepResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string Text { get; set; } = string.Empty;
 
+    /// <summary>Village où vit celui à qui parler (vide : celui de l'histoire).</summary>
+    [Export]
+    public string Village { get; set; } = string.Empty;
+
+    /// <summary>Objet d'une maison où l'étape se lit : « maison/interaction » (« home_library/Book »).</summary>
+    [Export]
+    public string Spot { get; set; } = string.Empty;
+
     [ExportGroup("Endroit")]
     [Export]
     public StorySceneResource? Scene { get; set; }
@@ -54,6 +62,12 @@ public partial class StoryStepResource : Resource
     /// <summary>Invite à l'entrée du donjon (« lire le talon »).</summary>
     [Export]
     public string Prompt { get; set; } = string.Empty;
+
+    /// <summary>Épreuve d'ordre : niveaux à affronter au moins, en un combat (0 : pas une épreuve).</summary>
+    [Export(PropertyHint.Range, "0,60")]
+    public int TrialLevels { get; set; }
+
+    public bool IsTrial => TrialLevels > 0;
 
     [ExportGroup("Enquête")]
     [Export]

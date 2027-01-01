@@ -77,6 +77,8 @@ public partial class WorldController
     private async Task ProbeStories()
     {
         _tutorial.Skip();
+        await ProbeChapter();
+        (Erasures alive, _erasures) = (_erasures, new Erasures(new[] { Erasures.First }));
         StoryLog kept = _stories;
         int purse = _purse.Copper;
         Probe(Catalog.Stories.Count >= 3, "il manque des histoires");
@@ -88,9 +90,11 @@ public partial class WorldController
             }
 
             Settlement village = _settlements.First(s => s.Data.Id == story.Village);
-            bool Lives(string id) => village.Data.Villagers.Any(v => v.Id == id && v.Post != "desk");
+            bool Lives(string id, string? where = null) => id == HildaId || _settlements.Any(s => s.Data.Id == (where is { Length: > 0 } ? where : story.Village) && s.Data.Villagers.Any(v => v.Id == id && v.Post != "desk"));
+            bool IsAsked(StoryStepResource s) => s.Topic.Length > 0 && (s.Villager.Length > 0 ? Lives(s.Villager, s.Village) : s.Choices.Count > 0 && s.Choices.All(c => Lives(c.With, s.Village) && c.Pitch.Length > 0));
+            bool IsThere(string spot) => _settlements.SelectMany(s => s.Houses).Any(h => spot.StartsWith(h.Place + "/", System.StringComparison.Ordinal) && h.Describe(spot[(h.Place.Length + 1)..]).Length > 0);
             Probe(story.Steps[0].Villager.Length > 0 && story.Whispers.Length > 0, $"{story.Id} : personne pour la commencer");
-            Probe(story.Steps.All(s => s.Dungeon.Length > 0 ? SiteOf(s.Dungeon) is not null && s.Prompt.Length > 0 : s.Scene is null ? Lives(s.Villager) && s.Topic.Length > 0 : s.Scene.Stage is not null), $"{story.Id} : une étape sans personne ni endroit");
+            Probe(story.Steps.All(s => s.Dungeon.Length > 0 ? SiteOf(s.Dungeon) is not null && s.Prompt.Length > 0 : s.Spot.Length > 0 ? IsThere(s.Spot) : s.Scene is null ? IsAsked(s) : s.Scene.Stage is not null), $"{story.Id} : une étape sans personne ni endroit");
             Probe(story.Steps.SelectMany(s => s.Leads).All(l => l.Goal.Length > 0 && l.Text.Length > 0 && l.Note.Length > 0 && (l.Scene is { Stage: not null } || (Lives(l.Villager) && l.Topic.Length > 0))), $"{story.Id} : une piste sans personne ni endroit");
             Probe(!story.IsPosted || _guild.Quests.Any(q => q.Kind == QuestKind.Inquiry && q.TargetId == story.Id && q.Once), $"{story.Id} : une enquête sans contrat au tableau");
             Probe(story.Steps.All(s => s.Goal.Length > 0 && s.Text.Length > 0 && ((s.Prey is null && s.Enough == 0) || s.Waiting.Length > 0) && s.Choices.All(c => c.Reply.Length > 0 && c.Note.Length > 0)), $"{story.Id} : un texte manque");
@@ -124,7 +128,7 @@ public partial class WorldController
             await ProbeStoryScenes(story);
         }
 
-        _stories = kept;
+        (_stories, _erasures) = (kept, alive);
         _purse.TrySpend(System.Math.Max(0, _purse.Copper - purse));
         StandOn(HexCoord.Zero);
         TickStories();
@@ -161,7 +165,11 @@ public partial class WorldController
                 await ProbeScene(story, scene);
             }
 
-            if (step.Dungeon.Length > 0)
+            if (step.IsTrial)
+            {
+                Probe(Trial is { } trial && trial.Step == step && ChapterText().Contains(trial.Rule.Short, System.StringComparison.Ordinal) && !IsInAnOrder, $"{story.Id} : {step.Id} ne dit pas comment se battre");
+            }
+            else if (step.Dungeon.Length > 0)
             {
                 await ProbeDungeonStep(story, step);
             }
@@ -178,6 +186,11 @@ public partial class WorldController
             }
 
             _stamina.RestFully();
+            if (step.Choices.FirstOrDefault(c => c.Branch is not null)?.Branch is { } branch)
+            {
+                TrainBranch(branch.Family);
+            }
+
             StoryChoiceResource choice = step.Choices.First(c => _stories.Options(story.Plan, _guild.Rank).Any(o => o.Id == c.Id));
             if (choice.Gives is { } gift)
             {
@@ -305,6 +318,12 @@ public partial class WorldController
         TaleResource story = Catalog.Stories.First(s => s.Id == parts[0]);
         Replay(story, parts.Length > 1 ? parts[1].Split(',', System.StringSplitOptions.RemoveEmptyEntries) : System.Array.Empty<string>());
         TakeContract(story);
+        if (story.IsChapter && !IsOtherHilda)
+        {
+            _firstDays = new FirstDays(Days(), "done");
+            Erase();
+        }
+
         if (parts.Contains("end"))
         {
             _ = PlayEnding(story);
@@ -330,11 +349,15 @@ public partial class WorldController
         }
 
         // « talk » : toutes les pistes suivies, on revient en parler ; « sell » : un contrat rempli que quelqu'un d'autre convoite.
-        if (parts.Contains("talk") && CurrentStep(story) is { Villager.Length: > 0 } step)
+        if (parts.Contains("talk") && CurrentStep(story) is { Villager: HildaId })
+        {
+            TalkToInstructor();
+        }
+        else if (parts.Contains("talk") && CurrentStep(story) is { Villager.Length: > 0 } step)
         {
             Villager asker = Villagers.First(v => v.Data.Id == step.Villager);
             _heroView.SnapTo(asker.View.GlobalPosition + new Godot.Vector3(1.2f, 0f, 1.2f));
-            StoryChoices(asker).First(c => c.Label == step.Topic.ToUpperInvariant()).Action();
+            StoryChoices(asker.Data.Id, asker.Data.Name).First(c => c.Label == step.Topic.ToUpperInvariant()).Action();
         }
 
         if (parts.Contains("sell"))

@@ -812,6 +812,7 @@ public partial class WorldController : Node3D
         _encounters = save.World.Encounters;
         _trailLog = save.World.Trails;
         _stories = new StoryLog(save.World.Stories);
+        _erasures = new Erasures(save.World.Erased);
         foreach (DungeonState dungeon in save.World.Dungeons)
         {
             _dungeonStates[dungeon.Id] = dungeon;
@@ -930,6 +931,7 @@ public partial class WorldController : Node3D
             Encounters = _encounters,
             Trails = _trailLog,
             Stories = _stories.Capture(),
+            Erased = _erasures.Capture(),
             Dungeons = _living?.Depths.Capture() ?? _dungeonStates.Values.OrderBy(d => d.Id, System.StringComparer.Ordinal).ToList(),
             Lapsed = _lapsed.ToList(),
             Fugitives = _fugitives.All.ToList(),
@@ -1999,6 +2001,7 @@ public partial class WorldController : Node3D
         _combat.Plead = training || melee is not null ? null : PleaFor(byCombatant, arenaSeed);
         _quiet = 0;
         _combat.Strangers = helped > 0;
+        _combat.Reminder = training ? null : TrialReminder;
         if (!training)
         {
             bool sparing = fighters.Any(IsRival) && !_friendFought && !IsGuest;
@@ -2006,7 +2009,7 @@ public partial class WorldController : Node3D
             {
                 if (!sparing)
                 {
-                    _deathScreen.Begin(killer.Length > 0 ? $"Vaincu par {killer}" : "Tes blessures ont eu raison de toi");
+                    _deathScreen.Begin(killer.Length > 0 ? $"Vaincu par {killer}" : "Tes blessures ont eu raison de toi", IsFaint);
                 }
             };
         }

@@ -88,6 +88,9 @@
 [ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseLeopold.tscn" id="house_leopold"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseMarket.tscn" id="house_market"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseTower.tscn" id="house_tower"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseLibrary.tscn" id="house_library"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/sigrune.tres" id="v_sigrune"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/onesime.tres" id="v_onesime"]
 [ext_resource type="Resource" path="res://Data/Shrines/great_sanctuary.tres" id="sanctuary"]
 
 [ext_resource type="Resource" path="res://Data/Quests/inquiry_page.tres" id="inquiry_page"]
@@ -129,11 +132,11 @@ WeaponStock = [ExtResource("w_short_sword"), ExtResource("w_hunting_bow"), ExtRe
 Trainings = [ExtResource("t_long_breath"), ExtResource("t_reserve")]
 Counter = ExtResource("counter")
 Tavern = ExtResource("tavern")
-Villagers = [ExtResource("v_theophane"), ExtResource("v_anselin"), ExtResource("v_sibylle"), ExtResource("v_roswitha"), ExtResource("v_evrard"), ExtResource("v_ludmilla"), ExtResource("v_gontran"), ExtResource("v_aurore"), ExtResource("v_bertille"), ExtResource("v_ansgar"), ExtResource("v_melisande"), ExtResource("v_baudouin"), ExtResource("v_capucine"), ExtResource("v_philibert"), ExtResource("v_hermeline"), ExtResource("v_isidore"), ExtResource("v_odile"), ExtResource("v_ferrand"), ExtResource("v_jehanne"), ExtResource("v_barnabe"), ExtResource("v_segolene"), ExtResource("v_wilfrid"), ExtResource("v_theodora"), ExtResource("v_aliette"), ExtResource("v_leopold"), ExtResource("v_garance"), ExtResource("v_mathurin"), ExtResource("v_radegonde")]
+Villagers = [ExtResource("v_theophane"), ExtResource("v_anselin"), ExtResource("v_sibylle"), ExtResource("v_roswitha"), ExtResource("v_evrard"), ExtResource("v_ludmilla"), ExtResource("v_gontran"), ExtResource("v_aurore"), ExtResource("v_bertille"), ExtResource("v_ansgar"), ExtResource("v_melisande"), ExtResource("v_baudouin"), ExtResource("v_capucine"), ExtResource("v_philibert"), ExtResource("v_hermeline"), ExtResource("v_isidore"), ExtResource("v_odile"), ExtResource("v_ferrand"), ExtResource("v_jehanne"), ExtResource("v_barnabe"), ExtResource("v_segolene"), ExtResource("v_wilfrid"), ExtResource("v_theodora"), ExtResource("v_aliette"), ExtResource("v_leopold"), ExtResource("v_garance"), ExtResource("v_mathurin"), ExtResource("v_radegonde"), ExtResource("v_sigrune"), ExtResource("v_onesime")]
 Knackery = ExtResource("knackery")
 Infirmary = ExtResource("infirmary")
 InnRoom = ExtResource("inn_room")
-Houses = [ExtResource("house_lamps"), ExtResource("house_garance"), ExtResource("house_jehanne"), ExtResource("house_weavers"), ExtResource("house_guards"), ExtResource("house_mill"), ExtResource("house_ferrand"), ExtResource("house_carpenter"), ExtResource("house_leopold"), ExtResource("house_market"), ExtResource("house_tower")]
+Houses = [ExtResource("house_lamps"), ExtResource("house_garance"), ExtResource("house_jehanne"), ExtResource("house_weavers"), ExtResource("house_guards"), ExtResource("house_mill"), ExtResource("house_ferrand"), ExtResource("house_carpenter"), ExtResource("house_leopold"), ExtResource("house_market"), ExtResource("house_tower"), ExtResource("house_library")]
 Reserve = {
 "salt": 24.0,
 "iron_ore": 20.0,

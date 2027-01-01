@@ -11,6 +11,9 @@ public enum StoryPerk
 
     /// <summary>La maison s'est réchauffée : la soupe d'Ysane rend tous les PV.</summary>
     WarmHome,
+
+    /// <summary>Reçu dans un ordre : la bibliothèque du roi s'ouvre.</summary>
+    OrderMember,
 }
 
 /// <summary>Une décision dans une histoire : sa réponse, son prix, ce qu'elle laisse, et où elle mène.</summary>
@@ -41,6 +44,19 @@ public partial class StoryChoiceResource : Resource
     /// <summary>Ne se propose qu'après l'un de ces choix.</summary>
     [Export]
     public string[] After { get; set; } = System.Array.Empty<string>();
+
+    /// <summary>Ne se propose qu'auprès de cet habitant, quand une étape en réunit plusieurs (vide : partout).</summary>
+    [ExportGroup("Ordres")]
+    [Export]
+    public string With { get; set; } = string.Empty;
+
+    /// <summary>Ce que dit cet habitant-là, à la place du texte de l'étape.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string Pitch { get; set; } = string.Empty;
+
+    /// <summary>Le choix inscrit le héros dans cette branche : il faut déjà savoir s'y battre.</summary>
+    [Export]
+    public BranchResource? Branch { get; set; }
 
     [ExportGroup("Prix et gains")]
     [Export]

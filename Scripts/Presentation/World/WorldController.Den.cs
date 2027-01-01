@@ -645,7 +645,7 @@ public partial class WorldController
             return crew;
         }
 
-        return Vec2.Distance(den.On(hero), den.Plan.Entrance) < 1.9f ? new Offer("remonter à l'air libre", () => _ = ThroughTheDoor(LeaveDen), ContourKind.Use, den.WayOut!) { Detail = AtStake() } : null;
+        return Vec2.Distance(den.On(hero), den.Plan.Entrance) < 1.9f ? new Offer("remonter à l'air libre", ClimbOut, ContourKind.Use, den.WayOut!) { Detail = AtStake() } : null;
     }
 
     private void OpenHoard()

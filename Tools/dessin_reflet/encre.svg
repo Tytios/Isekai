@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1216" height="832" viewBox="0 0 1216 832">
+  <!-- Le dessin du livre (chapitre 1) : un enfant et son reflet, chacun sa cuillère d'une main différente. Symétrique : c'est tout le sujet. -->
+  <defs>
+    
+    
+    
+    
+    
+    <g id="aplats">
+      <path d="M262,382 C220,420 200,510 208,622 L404,622 C404,540 396,440 372,382 Z"/>
+      <path d="M300,214 C246,214 220,268 232,330 C238,366 262,386 300,390 L372,382 C396,362 398,338 388,312 C378,266 350,218 300,214 Z"/>
+      <path d="M326,608 L432,608 C448,614 450,634 446,660 L440,706 L470,712 L470,728 L404,726 L408,656 L326,650 Z"/>
+    </g>
+    <g id="traits" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <!-- tabouret, l'enfant est trop petit pour toucher le sol -->
+      <path d="M196,624 L414,624 L412,644 L198,644 Z M222,646 L206,752 M388,646 L402,752 M214,704 L395,704" stroke-width="6"/>
+      <path d="M326,650 L408,656 L404,726 L470,728 C474,718 468,712 440,706 L446,660 C450,634 448,614 432,608 L404,606" stroke-width="5"/>
+      <!-- tunique à capuche -->
+      <path d="M264,384 C220,420 200,510 208,622 M374,384 C394,440 404,530 404,600" stroke-width="6.5"/>
+      <path d="M300,214 C246,214 220,268 232,330 C238,366 262,386 300,390 L372,382 C396,362 398,338 388,312 C378,266 350,218 300,214 Z" stroke-width="7"/>
+      <path d="M262,246 C246,276 246,318 262,350 M288,232 C270,262 268,300 276,330 M258,384 C292,402 340,400 376,386" stroke-width="3"/>
+      <path d="M236,470 C232,520 230,560 234,606 M262,440 C254,500 256,560 262,612 M378,470 C382,500 384,520 384,540" stroke-width="2.6"/>
+      <!-- table et écuelle -->
+      <path d="M420,572 L588,572 M416,592 L588,592 M420,572 L416,592 M440,594 L446,752 M464,594 L466,752" stroke-width="6"/>
+      <path d="M464,536 L556,536 C554,562 536,572 510,572 C484,572 466,562 464,536 Z" stroke-width="5"/>
+      <path d="M490,520 C484,506 498,498 490,482 M524,520 C518,506 532,498 524,482" stroke-width="2.4"/>
+    </g>
+    <g id="bras" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M284,426 C272,486 282,556 330,570 C372,574 420,532 456,500 L438,464 C404,488 366,508 348,502 C346,472 346,444 336,420 Z" stroke-width="6.5"/>
+      <path d="M300,520 C312,534 330,538 346,534 M424,480 C430,490 436,500 440,508" fill="none" stroke-width="2.8"/>
+      <path d="M446,470 C460,456 482,462 484,478 C486,494 468,506 454,498 Z" fill="#efe2c6" stroke-width="5"/>
+    </g>
+    <g id="cuillere" stroke-linecap="round"><path d="M462,500 C474,470 490,440 502,416" fill="none" stroke-width="7"/><ellipse cx="511" cy="396" rx="12" ry="21" transform="rotate(24 511 396)" stroke-width="5"/></g>
+    <path id="visage" d="M388,312 C366,300 342,312 338,340 C336,366 350,382 372,382 C396,362 398,338 388,312 Z"/>
+  </defs>
+<g>
+    <g stroke="#1d140c"><use href="#traits"/><use href="#visage" fill="#1d140c"/><use href="#cuillere" fill="#c9a964"/><use href="#bras" fill="#7d5d37"/></g>
+    <g transform="translate(1216,0) scale(-1,1)" stroke="#16283a"><use href="#traits"/><use href="#visage" fill="#16283a"/><use href="#cuillere" fill="#a9cfe4"/><use href="#bras" fill="#4f84a8"/></g>
+    <!-- le miroir, vu par la tranche -->
+    <g stroke="#1d140c" stroke-linejoin="round"><path d="M588,120 L628,120 L628,752 L588,752 Z" fill="#8d6a3c" stroke-width="7"/><path d="M604,134 L612,134 L612,740 L604,740 Z" fill="#bfe3f4" stroke-width="3"/>
+      <path d="M576,120 C580,92 596,84 608,70 C620,84 636,92 640,120 Z" fill="#8d6a3c" stroke-width="6"/><path d="M560,752 L656,752 L664,776 L552,776 Z" fill="#8d6a3c" stroke-width="6"/></g>
+    <path d="M70,776 L552,776 M664,776 L1146,776" stroke="#1d140c" stroke-width="4" fill="none"/>
+  </g>
+</svg>

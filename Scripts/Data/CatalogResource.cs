@@ -162,4 +162,8 @@ public partial class CatalogResource : Resource
 
     [Export]
     public UnitVisualResource? Instructor { get; set; }
+
+    /// <summary>Celle qui porte son nom après la première mort.</summary>
+    [Export]
+    public PackedScene? InstructorOther { get; set; }
 }

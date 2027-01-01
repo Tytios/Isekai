@@ -24,6 +24,10 @@ public partial class VillagerResource : Resource
     [Export]
     public UnitVisualResource? Visual { get; set; }
 
+    /// <summary>Celui ou celle qui prendra sa place et son nom, si une mort du héros l'efface (vide : ne s'efface pas).</summary>
+    [Export]
+    public PackedScene? Other { get; set; }
+
     /// <summary>Ce dont il se souvient, une fois tel lieu relevé (voir <see cref="DialogueLineResource.AfterWork"/>).</summary>
     [Export]
     public Godot.Collections.Array<DialogueLineResource> Memories { get; set; } = new();

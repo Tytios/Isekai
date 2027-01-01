@@ -376,6 +376,7 @@ public partial class WorldController : IVillageHost
         }
 
         lines.AddRange(JudgeClauses(touched));
+        lines.AddRange(JudgeTrial(session, hero));
         touched.UnionWith(loot.Keys);
         lines.AddRange(QuestNews(touched));
         SignQuests(touched);

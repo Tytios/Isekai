@@ -50,7 +50,10 @@ public sealed record StoryPlan(string Id, AdventurerRank MinRank, IReadOnlyList<
 
         foreach (StoryStepPlan step in Steps)
         {
-            if (!step.Choices.Any(c => c.After.Count == 0 && !c.Costs))
+            // Un choix toujours ouvert, ou de quoi répondre à chacune des réponses d'une étape d'avant (chaque ordre a son maître).
+            List<string> answered = step.Choices.Where(c => !c.Costs).SelectMany(c => c.After).ToList();
+            if (!step.Choices.Any(c => c.After.Count == 0 && !c.Costs)
+                && !Steps.TakeWhile(s => s != step).Any(s => s.Choices.Count > 0 && s.Choices.All(c => answered.Contains(c.Id))))
             {
                 yield return $"{step.Id} : on peut y rester bloqué";
             }

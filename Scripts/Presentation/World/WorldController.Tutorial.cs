@@ -19,10 +19,17 @@ public partial class WorldController
 {
     private const string InstructorName = "Hilda";
     private static readonly Vector3 HallOffset = new(0f, 0f, -11f);
-    private static readonly Vector3 InstructorOffset = new(1.6f, 0f, -4.6f);
-    private static readonly Vector3[] DummyOffsets = { new(-5.4f, 0f, -4.4f), new(-7.2f, 0f, -2.2f), new(-6.6f, 0f, 0.4f) };
+    private static readonly Vector3[] DummySpots = { new(-5.4f, 0f, -4.4f), new(-7.2f, 0f, -2.2f), new(-6.6f, 0f, 0.4f) };
 
-    private static readonly Vector3 RackOffset = new(-2.3f, 0f, -5.9f);
+    private Vector3 InstructorOffset => AsInMirror(new Vector3(1.6f, 0f, -4.6f));
+
+    private Vector3 RackOffset => AsInMirror(new Vector3(-2.3f, 0f, -5.9f));
+
+    /// <summary>L'autre Hilda a tout rangé de l'autre côté de la cour, et trouve que c'était déjà comme ça.</summary>
+    private Vector3 AsInMirror(Vector3 offset) => IsOtherHilda ? offset with { X = -offset.X } : offset;
+
+    private readonly List<Node3D> _centre = new();
+    private readonly List<(Vector2, float)> _centreObstacles = new();
 
     /// <summary>Marge des quêtes et des consignes, alignées sous le cadre du héros.</summary>
     private const float QuestLeft = 34f;
@@ -92,6 +99,23 @@ public partial class WorldController
         return new Rect2(hall.X - 7.2f, hall.Z - 4.6f, 14.4f, 9.2f);
     }
 
+    private void ClearTrainingCentre()
+    {
+        _centre.ForEach(n => n.QueueFree());
+        _centre.Clear();
+        _centreObstacles.ForEach(o => _obstacles.Remove(o));
+        _centreObstacles.Clear();
+        _trainingDummies.Clear();
+        (_instructor, _instructorMark, _weaponRack) = (null, null, null);
+    }
+
+    private void Block(Vector3 at, float radius)
+    {
+        (Vector2, float) obstacle = (new Vector2(at.X, at.Z), radius);
+        _obstacles.Add(obstacle);
+        _centreObstacles.Add(obstacle);
+    }
+
     private void BuildTrainingCentre()
     {
         Vector3 start = Grid.CellToWorld(HexCoord.Zero);
@@ -107,8 +131,8 @@ public partial class WorldController
             view.GlobalPosition = Grid.OnGround(start + offset);
             view.Scale = Vector3.One * scale;
             view.RotationDegrees = new Vector3(0f, yaw, 0f);
-            Vector3 at = start + offset;
-            _obstacles.Add((new Vector2(at.X, at.Z), radius));
+            Block(start + offset, radius);
+            _centre.Add(view);
             Grid.LetSnowOn(view);
             return view;
         }
@@ -117,11 +141,10 @@ public partial class WorldController
         // Le bâtiment est large : une rangée de cercles suit ses murs, le préau reste ouvert.
         for (float x = -5f; x <= 5f; x += 1.25f)
         {
-            Vector3 wall = start + HallOffset + new Vector3(x, 0f, -2.2f);
-            _obstacles.Add((new Vector2(wall.X, wall.Z), 1.9f));
+            Block(start + HallOffset + new Vector3(x, 0f, -2.2f), 1.9f);
         }
 
-        foreach (Vector3 offset in DummyOffsets)
+        foreach (Vector3 offset in DummySpots.Select(AsInMirror))
         {
             if (Place(Catalog.TrainingDummy?.Visual?.Model, offset, 2.6f, Mathf.RadToDeg(Mathf.Atan2(-offset.X, -offset.Z)), 0.7f) is { } dummy)
             {
@@ -137,12 +160,13 @@ public partial class WorldController
 
         if (Catalog.Instructor is { } visual)
         {
-            _instructor = UnitView.Create(visual, "Instructor");
+            _instructor = UnitView.Create(IsOtherHilda && Catalog.InstructorOther is { } other ? OtherSelf(visual, other) : visual, "Instructor");
             Grid.AddChild(_instructor);
+            _centre.Add(_instructor);
             _instructor.GlobalPosition = Grid.OnGround(start + InstructorOffset);
             _instructor.SetLabel(InstructorName, VillageLabelColor);
             _instructor.FaceNow(start);
-            _obstacles.Add((new Vector2(_instructor.GlobalPosition.X, _instructor.GlobalPosition.Z), 0.6f));
+            Block(_instructor.GlobalPosition, 0.6f);
             _instructorMark = NoticeMark();
             _instructor.AddChild(_instructorMark);
         }
@@ -213,7 +237,7 @@ public partial class WorldController
         _objective.Visible = text.Length > 0 && Hall?.Board.IsOpen != true && _counterView?.Current != true;
         if (_instructorMark is not null)
         {
-            _instructorMark.Visible = _tutorial.Step is TutorialStep.Meet or TutorialStep.Report or TutorialStep.Graduate || (FirstStep?.Person == HildaId && _firstDays.IsReady);
+            _instructorMark.Visible = _tutorial.Step is TutorialStep.Meet or TutorialStep.Report or TutorialStep.Graduate || (FirstStep?.Person == HildaId && _firstDays.IsReady) || Stories.Any(s => !_stories.IsStarted(s.Id) && CurrentStep(s)?.Villager == HildaId);
         }
 
         RefreshFirstDayMark();
@@ -297,7 +321,7 @@ public partial class WorldController
                 Hud.Flash("FORMATION TERMINÉE", "Ton rang d'aventurier : F.", 2.6);
                 break;
             default:
-                text = FirstDayTalk(HildaId) ?? "« De retour ? J'ai mieux que les mannequins, maintenant : un parchemin qui rejoue ce que tu as croisé dehors. »";
+                text = FirstDayTalk(HildaId) ?? (IsOtherHilda ? "« Te revoilà ! Bravo d’être là. Vraiment. Le parchemin t’attend, et moi aussi. J’attendais déjà. »" : null) ?? "« De retour ? J'ai mieux que les mannequins, maintenant : un parchemin qui rejoue ce que tu as croisé dehors. »";
                 break;
         }
 
@@ -324,6 +348,11 @@ public partial class WorldController
                 }
             }
 
+            if (_tutorial.IsDone)
+            {
+                choices.InsertRange(0, StoryChoices(HildaId, InstructorName));
+            }
+
             return choices;
         }, "banner_training");
     }
@@ -332,7 +361,13 @@ public partial class WorldController
 
     private string Advice()
     {
-        string[] advice =
+        string[] advice = IsOtherHilda ? new[]
+        {
+            "« Par-derrière, sans courir : tu frapperas en premier. Bravo d’avance. »",
+            "« Un coup préparé, un ennemi coincé, et bravo ! »",
+            $"« Une arme en main, l’autre dans le dos : {InputActions.KeyOf(InputActions.SwapWeapon)} les échange. Bravo pour les deux. »",
+            "« Un vrai lit efface toute la fatigue. Dors bien. Tu dors très bien. »",
+        } : new[]
         {
             "« Approche une bête par-derrière, sans courir : tu frapperas avant elle. »",
             "« Un coup préparé fait mal, mais l'ennemi peut s'écarter. Garde-le pour une proie acculée. »",

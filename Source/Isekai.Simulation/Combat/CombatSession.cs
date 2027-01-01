@@ -439,10 +439,11 @@ public sealed partial class CombatSession
             }
         }
 
+        HexCoord from = combatant.Position;
         combatant.Position = path[^1];
         combatant.StepsMoved += path.Count;
         combatant.TurnSteps += path.Count;
-        Events.Publish(new CombatantMovedEvent(combatant, path));
+        Events.Publish(new CombatantMovedEvent(combatant, path, from));
         KindleAround(combatant);
         for (int i = 0; i < burns; i++)
         {

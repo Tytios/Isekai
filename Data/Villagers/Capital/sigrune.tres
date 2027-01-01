@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/grande_maitresse.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.76
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Hips")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 0
+Activity = "veille devant le sanctuaire"
+Place = "temple_c"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "On m’a demandé si Élumine m’entendait. Je n’en sais rien. Moi, je l’entends ne rien dire, et j’avance."
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "Un chevalier sacré, c’est un garde qui a fini de se demander pourquoi. Ou qui n’a pas encore commencé."
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line_script")
+Text = "Je dors debout. Ne le répète pas aux novices : ils essaient, et ils tombent."
+
+[resource]
+script = ExtResource("script")
+Id = "sigrune"
+Name = "Sigrune"
+Role = "Grande maîtresse des chevaliers sacrés"
+Visual = SubResource("visual")
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

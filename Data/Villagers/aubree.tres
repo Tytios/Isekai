@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/paysanne.glb" id="model"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/soigneuse.glb" id="other"]
 
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("visual_script")
@@ -92,6 +93,7 @@ Id = "aubree"
 Name = "Aubrée"
 Role = "Fermière des collines"
 Visual = SubResource("visual")
+Other = ExtResource("other")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("cult_l1")]
 NeedsWork = "stall"

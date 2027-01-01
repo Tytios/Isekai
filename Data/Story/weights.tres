@@ -30,6 +30,7 @@ Villager = "garrun"
 Topic = "LE MINERAI"
 Text = "« On me livre dix paniers, j’en pèse neuf. À chaque fois. Quelqu’un se sert en route. Trouve-moi un nom, et vite : j’ai promis une prime. »"
 Floor = 0
+TrialLevels = 0
 Enough = 0
 Choices = Array[ExtResource("e0")]([SubResource("s1")])
 
@@ -149,6 +150,7 @@ Topic = "DONNER UN NOM"
 Text = "« Un nom, et la prime est à toi. Un nom qui me convienne, ce serait encore mieux. » Il pose une bourse sur la balance."
 Waiting = "« C’est tout ? La prime, c’est pour un nom. Pas pour une promenade. »"
 Floor = 0
+TrialLevels = 0
 Leads = Array[ExtResource("e3")]([SubResource("s8"), SubResource("s9"), SubResource("s10"), SubResource("s13")])
 Enough = 3
 Choices = Array[ExtResource("e0")]([SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")])

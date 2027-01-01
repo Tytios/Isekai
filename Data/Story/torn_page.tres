@@ -29,6 +29,7 @@ Villager = "roswitha"
 Topic = "LA PAGE"
 Text = "« Le registre des absents. Ceux qui ne sont pas rentrés. Demain, on barre les noms de trois ans. Et cette nuit, on a arraché la page. Trouve-la. »"
 Floor = 0
+TrialLevels = 0
 Enough = 0
 Choices = Array[ExtResource("e0")]([SubResource("s1")])
 
@@ -144,6 +145,7 @@ Topic = "DONNER UN NOM"
 Text = "« Alors, cette page ? Demain à l’aube, on barre. C’est la règle : trois ans. »"
 Waiting = "« Trois personnes au hall, et tu reviens déjà ? Continue. »"
 Floor = 0
+TrialLevels = 0
 Leads = Array[ExtResource("e2")]([SubResource("s7"), SubResource("s8"), SubResource("s9"), SubResource("s10"), SubResource("s13")])
 Enough = 3
 Choices = Array[ExtResource("e0")]([SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6")])

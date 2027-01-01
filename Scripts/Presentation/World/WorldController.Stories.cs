@@ -27,7 +27,7 @@ public partial class WorldController
     private readonly Dictionary<StorySceneResource, Node3D> _storyViews = new();
 
     /// <summary>Les histoires appartiennent au monde : chez un ami, ce sont les siennes.</summary>
-    private IEnumerable<TaleResource> Stories => IsGuest || !_tutorial.IsDone ? Enumerable.Empty<TaleResource>() : Catalog.Stories;
+    private IEnumerable<TaleResource> Stories => IsGuest || !_tutorial.IsDone ? Enumerable.Empty<TaleResource>() : Catalog.Stories.Where(s => !s.AfterLoss || _erasures.HasBegun);
 
     /// <summary>L'étape où en est l'histoire, si le héros peut la continuer : une enquête payée attend qu'on en ait le contrat.</summary>
     private StoryStepResource? CurrentStep(TaleResource story) => !story.IsPosted || HoldsContract(story) ? NextStep(story) : null;
@@ -87,7 +87,12 @@ public partial class WorldController
             return SiteOf(step.Dungeon)?.Cell;
         }
 
-        HexCoord village = _settlements.First(s => s.Data.Id == story.Village).Cell;
+        if (step.Villager == HildaId)
+        {
+            return HexCoord.Zero;
+        }
+
+        HexCoord village = _settlements.First(s => s.Data.Id == (step.Village.Length > 0 ? step.Village : story.Village)).Cell;
         return Leads(story).Where(l => !IsFollowed(story, l)).Select(l => l.Scene is { } spot ? StoryCell(story, spot) : village)
             .OrderBy(c => c.DistanceTo(_heroCell)).Cast<HexCoord?>().FirstOrDefault() ?? village;
     }
@@ -164,7 +169,7 @@ public partial class WorldController
 
         foreach (TaleResource story in Stories)
         {
-            if (CurrentStep(story) is { Dungeon.Length: > 0 } step && IsUnlocked(step) && SiteOf(step.Dungeon) is { } site && IsInstanceValid(site.View)
+            if (CurrentStep(story) is { Dungeon.Length: > 0, IsTrial: false } step && IsUnlocked(step) && SiteOf(step.Dungeon) is { } site && IsInstanceValid(site.View)
                 && Flat2(site.View!.GlobalPosition - hero).Length() <= GateReach)
             {
                 return new Offer(step.Prompt, () => OpenStep(story, step, site.Data.Name), ContourKind.Use, site.View!);
@@ -195,15 +200,15 @@ public partial class WorldController
     }
 
     /// <summary>Ce dont on peut parler avec cet habitant.</summary>
-    private IEnumerable<MenuChoice> StoryChoices(Villager villager)
+    private IEnumerable<MenuChoice> StoryChoices(string id, string name)
         => Stories
-            .SelectMany(s => Leads(s).Where(l => l.Villager == villager.Data.Id).Select(l => new MenuChoice(l.Topic, () => FollowLead(s, l)) { Glyph = "paper" }))
+            .SelectMany(s => Leads(s).Where(l => l.Villager == id).Select(l => new MenuChoice(l.Topic, () => FollowLead(s, l)) { Glyph = "paper" }))
             .Concat(Stories
             .Select(s => (Story: s, Step: CurrentStep(s)))
-            .Where(s => s.Step is not null && s.Step.Villager == villager.Data.Id)
+            .Where(s => s.Step is not null && (s.Step.Villager == id || s.Step.Choices.Any(c => c.With == id)))
             .Select(s => new MenuChoice(s.Step!.Topic, () =>
             {
-                OpenStep(s.Story, s.Step, villager.Data.Name);
+                OpenStep(s.Story, s.Step, name, id);
                 return null;
             })));
 
@@ -223,23 +228,31 @@ public partial class WorldController
         return Leads(story).Skip(known).FirstOrDefault() is { } more ? $"{lead.Text}\n\nNouvelle piste : {GameTranslation.Say(more.Goal)}." : lead.Text;
     }
 
-    private void OpenStep(TaleResource story, StoryStepResource step, string title)
+    private void OpenStep(TaleResource story, StoryStepResource step, string title, string with = "")
     {
+        IEnumerable<StoryChoiceResource> Choices() => _stories.Options(story.Plan, _guild.Rank).Select(o => step.Choices.First(c => c.Id == o.Id)).Where(c => c.With.Length == 0 || c.With == with);
+        string said = Choices().FirstOrDefault(c => c.Pitch.Length > 0)?.Pitch ?? step.Text;
         bool done = false;
         int left = _stories.PreyLeft(story.Plan, _guild.Rank);
         int leads = _stories.LeadsShort(story.Plan, _guild.Rank);
-        _choiceMenu.Open(title, leads > 0 ? $"{step.Waiting}\n(Pistes à suivre : encore {leads})" : left > 0 ? $"{step.Waiting}\n({step.Prey!.Plural} : encore {left})" : step.Text, () => done
+        _choiceMenu.Open(title, leads > 0 ? $"{step.Waiting}\n(Pistes à suivre : encore {leads})" : left > 0 ? $"{step.Waiting}\n({step.Prey!.Plural} : encore {left})" : said, () => done
             ? new List<MenuChoice>()
-            : _stories.Options(story.Plan, _guild.Rank).Select(o => step.Choices.First(c => c.Id == o.Id)).Select(c => new MenuChoice(c.Label, () =>
+            : Choices().Select(c => new MenuChoice(c.Label, () =>
             {
                 string? answer = Decide(story, c);
                 done = answer is not null;
                 return answer;
-            }, CanDecide(c), c.Hint)).ToList(), "banner_village", aside: step.Scene is not null);
+            }, CanDecide(c), c.Hint) { Needs = NeedsOf(c) }).ToList(), "banner_village", aside: step.Scene is not null);
     }
 
+    /// <summary>Un ordre ne prend que ceux qui savent déjà tenir l'arme.</summary>
+    private bool KnowsBranch(BranchResource branch) => WeaponExpertise.Of(branch.Family, _progress, FamilyOf).Rank >= ExpertiseRank.Initiate;
+
+    private MenuNeed[] NeedsOf(StoryChoiceResource choice)
+        => choice.Branch is { } branch ? new[] { new MenuNeed(null, $"Carte de niveau {WeaponExpertise.ExperiencedLevel}", $"{WeaponExpertise.Of(branch.Family, _progress, FamilyOf).ExperiencedCards} / 1", KnowsBranch(branch)) } : System.Array.Empty<MenuNeed>();
+
     private bool CanDecide(StoryChoiceResource choice)
-        => (choice.Gives is not { } gift || _inventory.Count(gift.Id) >= choice.GivesCount) && (choice.Copper >= 0 || _purse.Copper >= -choice.Copper) && _stamina.Current > choice.Effort - 1;
+        => (choice.Branch is not { } branch || KnowsBranch(branch)) && (choice.Gives is not { } gift || _inventory.Count(gift.Id) >= choice.GivesCount) && (choice.Copper >= 0 || _purse.Copper >= -choice.Copper) && _stamina.Current > choice.Effort - 1;
 
     /// <summary>Le héros a choisi : on paie, on reçoit, et l'histoire avance.</summary>
     private string? Decide(TaleResource story, StoryChoiceResource choice)
@@ -310,7 +323,7 @@ public partial class WorldController
         RefreshObjective();
         RefreshExplorationHud();
         SaveNow();
-        string next = story.IsPosted && _stories.IsOver(story.Id) ? "\n\nAffaire classée. La guilde attend ton rapport." : CurrentStep(story) is { } step ? $"\n\n{step.Goal}. (Noté dans ton carnet : {InputActions.KeyOf(InputActions.Journal)}.)" : string.Empty;
+        string next = story.IsPosted && _stories.IsOver(story.Id) ? "\n\nAffaire classée. La guilde attend ton rapport." : CurrentStep(story) is { } step ? $"\n\n{GoalOf(step)}. (Noté dans ton carnet : {InputActions.KeyOf(InputActions.Journal)}.)" : string.Empty;
         return $"{choice.Reply}{(gains.Count > 0 ? $"\n({string.Join(", ", gains)})" : string.Empty)}{next}";
     }
 
@@ -342,7 +355,7 @@ public partial class WorldController
             StoryStepResource? step = CurrentStep(s);
             int left = _stories.PreyLeft(s.Plan, _guild.Rank);
             string where = step is { Villager.Length: 0 } && PlaceOf(s) is { } place ? $" ({WayTo(place)})" : string.Empty;
-            string goal = step is not null ? (step.Dungeon.Length > 0 && IsUnlocked(step) ? $"{GameTranslation.Say(step.Prompt)}, à l'entrée" : GameTranslation.Say(step.Goal)) + where + (left > 0 ? $" · {step.Prey!.Plural} : encore {left}" : string.Empty)
+            string goal = step is not null ? (step.Dungeon.Length > 0 && !step.IsTrial && IsUnlocked(step) ? $"{GameTranslation.Say(step.Prompt)}, à l'entrée" : GameTranslation.Say(GoalOf(step))) + where + (left > 0 ? $" · {step.Prey!.Plural} : encore {left}" : string.Empty)
                 : NextStep(s) is not null ? "Reprendre le contrat au tableau de la guilde" : string.Empty;
             return new StoryEntry(s.Title, notes, goal)
             {
@@ -352,7 +365,7 @@ public partial class WorldController
 
     /// <summary>Les endroits où une histoire commencée attend le héros.</summary>
     private IEnumerable<(HexCoord Cell, string Name)> StoriesOnMap()
-        => Stories.Where(s => _stories.IsStarted(s.Id) && CurrentStep(s) is not null)
+        => Stories.Where(s => (s.AfterLoss || _stories.IsStarted(s.Id)) && CurrentStep(s) is not null)
             .SelectMany(s => CurrentStep(s)!.Leads.Count == 0
                 ? new[] { (Cell: PlaceOf(s), s.Title) }
                 : Leads(s).Where(l => l.Scene is not null && !IsFollowed(s, l)).Select(l => (Cell: (HexCoord?)StoryCell(s, l.Scene!), s.Title)).ToArray())
@@ -365,8 +378,8 @@ public partial class WorldController
 
     /// <summary>Le but du chapitre, sous le cadre du héros, quand personne ne lui apprend plus rien.</summary>
     private string ChapterText()
-        => Stories.FirstOrDefault(s => s.IsChapter && _stories.IsStarted(s.Id) && !_stories.IsOver(s.Id)) is { } story && CurrentStep(story) is { } step
-            ? step.Dungeon.Length > 0 && IsUnlocked(step) ? $"À l'entrée : {GameTranslation.Say(step.Prompt)}" : step.Goal
+        => Stories.FirstOrDefault(s => s.IsChapter && (s.AfterLoss || _stories.IsStarted(s.Id)) && !_stories.IsOver(s.Id)) is { } story && CurrentStep(story) is { } step
+            ? step.Dungeon.Length > 0 && !step.IsTrial && IsUnlocked(step) ? $"À l'entrée : {GameTranslation.Say(step.Prompt)}" : GoalOf(step)
             : string.Empty;
 
     /// <summary>Les dernières planches, puis ce que le héros a fait jusque-là. Le jeu continue ensuite où il en était.</summary>

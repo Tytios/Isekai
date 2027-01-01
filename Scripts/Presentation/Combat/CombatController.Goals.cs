@@ -145,9 +145,14 @@ public partial class CombatController
     private MeshInstance3D? _chantRing;
     private Combatant? _chanter;
 
+    /// <summary>Ce que le monde rappelle quand le combat n'a pas de but à lui (une épreuve, et si elle tient encore).</summary>
+    public System.Func<(string Text, FightGoalState State)>? Reminder { get; set; }
+
     private void RefreshGoal()
     {
-        _hud.SetGoal(GoalText(), _session.GoalState);
+        string text = GoalText();
+        (string Text, FightGoalState State) line = text.Length == 0 && Reminder is not null ? Reminder() : (text, _session.GoalState);
+        _hud.SetGoal(line.Text, line.State);
         ShowChant();
     }
 

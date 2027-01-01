@@ -33,7 +33,7 @@ PORTRAITS = {
 # arme : modèle, inclinaison, tour sur elle-même, bascule vers nous (degrés)
 BLADE, POLE, BOW, SHIELD = (42, 34, 0), (42, 25, 28), (42, 24, 0), (0, 24, 8)
 WEAPONS = {
-    "six_years_sword": ("epee_enfant", *BLADE), "short_sword": ("epee_courte", *BLADE), "steel_sword": ("epee_acier", *BLADE), "training_sword": ("epee_bois", *BLADE), "worn_sword": ("epee_usee", *BLADE),
+    "short_sword": ("epee_courte", *BLADE), "steel_sword": ("epee_acier", *BLADE), "training_sword": ("epee_bois", *BLADE), "worn_sword": ("epee_usee", *BLADE),
     "hunter_dagger": ("dague", *BLADE), "left_dagger": ("dague_gauche", *BLADE), "rusty_dagger": ("dague_rouillee", *BLADE), "huntsman_knife": ("couteau_veneur", *BLADE),
     "flint_knife": ("couteau_silex", *BLADE), "bound_flint": ("silex_emmanche", *BLADE), "battle_axe": ("hache", 34, 160, 0), "notched_axe": ("hache_ebrechee", 34, 160, 0),
     "guard_spear": ("lance", *POLE), "boar_spear": ("epieu_veneur", *POLE), "flint_spear": ("lance_silex", *POLE), "hardened_stake": ("epieu_durci", *POLE),

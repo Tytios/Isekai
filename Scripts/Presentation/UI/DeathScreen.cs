@@ -70,9 +70,11 @@ public partial class DeathScreen : CanvasLayer
 
     /// <summary>Le héros vient de tomber : tout s'éteint et le titre apparaît.</summary>
     /// <param name="cause">Ce qui l'a tué.</param>
-    public void Begin(string cause)
+    /// <param name="faint">Il s'évanouit seulement (premiers jours).</param>
+    public void Begin(string cause, bool faint = false)
     {
         Clear();
+        _title.Text = faint ? "TU T'ÉVANOUIS" : "TU ES MORT";
         _leaving = false;
         _cause.Text = cause.ToUpperInvariant();
         _text.Text = string.Empty;

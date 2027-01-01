@@ -117,6 +117,13 @@ public partial class WorldController
             return;
         }
 
+        if (IsOtherHilda && examiner.Id == "examiner_hilda" && Catalog.InstructorOther is { } other)
+        {
+            visual = OtherSelf(visual, other);
+            examiner = (MonsterResource)examiner.Duplicate();
+            examiner.Visual = visual;
+        }
+
         LeaveRoom();
         // On quitte la marche du village : le combat a sa propre carte et ses propres touches.
         InHamlet = false;

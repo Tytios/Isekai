@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BranchResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Clauses/trial_afar.tres" id="e0"]
+[ext_resource type="Resource" path="res://Data/Clauses/noitem.tres" id="e1"]
+[ext_resource type="Resource" path="res://Data/Clauses/untouched.tres" id="e2"]
+[ext_resource type="Script" path="res://Scripts/Data/ClauseResource.cs" id="e3"]
+[ext_resource type="Script" path="res://Scripts/Data/BranchResource.cs" id="e4"]
+
+
+[resource]
+script = ExtResource("e4")
+Family = "staff"
+Name = "au bâton"
+Trials = Array[ExtResource("e3")]([ExtResource("e0"), ExtResource("e1"), ExtResource("e2")])

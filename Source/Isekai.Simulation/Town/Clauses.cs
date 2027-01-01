@@ -38,6 +38,21 @@ public enum ClauseKind
 
     /// <summary>Une seule sorte d'attaque, du début à la fin.</summary>
     OneTrick,
+
+    /// <summary>Sans jamais reculer devant l'ennemi le plus proche.</summary>
+    Steadfast,
+
+    /// <summary>Sans frapper un ennemi au contact.</summary>
+    Afar,
+
+    /// <summary>En parant à l'instant juste, tant de fois.</summary>
+    Parry,
+
+    /// <summary>En plaçant un coup préparé.</summary>
+    Prepared,
+
+    /// <summary>En se protégeant, tant de fois.</summary>
+    Guard,
 }
 
 /// <summary>Une clause que l'auteur d'une annonce ajoute au bas du papier : facultative, et mieux payée.</summary>
@@ -47,6 +62,9 @@ public enum ClauseKind
 /// <param name="Share">Part de la prime en plus (0,5 : moitié en plus).</param>
 public sealed record ClauseDefinition(string Id, ClauseKind Kind, int Amount, float Share)
 {
+    /// <summary>Un exploit à faire (et non une faute à éviter) : tant qu'il manque, rien n'est perdu.</summary>
+    public bool IsFeat => Kind is ClauseKind.Litter or ClauseKind.Pincer or ClauseKind.OneTrick or ClauseKind.Parry or ClauseKind.Prepared or ClauseKind.Guard;
+
     public bool Holds(FightFacts facts) => Kind switch
     {
         ClauseKind.Untouched => facts.HitsTaken == 0,
@@ -59,6 +77,11 @@ public sealed record ClauseDefinition(string Id, ClauseKind Kind, int Amount, fl
         ClauseKind.Pincer => facts.Pincers > 0,
         ClauseKind.BareHead => facts.BareHead,
         ClauseKind.OneTrick => facts.Attacks.Count == 1,
+        ClauseKind.Steadfast => facts.Retreats == 0,
+        ClauseKind.Afar => facts.CloseAttacks == 0,
+        ClauseKind.Parry => facts.Parries >= Amount,
+        ClauseKind.Prepared => facts.PreparedHits > 0,
+        ClauseKind.Guard => facts.Blocks >= Amount,
         _ => false,
     };
 
@@ -73,6 +96,7 @@ public sealed class FightFacts
     public const string LitterItem = "find";
 
     private readonly HashSet<string> _attacks = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _cards = new(StringComparer.Ordinal);
 
     public int Rounds { get; set; } = 1;
 
@@ -86,6 +110,16 @@ public sealed class FightFacts
 
     public int Pincers { get; set; }
 
+    /// <summary>Fois où il s'est éloigné de l'ennemi le plus proche.</summary>
+    public int Retreats { get; set; }
+
+    /// <summary>Attaques portées à un ennemi collé à lui.</summary>
+    public int CloseAttacks { get; set; }
+
+    public int Parries { get; set; }
+
+    public int PreparedHits { get; set; }
+
     public bool WornWeapon { get; init; }
 
     public bool Night { get; init; }
@@ -95,11 +129,24 @@ public sealed class FightFacts
     /// <summary>Les attaques différentes qu'il a jouées, sans compter ce qu'il a ramassé.</summary>
     public IReadOnlyCollection<string> Attacks => _attacks;
 
+    /// <summary>Toutes les cartes différentes qu'il a jouées, hors objets.</summary>
+    public IReadOnlyCollection<string> Cards => _cards;
+
     /// <summary>Suit un combat, du début à la fin.</summary>
     public FightFacts Follow(CombatSession fight, Combatant hero)
     {
         fight.Events.Subscribe<DamageDealtEvent>(e => HitsTaken += e.Target == hero && e.Damage > 0 ? 1 : 0);
         fight.Events.Subscribe<PincerEvent>(e => Pincers += e.Source == hero ? 1 : 0);
+        fight.Events.Subscribe<DefenseResolvedEvent>(e => Parries += e.Defender == hero && (e.Outcome is DefenseOutcome.Parried or DefenseOutcome.Perfect) ? 1 : 0);
+        fight.Events.Subscribe<PreparedStrikeResolvedEvent>(e => PreparedHits += e.Source == hero && e.Hit ? 1 : 0);
+        fight.Events.Subscribe<CombatantMovedEvent>(e =>
+        {
+            List<Combatant> foes = fight.Combatants.Where(c => c.Team != hero.Team && c.IsAlive && !c.HasFled).ToList();
+            if (e.Combatant == hero && foes.Count > 0)
+            {
+                Retreats += foes.Min(f => f.Position.DistanceTo(e.Path[^1])) > foes.Min(f => f.Position.DistanceTo(e.From)) ? 1 : 0;
+            }
+        });
         fight.Events.Subscribe<CardPlayedEvent>(e =>
         {
             Rounds = fight.Round;
@@ -111,8 +158,14 @@ public sealed class FightFacts
             Blocks += e.Card.Effects.Any(x => x is BlockEffect) ? 1 : 0;
             LitterUsed += e.Card.ItemId == LitterItem ? 1 : 0;
             ItemsUsed += e.Card.ItemId is { } item && item != LitterItem ? 1 : 0;
+            if (e.Card.ItemId is null)
+            {
+                _cards.Add(e.Card.Id);
+            }
+
             if (e.Card.Kind == CardKind.Attack && e.Card.ItemId is null)
             {
+                CloseAttacks += e.Target is { } target && target.Position.DistanceTo(hero.Position) <= 1 ? 1 : 0;
                 _attacks.Add(e.Card.Id);
             }
         });

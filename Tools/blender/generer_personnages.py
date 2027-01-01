@@ -152,6 +152,25 @@ def extra_guardian(m, body, s):
     m.gem(body.at(0, 1.66, .045), .020, .010, .030, "mana", CHEST)
 
 
+def extra_templar(m, body, s):
+    """Chevaliers sacrés d'Élumine : plates claires, or et miel. Jamais de bleu : c'est la couleur du Témoin."""
+    tassets(m, body, .92, .075, "acier", "or", 8)
+    skirt(m, body, .62, .07, "creme", "or", folds=9, lift=.006)
+    breastplate(m, body, "acier", "or", 1.34)
+    cloak(m, "moutarde", .30, "or", width=.26, folds=6, clasp="or", room=.075)
+    sash(m, body, "moutarde")
+    p = body.at(0, 1.66, .045)  # la petite flamme d'Élumine
+    m.gem(p, .018, .010, .034, "lave_claire", CHEST)
+
+
+def extra_librarian(m, body, s):
+    skirt(m, body, .12, .15, "bordeaux", "or", folds=11, depth=.10, slit=8)
+    shell(m, body, 1.25, 1.90, "bordeaux", .018, .85, lambda z: 6 + 26 * max(0, z - 1.6), 0, "or")
+    buttons(m, body, (1.62, 1.54, 1.46, 1.38, 1.30), "or", 6)
+    scarf(m, body, "creme", True, 2)
+    pouch(m, body, 64, "cuir_sombre", 1.1, "or")
+
+
 def extra_healer(m, body, s):
     skirt(m, body, .22, .17, "sauge", "creme", folds=11, depth=.10, slit=8)
     skirt(m, body, .16, .13, "creme", None, folds=9, lift=.004)
@@ -649,6 +668,13 @@ CHARACTERS = {
                   cheveux=("carre", "cheveux_noirs"), iris="mana_violet", masque="violet_sombre", epaulieres=("acier_sombre", "violet_sombre"), rivet="acier", traits=dict(inclinaison=7, ouverture=.80), extra=extra_shadow),
     "maitresse_guilde": dict(peau="peau_claire", femme=True, carrure=.98, torse="creme", manches=("marine", "marine", None), ourlet="or", pantalon="nuit", bottes=("cuir_sombre", "or"), tige=.60, ceinture="cuir_sombre",
                              cheveux=("chignon", "cheveux_blonds"), iris="iris_bleu", lunettes="or", age=.25, traits=dict(nez_arete=1.3), extra=extra_guildmistress),
+    # Celle qu'on trouve à la place de Hilda après la première mort : le même uniforme, une tout autre personne.
+    "hilda_autre": dict(peau="peau_ebene", femme=True, carrure=1.16, muscle=.75, gras=.42, torse="creme", manches=("marine", "marine", None), ourlet="or", pantalon="nuit", bottes=("cuir_sombre", "or"), tige=.60, ceinture="cuir_sombre",
+                        cheveux=("carre", "cheveux_gris"), iris="iris_brun", age=.75, anneau="or", traits=dict(nez_largeur=1.15, nez_longueur=.78, levres=1.35, pommettes=1.5, largeur=1.05, sourire=1), extra=extra_guildmistress),
+    "grande_maitresse": dict(peau="peau_cuivree", femme=True, carrure=1.16, muscle=.9, gras=.10, torse="acier_sombre", manches=("creme", "acier_sombre", "acier"), lames="or", pantalon="anthracite", bottes=("acier", "or"), tige=.54, jambieres="acier", genouilleres="or", ceinture="cuir", gants="cuir", ourlet_gants="acier",
+                             epaulieres=("acier", "or"), cheveux=("queue", "cheveux_argent"), iris="iris_noisette", age=.65, traits=dict(nez_arete=1.6, pommettes=1.5, menton=1.2, sourcil=1.2), extra=extra_templar),
+    "bibliothecaire": dict(peau="peau_brune", carrure=.84, muscle=.0, torse="creme", manches=("creme", "creme", None), ampleur=.028, ourlet="or", pantalon="anthracite", bottes=("cuir_sombre", "cuir_sombre"), tige=.26, ceinture="cuir_sombre",
+                           cheveux=("couronne", "cheveux_blancs"), barbe="bouc", iris="iris_brun", lunettes="or", age=1, traits=dict(nez_longueur=1.15, nez_largeur=1.3, sourcil=1.6), extra=extra_librarian),
     "aubergiste": dict(peau="peau_rosee", femme=True, carrure=1.12, gras=1.15, muscle=.3, torse="lin", manches=("lin", "peau_rosee", None), manche_courte=.52, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.34,
                        cheveux=("chignon", "cheveux_chatains"), iris="iris_noisette", age=.7, traits=dict(nez_largeur=1.15), extra=extra_innkeeper),
     "marchand": dict(chapeau="beret", peau="peau_ebene", carrure=1.10, gras=1.25, muscle=.1, torse="creme", manches=("creme", "creme", None), ampleur=.020, ourlet="or", pantalon="cuir_sombre", bottes=("cuir", "cuir_clair"), tige=.42, ceinture="cuir",

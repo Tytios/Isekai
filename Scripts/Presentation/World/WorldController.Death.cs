@@ -19,7 +19,7 @@ public partial class WorldController
     private bool _awaitingReturn;
 
     /// <summary>« Le héros vient de tomber ici » : le menu de retour attend un choix.</summary>
-    private void ChooseReturn(HexCoord fallenAt)
+    private void ChooseReturn(HexCoord fallenAt, string? aside = null)
     {
         FindRefuge();
         (WorldParty Party, PartyMember Healer)? healer = _parties
@@ -33,7 +33,7 @@ public partial class WorldController
             ? $"Une voix, tout près : « Tiens bon ! » {healer!.Value.Healer.Data.Name}, de {healer.Value.Party.Data.Name}, a entendu le combat."
             : healer is not null
                 ? $"{healer.Value.Party.Data.Name} passait tout près, mais personne n'est venu. Où veux-tu te réveiller ?"
-                : "L'expérience de ce combat est perdue. Où veux-tu te réveiller ?";
+                : $"{GameTranslation.Say(aside ?? (IsFaint ? "Plus de peur que de mal, mais l'expérience de ce combat est perdue." : "L'expérience de ce combat est perdue."))} {GameTranslation.Say("Où veux-tu te réveiller ?")}";
         if (_failedQuest is { } lost)
         {
             text += $"\nTa quête « {lost} » est perdue : quelqu'un ramènera le papier au tableau, dans l'état où on l'aura trouvé.";
@@ -84,6 +84,7 @@ public partial class WorldController
     private void WakeUp(ReturnTerms terms, HexCoord fallenAt)
     {
         _awaitingReturn = false;
+        Erase();
         _purse.TrySpend(terms.GoldCost);
         _heroHp = System.Math.Max(1, Mathf.CeilToInt(MaxHeroHp * terms.HpRatio));
         if (terms.StaminaRatio is { } ratio)

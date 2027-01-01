@@ -230,6 +230,9 @@ public sealed record WorldSave
     /// <summary>Histoires commencées, et les choix faits.</summary>
     public Dictionary<string, Town.StorySave> Stories { get; init; } = new();
 
+    /// <summary>Ceux dont un autre a pris la place (<see cref="Town.Erasures"/>). Absent des anciennes sauvegardes : personne.</summary>
+    public List<string> Erased { get; init; } = new();
+
     /// <summary>Rencontres de voyage.</summary>
     public World.EncounterState Encounters { get; init; } = new();
 

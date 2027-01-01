@@ -15,6 +15,12 @@ public partial class UnitVisualResource : Resource
     [Export(PropertyHint.Range, "0.05,5")]
     public float Scale { get; set; } = 1f;
 
+    /// <summary>Vu comme dans un miroir : l'arme dans l'autre main, la tenue qui penche de l'autre côté.</summary>
+    [Export]
+    public bool Mirrored { get; set; }
+
+    public Vector3 Size => new(Mirrored ? -Scale : Scale, Scale, Scale);
+
     /// <summary>
     /// Fichiers dont on reprend les animations (même squelette que le modèle : voir Tools/blender/generer_personnages.py).
     /// Vide : on utilise les animations du modèle lui-même.

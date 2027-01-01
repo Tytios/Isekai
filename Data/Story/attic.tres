@@ -29,6 +29,7 @@ Villager = "leopold"
 Topic = "LE GRENIER"
 Text = "« On marche au-dessus de moi. La nuit. Des petits pas. Il me manque du fromage, une couverture et un chandelier. J’exige un coupable de bonne famille. »"
 Floor = 0
+TrialLevels = 0
 Enough = 0
 Choices = Array[ExtResource("e0")]([SubResource("s1")])
 
@@ -134,6 +135,7 @@ Topic = "DONNER UN NOM"
 Text = "« Eh bien ? J’ai fait préparer une cave. Elle est très propre. »"
 Waiting = "« C’est maigre. J’avais demandé une enquête, pas une visite. »"
 Floor = 0
+TrialLevels = 0
 Leads = Array[ExtResource("e2")]([SubResource("s7"), SubResource("s8"), SubResource("s9"), SubResource("s12")])
 Enough = 3
 Choices = Array[ExtResource("e0")]([SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6")])

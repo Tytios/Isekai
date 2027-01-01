@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
 [ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
 [ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/mineur_roux.glb" id="other"]
 
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("visual_script")
@@ -96,5 +97,6 @@ ServiceTab = 0
 Post = ""
 Home = "home_south"
 Visual = SubResource("visual")
+Other = ExtResource("other")
 Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
 Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("home_l1"), SubResource("home_l2"), SubResource("cult_l1")]

@@ -732,6 +732,8 @@ public partial class HexGridView : Node3D
             }
         }
 
+        // Un décor peut avoir été refait entre-temps (la cour de Hilda).
+        _snowed.RemoveAll(d => !IsInstanceValid(d));
         _snowed.ForEach(Cap);
     }
 

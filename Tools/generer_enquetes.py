@@ -62,7 +62,7 @@ def scene(f, title, prompt, bearing, distance, props, people=(), said=""):
 
 
 def choice(f, id, label, hint, reply, note, next="", after=(), **more):
-    more = {k: (f.link(v) if isinstance(v, str) else v) for k, v in more.items()}
+    more = {k: (f.link(v) if isinstance(v, str) and v.startswith("res://") else v) for k, v in more.items()}
     return f.part("StoryChoiceResource", Id=text(id), Label=text(label), Hint=text(hint), Reply=text(reply), Note=text(note), Next=text(next), After=words(after), **more)
 
 
@@ -70,9 +70,9 @@ def lead(f, id, goal, said, note, who="", topic="", where=None, after=()):
     return f.part("StoryLeadResource", Id=text(id), Goal=text(goal), Villager=text(who), Topic=text(topic), Scene=where and scene(f, *where), Text=text(said), Note=text(note), After=words(after))
 
 
-def step(f, id, goal, said, choices, who="", topic="", leads=(), enough=0, waiting="", dungeon="", floor=0, prompt=""):
+def step(f, id, goal, said, choices, who="", topic="", leads=(), enough=0, waiting="", dungeon="", floor=0, prompt="", village="", spot="", trial=0):
     return f.part("StoryStepResource", Id=text(id), Goal=text(goal), Villager=text(who), Topic=text(topic), Text=text(said), Waiting=text(waiting),
-                  Dungeon=text(dungeon), Floor=floor, Prompt=text(prompt),
+                  Dungeon=text(dungeon), Floor=floor, Prompt=text(prompt), Village=text(village), Spot=text(spot), TrialLevels=trial,
                   Leads=f.many("StoryLeadResource", leads) if leads else None, Enough=enough, Choices=f.many("StoryChoiceResource", choices))
 
 
@@ -250,95 +250,111 @@ inquiry(
         ("lost_attic", "leopold", "« Mon revenant a rapporté la couverture. Lavée. Je suis hanté par quelqu’un de bien. »"),
     ])
 
-# ───────────────────────────── Le premier chapitre ─────────────────────────────
+# ───────────────────────────── Le premier chapitre (la trame de l'auteur, Docs/lore.md §1) ─────────────────────────────
+
+# Une branche par arme : son nom, son ordre, ce qu'on en dit à l'inscription, et une condition par épreuve.
+RULES = {
+    "trial_swift": (1, 4, "en 4 tours"), "trial_steadfast": (10, 0, "sans reculer"), "trial_afar": (11, 0, "sans frapper au contact"),
+    "trial_parry": (12, 1, "avec une parade réussie"), "trial_parries": (12, 2, "avec deux parades réussies"),
+    "trial_prepared": (13, 0, "en plaçant un coup préparé"), "trial_guard": (14, 2, "en te protégeant deux fois"),
+}
+KNIGHTS, MAGES = "sigrune", "theodora"
+BRANCHES = [
+    ("sword", "ÉPÉE", "à l’épée", KNIGHTS, "« L’épée. Comme tout le monde. Montre-moi que ce n’est pas par habitude. »", ("trial_parry", "trial_swift", "trial_prepared")),
+    ("axe", "HACHE", "à la hache", KNIGHTS, "« La hache. Nous avons refait le plancher l’an dernier. Frappe dehors. »", ("trial_swift", "noblock", "trial_prepared")),
+    ("lance", "LANCE", "à la lance", KNIGHTS, "« La lance. On tient les gens loin. C’est un ordre qui me plaît. »", ("trial_afar", "trial_steadfast", "trial_prepared")),
+    ("shield", "BOUCLIER", "au bouclier", KNIGHTS, "« Le bouclier. Un pas en arrière, et tout le monde derrière toi recule aussi. Souviens-t’en. »", ("trial_guard", "trial_steadfast", "trial_parries")),
+    ("bow", "ARC", "à l’arc", KNIGHTS, "« L’arc. Si l’on te touche, c’est que tu regardais ta flèche au lieu de regarder le reste. »", ("trial_afar", "trial_swift", "untouched")),
+    ("dagger", "DAGUE", "à la dague", KNIGHTS, "« La dague ? » Elle baisse la voix. « Nos éclaireurs. On ne les présente jamais. Bonjour. »", ("trial_swift", "noitem", "trial_parries")),
+    ("staff", "BÂTON", "au bâton", MAGES, "« Le bâton. Loin du corps, et loin des rideaux. »", ("trial_afar", "noitem", "untouched")),
+    ("magic", "GRIMOIRE", "au grimoire", MAGES, "« Le grimoire. Il faut le tenir, le lire, et rester en vie. Beaucoup font deux sur trois. »", ("trial_afar", "onetrick", "noblock")),
+]
+TRIALS = [("carriere", "Première épreuve, à la Carrière éteinte", 5), ("puits_fileuses", "Deuxième épreuve, au Puits des Fileuses", 9), ("garnison", "Troisième épreuve, à la Garnison oubliée", 13)]
+
+
+def branches():
+    for id, (kind, amount, short) in RULES.items():
+        File().save(f"Data/Clauses/{id}.tres", "ClauseResource", Id=text(id), Kind=kind, Amount=amount, Share="0.0", Short=text(short))
+    os.makedirs(os.path.join(ROOT, "Data", "Branches"), exist_ok=True)
+    for family, _, name, _, _, rules in BRANCHES:
+        f = File()
+        f.save(f"Data/Branches/{family}.tres", "BranchResource", Family=text(family), Name=text(name), Trials=f.many("ClauseResource", [f.link(f"res://Data/Clauses/{r}.tres") for r in rules]))
 
 
 def chapter():
     f = File()
-    slip = lambda id, goal, place, prompt, said, note, next, **more: step(
-        f, id, goal, said, [choice(f, id + "_keep", "GARDER LE TALON", "Un bout de papier de plus.", more.pop("reply"), note, next, Xp=more.pop("xp"))], dungeon=place, prompt=prompt, **more)
+    of = lambda order: [f"join_{b[0]}" for b in BRANCHES if b[3] == order]
+    pitch = {KNIGHTS: "« Un seul ordre, pour toute ta vie. Ici, on ne te demandera pas si tu pries. On te demandera ce que tu as fait. Quelle arme ? »",
+             MAGES: "« Les éclairés. Un seul ordre, pour toute ta vie. Nous aussi, nous allumons des choses, mais exprès. Bâton, ou grimoire ? »"}
     steps = [
-        step(f, "errand", "Demander à Garin ce qu’est ce vieux paquet",
-             "« Pour tes six ans, on t’avait commandé une épée. Une petite. Elle n’est jamais arrivée. » Son épaule grince. « Le livreur dormait au Vieux-Moulin. Je n’ai jamais demandé. »",
-             [choice(f, "promise", "JE LA RAMÈNE", "« Je passe devant, de toute façon. »", "« Elle sera trop petite. » Un temps. « Ramène-la quand même. »", "Mon père avait commandé une épée pour mes six ans. Elle n’est jamais arrivée. Le livreur dormait au Vieux-Moulin.", "mill"),
-              choice(f, "why_now", "POURQUOI MAINTENANT ?", "« Tu n’en avais jamais parlé. »", "« Ta mère y pense encore. Moi, non. » Il y pense.", "Mon père m’a parlé d’une épée commandée pour mes six ans, jamais arrivée. Il n’y pense plus. Il connaît encore la date de la commande.", "mill")],
-             who="garin", topic="LE VIEUX PAQUET"),
-        slip("mill", "Chercher la trace du paquet dans les Caves du Vieux-Moulin", "vieux_moulin", "lire le talon de livraison",
-             "« Une petite épée, pour la Croisée. Adresse juste. Prénom illisible. Retour par la Carrière. »",
-             "Le paquet est bien arrivé au moulin, tout près de chez nous. On l’a renvoyé : l’adresse était juste, le prénom illisible.", "quarry",
-             reply="Il était là. À une heure de marche de chez toi. On l’a renvoyé pour un prénom.", xp=60),
-        slip("quarry", "Suivre le paquet jusqu’à la Carrière éteinte", "carriere", "lire le talon de la carrière",
-             "« Vu passer. L’encre a coulé, juste à l’endroit du prénom. Le reste est sec. Retour par le Puits des Fileuses. »",
-             "À la Carrière, même histoire. L’encre a coulé à l’endroit du prénom, et nulle part ailleurs.", "well",
-             reply="Tu passes le doigt dessus. Le papier est lisse. Comme si l’on n’avait rien écrit.", xp=140),
-        slip("well", "Suivre le paquet jusqu’au Puits des Fileuses", "puits_fileuses", "lire le talon du puits",
-             "« J’ai recopié l’étiquette, elle était abîmée. Prénom compris. Je l’ai relue trois fois. » Sous la phrase, une étiquette neuve. À la place du prénom, rien.",
-             "Au Puits, quelqu’un a recopié l’étiquette, prénom compris. Le prénom n’y est plus.", "garrison",
-             reply="Une étiquette toute neuve, avec un trou au milieu de la phrase.", xp=260),
-        step(f, "garrison", "Suivre le paquet jusqu’à la Garnison oubliée",
-             "« Colis suspect. Une épée d’enfant. J’ai écrit le prénom hier soir au registre. Ce matin, la ligne est vide. Je n’ai pas bu. » La place est toujours vide.",
-             [choice(f, "write_name", "ÉCRIRE TON PRÉNOM", "La place est libre. C’est ton paquet, après tout.", "L’encre prend tout de suite. Ton prénom tient dans la place à la lettre près. Comme s’il n’avait jamais été ailleurs.", "À la Garnison, j’ai écrit mon prénom dans le blanc. Il y tient à la lettre près. L’encre n’a pas bougé, cette fois.", "depot", Xp=420),
-              choice(f, "leave_blank", "LAISSER LE BLANC", "Quelqu’un tenait à cette place.", "Tu refermes le registre. Derrière toi, tu jurerais que la plume a roulé.", "À la Garnison, le prénom écrit le soir avait disparu le matin. J’ai laissé la ligne vide. Elle n’est peut-être pas à moi.", "depot", Xp=420)],
-             dungeon="garnison", prompt="lire le registre des colis"),
-        step(f, "depot", "Descendre au dépôt de la Garnison, un étage plus bas",
-             "Le paquet est là, rangé tout seul. « Motif : ne concerne personne. » Le bon de commande est de la main de ton père : la date, le prix, « pour la main gauche ». Le prénom a été gratté.",
-             [choice(f, "take_blade", "PRENDRE L’ÉPÉE", "C’est pour ça que tu es là.", "Elle est légère. La garde tourne du mauvais côté. Dans ta main droite, elle tire un peu, comme une main qu’on te reprend.", "J’ai retrouvé l’épée de mes six ans. Elle est faite pour la main gauche. Je me sers de la droite.", "home", Xp=700)],
-             dungeon="garnison", floor=1, prompt="ouvrir le paquet"),
-        step(f, "home", "Rapporter l’épée à ta mère",
-             "Elle la pose sur sa paume. « Pour la main gauche, oui. Tu faisais tout de la gauche. » Elle regarde ta main droite. « Avant la fièvre. »",
-             [choice(f, "say_it", "LE DIRE", "« Je ne me souviens d’aucun avant. »", "Elle ne pleure pas. Elle prend ta main droite, et la garde. « Alors il y a un petit garçon que personne n’a cherché. » Puis : « Ne t’arrête pas de rentrer pour ça. »", "Je le lui ai dit. Elle a gardé ma main longtemps. Nous sommes deux à le chercher, maintenant.", GetsWeapon="res://Data/Weapons/six_years_sword.tres", Xp=900),
-              choice(f, "lie_home", "« J’AI CHANGÉ DE MAIN »", "Un mensonge, pour ce soir.", "« Bien sûr. » Elle range le bon de commande avec tes habits de cinq ans. Elle laisse le coffre ouvert. « Garde l’épée. Elle t’attendait. »", "J’ai dit que j’avais changé de main. Elle m’a cru. Elle a laissé le coffre ouvert toute la nuit.", GetsWeapon="res://Data/Weapons/six_years_sword.tres", Xp=900),
-              choice(f, "ask_name", "LE PRÉNOM", "« Dans le blanc, mon prénom tenait. »", "« Évidemment, c’est le tien. » La cuillère s’arrête. « Pourquoi dis-tu “tenait” ? » Aucun de vous deux n’a fini sa soupe.", "Je lui ai parlé du prénom. Elle a compris avant moi : si l’encre me l’a pris, c’est qu’elle l’avait pris à quelqu’un.", after=["write_name"], GetsWeapon="res://Data/Weapons/six_years_sword.tres", Xp=900)],
-             who="ysane", topic="L’ÉPÉE"),
+        step(f, "hilda", "Raconter ta chute à Hilda",
+             "« Te voilà debout ! Bravo. Magnifique. » Hilda n’a jamais dit bravo de sa vie. Ce n’est pas son visage. Ni sa voix, ni son âge. Et son râtelier a changé de côté.",
+             [choice(f, "where", "OÙ EST HILDA ?", "« La vraie. »", "« Devant toi ! Montre-moi cette bosse. » Elle rit de bon cœur. L’autre ne riait pas.", "Une inconnue tient le terrain de Hilda. Elle porte son nom, et range tout à l’envers. Qu’est-ce qui m’a fait venir ici ?", "sages"),
+              choice(f, "quiet", "SE TAIRE", "Elle te regarde un peu trop longtemps.", "« Tu ne dis rien ? Bravo. C’est très bien aussi. » Derrière elle, personne n’a l’air de trouver quoi que ce soit étrange.", "Hilda n’est plus Hilda. Je n’ai rien dit. On m’avait parlé d’un prix, et je n’ai pas voulu savoir. Je voudrais, maintenant.", "sages")],
+             who="hilda", topic="TU N’ES PAS HILDA"),
+        step(f, "sages", "Demander à ceux qui savent : qui est Hilda ?",
+             "« Un sort de ressemblance ! » Corvin tend la main, attend, la retourne. « … Non. Pas la moindre trace. » Il ferme tous ses livres. « Ces choses-là, c’est dans les livres du roi. Pas dans les miens. »",
+             [choice(f, "ask_books", "LES LIVRES DU ROI ?", "« Où ça ? »", "« Sa bibliothèque, au château de Hautegarde. Je n’y suis jamais entré. J’étais le meilleur de ma promotion, pourtant. Enfin, de la rangée. »", "Corvin ne trouve aucun sort. Les réponses, s’il y en a, sont dans la bibliothèque du roi.", "castle"),
+              choice(f, "ask_trust", "TU ME CROIS ?", "« Dis-moi que je ne rêve pas. »", "« Je crois que tu y crois. Et depuis ce matin, je compte mes corbeaux. » Il recompte. « Va voir les livres du roi. Vite, de préférence. »", "Corvin me croit un peu. Il compte ses corbeaux. Il m’envoie aux livres du roi, et il n’avait pas l’air de plaisanter.", "castle")],
+             who="corvin", topic="HILDA", enough=3, waiting="« Une inconnue ? Va d’abord demander aux autres. Je déteste avoir raison en premier. »",
+             leads=[lead(f, "ask_elwen", "Demander à Elwen", "Elle sort le registre. « Hilda, maîtresse d’armes, douze ans de maison. » Rien n’est gratté. L’encre est vieille. « Le registre ne se trompe jamais. C’est son seul charme. »", "Le registre de la guilde est en ordre. Hilda y est depuis douze ans. Même ligne, autre personne.", who="elwen", topic="HILDA"),
+                    lead(f, "ask_firmin", "Demander au maire", "« Une inconnue ? Je l’ai décorée deux fois ! » Il cherche pour quoi. « Tu as pris un coup. Dors. Un problème, ça se règle en dormant. Regarde : j’en ai très peu. »", "Le maire me conseille de dormir. Il l’a décorée deux fois. Il ne sait plus pour quoi.", who="firmin", topic="HILDA"),
+                    lead(f, "ask_ysane", "Demander à ta mère", "« Hilda ? Elle riait déjà comme ça quand tu marchais à peine. » Elle pose la main sur ton front, comme la nuit de la fièvre. « Tu n’as rien. » Elle ne l’enlève pas.", "Ma mère a toujours connu cette Hilda-là. Elle a laissé sa main sur mon front, comme la nuit de la fièvre.", who="ysane", topic="HILDA")]),
+        step(f, "castle", "Demander à Evrard, devant le château, l’entrée de la bibliothèque",
+             "« Les livres du roi ? Pour les ordres, et eux seuls. » Il regarde tes bottes. « Les chevaliers sacrés, au grand sanctuaire. Les magiciens éclairés, à la tour. Ils prennent des candidats libres. Ils en rendent, aussi. »",
+             [choice(f, "thank_guard", "ALORS, UN ORDRE", "Il suffit d’entrer chez eux pour entrer ici.", "« Un seul. On ne change pas. Ludmilla a essayé. » Ludmilla regarde ailleurs.", "La bibliothèque du roi n’ouvre qu’aux ordres. Il y en a deux, et l’on n’en choisit qu’un.", "enrol"),
+              choice(f, "push_guard", "ET SI JE PASSE ?", "« Là, entre vous deux. »", "« Alors je crie, et Ludmilla court. Nous sommes très au point. » Ludmilla s’échauffe.", "J’ai demandé à passer en force. Ils ont un plan pour ça. Il faudra entrer dans un ordre, comme tout le monde.", "enrol")],
+             who="evrard", topic="LA BIBLIOTHÈQUE", village="hautegarde"),
+        step(f, "enrol", "Choisir un ordre : Sigrune au grand sanctuaire, ou Théodora à la tour", pitch[KNIGHTS],
+             [choice(f, f"join_{family}", label, "Un seul ordre, une seule branche. C’est pour toute la partie.", reply + " Trois donjons, trois combats : reviens quand ils seront gagnés.",
+                     f"Me voilà en candidat libre chez {'les chevaliers sacrés' if order == KNIGHTS else 'les magiciens éclairés'}, {name}. Trois épreuves, dans trois donjons.".replace("en candidat libre chez", "à l’essai chez"), "trial_1",
+                     With=text(order), Pitch=text(pitch[order]), Branch=f.link(f"res://Data/Branches/{family}.tres")) for family, label, name, order, reply, _ in BRANCHES],
+             topic="L’ORDRE", village="hautegarde"),
+        *[step(f, f"trial_{k + 1}", goal, "L’épreuve se gagne en combattant.",
+               [choice(f, f"passed_{k + 1}", "NOTER", "", "C’est noté.", f"{goal} : tenue.", f"trial_{k + 2}" if k < 2 else "graduate")], dungeon=place, prompt="noter l’épreuve", trial=levels)
+          for k, (place, goal, levels) in enumerate(TRIALS)],
+        step(f, "graduate", "Retourner voir ton ordre, à Hautegarde", "« Je n’ai rien à corriger. C’est très agaçant. »",
+             [choice(f, "knighted", "LE DIPLÔME", "Trois épreuves sur trois.", "Elle signe si fort que la plume traverse. « Bienvenue chez nous. La bibliothèque du roi t’est ouverte. Essuie tes bottes. »", "J’ai mon diplôme des chevaliers sacrés, avec un trou au milieu. La bibliothèque du roi m’est ouverte.", "library",
+                     after=of(KNIGHTS), With=text(KNIGHTS), Pitch=text("Elle lit tes trois combats sans lever les yeux. « Je n’ai rien à corriger. C’est très agaçant. »"), Xp=900, Perk=2),
+              choice(f, "enlightened", "LE DIPLÔME", "Trois épreuves sur trois.", "L’encre brille, hésite, puis se calme. « Te voilà des nôtres. La bibliothèque du roi t’est ouverte. Et n’écris rien dans les marges, elles répondent. »", "J’ai mon diplôme des magiciens éclairés. Il est tiède. La bibliothèque du roi m’est ouverte.", "library",
+                     after=of(MAGES), With=text(MAGES), Pitch=text("« Trois combats, et aucun incendie. Enfin, aucun de trop. » Elle a l’air fière. Elle range le seau de sable."), Xp=900, Perk=2)],
+             topic="LES TROIS ÉPREUVES", village="hautegarde"),
+        step(f, "library", "Chercher des réponses dans la bibliothèque du roi, au château",
+             "« De l’équilibre. » Aucun nom d’auteur. « Rien n’entre dans le monde sans que rien n’en sorte. De l’autre côté, quelqu’un tient ta place. » La page suivante est un dessin.",
+             [choice(f, "turn_page", "TOURNER LA PAGE", "Le papier est froid comme une vitre.", "Un enfant à table, et son reflet. Chacun tient sa cuillère, mais pas de la même main. Dessous, la place d’une légende. Elle est vide.", "Rien sur ma venue. Mais un livre parle d’un monde de l’autre côté du miroir. On y voit un enfant et son reflet, chacun sa cuillère, chacun sa main.", Xp=600),
+              choice(f, "look_name", "CHERCHER TON NOM", "S’il est question de toi, autant le savoir.", "Ni ton nom, ni ta venue, ni ce qu’elle a coûté. Le livre retombe toujours à la même page : un enfant et son reflet, leur cuillère chacun d’une main.", "Mon nom n’est nulle part. Le livre s’ouvre toujours au même dessin : un enfant et son reflet, qui ne tiennent pas leur cuillère de la même main.", Xp=600)],
+             village="hautegarde", spot="home_library/Book"),
     ]
     echoes = [
-        echo(f, "say_it", "ysane", "« J’ai remis deux cuillères. Une de chaque côté. On ne sait jamais. »", "« Mange. On cherche mieux le ventre plein. Ça vaut pour vous deux. »"),
-        echo(f, "say_it", "garin", "« Ta mère m’a dit. » Il regarde la route. « Je n’ai rien vu. Un garde. Sous mon toit. » Puis : « Tu es de la maison. Ça, je l’ai vu. »"),
-        echo(f, "lie_home", "ysane", "« Tu tiens ta cuillère de la droite. Je regarde, c’est tout. Une mère, ça regarde. »"),
-        echo(f, "lie_home", "garin", "« Belle lame. Trop petite. » Il la tient de la main gauche, un instant. « Bien équilibrée. »"),
-        echo(f, "ask_name", "ysane", "« J’ai cousu ce prénom sur tout. J’ai vérifié. Il est partout. Je ne sais plus à qui je l’ai cousu. »"),
-        echo(f, "ask_name", "garin", "« Un prénom, ça se partage. Le pain aussi. » C’est la phrase la plus longue de sa semaine."),
+        echo(f, "turn_page", "garin", "« Petit, tu mangeais de la gauche. » Il s’arrête. « Non. Si. » Il regarde ta main. « Mange, ça refroidit. »"),
+        echo(f, "turn_page", "ysane", "« Tu regardes ta cuillère, pas ta soupe. » Elle regarde aussi la cuillère."),
+        echo(f, "look_name", "ysane", "« Ton nom ? Je l’ai cousu sur tout. » Elle vérifie une manche. Puis une autre. « Il est partout. »"),
+        echo(f, "look_name", "garin", "« Un nom, ça ne se cherche pas dans un livre. On le crie dehors, et quelqu’un se retourne. » Il ne crie pas."),
+        echo(f, "turn_page", "corvin", "« Un monde de l’autre côté ? » Il retourne son miroir contre le mur. « Par politesse. »"),
+        echo(f, "look_name", "corvin", "« Rien sur toi ? C’est peut-être bon signe. » Il réfléchit. « C’est peut-être le contraire. »"),
     ]
-    tale(f, "parcel", "Le paquet de tes six ans", 0, "croisee",
-         ["« Ton père attend un paquet depuis onze ans. Il dit que non. Il regarde la route tous les matins. »"], steps, echoes,
-         IsChapter="true", Ending=f.link("res://Data/Story/chapter_one.tres"))
+    tale(f, "balance", "L’autre Hilda", 0, "croisee",
+         ["« Hilda te cherche. Elle a l’air contente. Elle a toujours l’air contente. »"], steps, echoes,
+         IsChapter="true", AfterLoss="true", Ending=f.link("res://Data/Story/chapter_one.tres"))
 
 
 def ending():
-    """Les planches de fin : les dessins de l'introduction, relus autrement."""
+    """Les planches de fin : le dessin du livre, puis ceux de l'introduction, relus autrement."""
     f = File()
     amber, blue = "Color(0.95, 0.66, 0.28, 1)", "Color(0.35, 0.68, 1, 1)"
     pages = [
-        [("3_swords", amber, "Mon père m’a appris à tenir une épée. De la main droite.")],
-        [("3_fever", amber, "Mais dans ce lit, avant la fièvre, un petit garçon faisait tout de la gauche.")],
-        [("4_mirror", blue, "Ce soir, dans le miroir, mon reflet tient la petite épée de la main gauche. Il la tient mieux que moi.")],
-        [(None, blue, "Quelqu’un vivait ici avant moi. Il avait cinq ans. Je vais le retrouver.")],
+        [("5_reflection", amber, "Un enfant et son reflet. Chacun tient sa cuillère, mais pas de la même main.")],
+        [("3_fever", amber, "Avant la nuit de la fièvre, je mangeais de la main gauche. Après, de la droite. Personne n’a rien dit.")],
+        [("4_mirror", blue, "S’il y a un monde de l’autre côté, quelqu’un y a perdu la place que j’occupe.")],
+        [(None, blue, "Je sais ce que je cherche, maintenant. Une porte. Et derrière, un enfant de cinq ans.")],
     ]
     made = []
     for page in pages:
-        panels = [f.part("StoryPanelResource", Image=image and f.link(f"res://Assets/Story/{image}.png"), Text=text(said), Accent=accent) for image, accent, said in page]
+        panels = [f.part("StoryPanelResource", Image=image and f.link(f"res://Assets/Story/{image}.png", "Texture2D"), Text=text(said), Accent=accent) for image, accent, said in page]
         made.append(f.part("StoryPageResource", Panels=f.many("StoryPanelResource", panels)))
     f.save("Data/Story/chapter_one.tres", "StoryResource", Pages=f.many("StoryPageResource", made))
 
 
+branches()
 chapter()
 ending()
-
-# ───────────────────────────── Les annonces au tableau ─────────────────────────────
-
-for id, tale_id, title, said, author, hand, rank, gold, xp, points, advice, thanks in [
-    ("inquiry_goose", "goose", "Disparition d’une oie", "Mon oie de banquet a disparu. Porte fermée, quatre clés, aucun aveu. Je paie pour un nom. Discrétion exigée.", "Firmin Courtepaille, maire", 1, 0, 45, 60, 20,
-     "Une enquête, ça se marche. Interrogez dans l’ordre qui vous plaît, puis retournez voir le maire. Vous avez le droit de vous tromper. Eux s’en souviendront.", "Affaire classée. J’ai fait graver une plaque. Il n’y a pas de quoi, mais le graveur avait besoin de travail."),
-    ("inquiry_lamps", "lamps", "Lampes soufflées, galerie deux", "On éteint mes lampes. Tous les soirs, toute la galerie. Je veux savoir qui, avant que mes gars ne veuillent plus descendre.", "Dorn, chef de galerie", 0, 1, 90, 150, 32,
-     "Demandez-vous qui, mais aussi pourquoi. Dans une mine, le pourquoi a souvent meilleure odeur que le qui. Ou pire.", "C’est réglé. J’ai fait écrire sur la porte : « Si ça sent l’œuf, on remonte. » On rit, mais on remonte."),
-    ("inquiry_weights", "weights", "Un dixième en moins", "Du minerai disparaît en route. Prime pour un nom. N’importe lequel fera l’affaire, pourvu qu’il soit vite trouvé.", "Garrun, maître fondeur", 0, 2, 150, 320, 45,
-     "Il paie beaucoup pour une petite affaire. Je dis ça comme ça. Regardez aussi ce qu’on vous demande de ne pas regarder.", "Payé. C’est la guilde qui a insisté. Longuement."),
-    ("inquiry_page", "torn_page", "Une page du registre dix-neuf", "On a arraché une page à un registre de la guilde. Papier sans valeur. Nous la voulons quand même, avant demain.", "Capitaine Roswitha, garde de Hautegarde", 0, 2, 190, 420, 50,
-     "La page des absents. Aurore n’en dort plus. Parlez à ceux qui veillent la nuit : ils voient les autres veiller.", "Dossier refermé. J’ai demandé à la guilde de compter quatre ans, désormais. Personne n’a discuté."),
-    ("inquiry_attic", "attic", "Présence au grenier", "Des pas, la nuit, au-dessus de ma tête. Du fromage manque. J’ai du monde chez moi, et je les trouve tous louches.", "Léopold, quartier haut", 2, 3, 380, 900, 90,
-     "Un voleur prend ce qui se vend. Regardez ce qui manque : le fromage, la couverture. Ça ne se vend pas.", "La guilde a son argent, moi, mon silence. Dites… passez quand vous voulez. Le grenier est grand."),
-]:
-    f = File()
-    f.save(f"Data/Quests/{id}.tres", "QuestResource", Id=text(id), Title=text(title), Description=text(said), Author=text(author), Hand=hand, Kind=6, Tale=f.link(f"res://Data/Story/{tale_id}.tres"),
-           Count=1, MinRank=rank, RewardGold=gold, RewardXp=xp, RankPoints=points, Once="true", Advice=text(advice), Thanks=text(thanks))
-print("histoires écrites")

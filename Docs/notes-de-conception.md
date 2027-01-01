@@ -273,7 +273,7 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
   - Une arme secondaire ou un bouclier remplace une partie de ces cartes. Exemple : équiper un bouclier remplace 3 des 6 cartes de l'épée par 3 cartes de bouclier (Parade, Coup de bouclier, Garde…).
   - À décider : quelles 3 cartes de l'arme sont remplacées (fixé par l'arme, ou au choix du joueur) ?
 - **Monstres (décidé)** : les drops très rares sur les monstres sont des cartes de compétence, qu'on peut mettre dans son deck. Elles doivent être puissantes et marquantes, dans l'esprit des cartes de Ragnarok. Esprit isekai : « Vous avez acquis la compétence Hurlement ! »
-  - Prototype : le serpent bleu-venin et la fourmi soldat peuvent lâcher Crachat acide, le loup croc-de-fer Hurlement (5 %). Un tirage par monstre tué, jamais deux fois la même carte ; la carte rejoint la collection et se place dans le deck au feu de camp. Réglable dans la ressource de chaque monstre (groupe « Butin »).
+  - Prototype : le serpent bleu-venin et la fourmi soldat peuvent lâcher Crachat acide, le loup croc-de-fer Hurlement (5 %). Un tirage par monstre tué, une seule attaque, répétée ; la carte rejoint la collection et se place dans le deck au feu de camp. Réglable dans la ressource de chaque monstre (groupe « Butin »).
   - **Butin ordinaire (prototype en place)** : chaque monstre tué peut laisser des objets (loup : peau 60 %, croc 40 % ×1-2 ; slime : gelée 70 % ×1-2), réglables dans sa ressource (groupe « Butin », liste « Loot »). Ils vont dans le sac, visible au feu de camp et sauvegardé. Pas encore d'usage : artisanat et quêtes de la guilde viendront plus tard (§10).
 - **Évolution** : une carte qui a assez d'expérience évolue en une autre (voir 7.2).
 
@@ -1232,7 +1232,7 @@ L'univers et l'histoire du héros sont dans `Docs/lore.md`.
 - Trois pour commencer (`Data/Story/`) : l'impôt sur la pluie (rang F), Cinq tasses (rang E), la galerie qui frappe (rang E,
   Combegrise). Résumés dans `lore.md` §9 bis.
 
-### 10.11 bis Enquêtes, enchères et fin de chapitre (31/12/2026, demandé par l'auteur, réalisé ; scénarios provisoires)
+### 10.11 bis Enquêtes et enchères (31/12/2026, demandé par l'auteur, réalisé ; scénarios provisoires)
 
 - **Une enquête** se prend au tableau de la guilde. Le client explique, puis on suit les pistes dans l'ordre qu'on veut : des gens à
   interroger, un endroit à regarder. Certaines en ouvrent d'autres. À partir de trois, on peut nommer quelqu'un, et seulement ceux
@@ -1240,14 +1240,36 @@ L'univers et l'histoire du héros sont dans `Docs/lore.md`.
   On peut toujours avouer qu'on ne sait pas. La meilleure fin n'est jamais un simple nom.
 - **Un autre preneur** : dix contrats peuvent se rendre à quelqu'un d'autre, au comptoir. Payé plus cher, il coûte l'estime du
   village ; payé moins, il la gagne. Le mot de remerciement dit ce que ça a changé.
-- **Le premier chapitre** : un but toujours affiché (sous le cadre du héros), un talon à lire à l'entrée de chaque donjon vidé, une
-  vraie fin (planches, puis un petit bilan), et le jeu continue. Récompense : une épée courte de main gauche.
-- **Où s'arrête le chapitre** : à la Garnison, pas aux Forges. D'après `Tools/mesurer_rythme.py`, les Forges ne viennent que vers
-  vingt heures de jeu : la plupart des joueurs n'auraient jamais vu la fin.
 - **Rythme corrigé** : la Carrière, le Puits et la Garnison descendent d'un niveau (5, 8 et 11). Le deuxième donjon arrivait vers la
   sixième heure ; il arrive vers la quatrième. Ces heures sont **calculées** (vraies données, durées tirées des journaux de
   partie), pas jouées. Point faible restant : du niveau 4 au niveau 5, près de deux heures.
 - Les textes s'écrivent dans `Tools/generer_enquetes.py`, qui produit les fichiers de `Data/Story`.
+
+### 10.11 ter Le chapitre 1 (01/01/2027, trame de l'auteur, réalisé)
+
+Récit et textes : `lore.md` §1. Ce que ça change dans les règles :
+
+- **La mort** : pendant les premiers jours on s'évanouit, sans conséquence. Ensuite, la première mort remplace Hilda (autre modèle en
+  miroir, cour inversée, autres conseils), et chaque mort suivante remplace un habitant secondaire. Rien ne l'annonce. Qui n'est jamais
+  mort le fait en remontant de la Carrière vidée, et garde tout son butin.
+- **L'ordre** : un seul par partie, une seule branche. Il faut **une carte de cette branche au niveau 3**. Huit branches : épée, hache,
+  lance, bouclier, arc et dague chez les chevaliers ; bâton et grimoire chez les mages.
+- **Les épreuves** : un combat gagné à l'arme de la branche, dans chacun des trois donjons, avec sa condition (rappelée en haut de
+  l'écran pendant le combat) et contre des ennemis assez forts (niveau 5, 9 et 13). On peut réessayer autant qu'on veut.
+
+| Branche | Carrière | Puits | Garnison |
+|---|---|---|---|
+| Épée | une parade | 4 tours | un coup préparé |
+| Hache | 4 tours | sans parer | un coup préparé |
+| Lance | sans frapper au contact | sans reculer | un coup préparé |
+| Bouclier | se protéger deux fois | sans reculer | deux parades |
+| Arc | sans frapper au contact | 4 tours | sans être touché |
+| Dague | 4 tours | sans objet | deux parades |
+| Bâton | sans frapper au contact | sans objet | sans être touché |
+| Grimoire | sans frapper au contact | une seule attaque, répétée | sans parer |
+
+- **La fin** : la bibliothèque du roi, ouverte aux membres d'un ordre seulement. Puis le jeu continue.
+- Les textes s'écrivent dans `Tools/generer_enquetes.py` ; le dessin du livre dans `Tools/dessin_reflet/`.
 
 ### 10.12 Trophées à la maison (26/12/2026, validé par l'auteur, réalisé)
 

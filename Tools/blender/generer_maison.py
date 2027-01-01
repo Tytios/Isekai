@@ -921,6 +921,58 @@ def infirmary_door():
     return b.finish("infirmary_door")
 
 
+def lectern():
+    """Le lutrin de la bibliothèque du roi : un pied de bois sombre, un pupitre incliné, et le livre ouvert au dessin."""
+    b = Builder()
+    cylinder(b, 0, 0, 0, .07, .30, "colombage", segments=8, top_radius=.26)
+    cylinder(b, 0, 0, .07, .92, .055, "bois", segments=8)
+    cylinder(b, 0, 0, .44, .52, .085, "or", segments=8)
+    lean = lambda x, y, z: Vector((x, y * .88 - z * .47, 1.02 + y * .47 + z * .88))
+
+    def slab_at(x0, y0, z0, x1, y1, z1, mat):
+        prism(b, [lean(x0, y0, z0), lean(x1, y0, z0), lean(x1, y1, z0), lean(x0, y1, z0)], lean(0, 0, z1) - lean(0, 0, z0), mat)
+
+    slab_at(-.42, -.28, -.05, .42, .28, 0, "bois")
+    slab_at(-.42, -.32, -.05, .42, -.27, .06, "colombage")
+    slab_at(-.35, -.25, 0, .35, .23, .025, "cuir")
+    for s in (-1, 1):
+        x0, x1 = sorted((s * .012, s * .325))
+        slab_at(x0, -.23, .025, x1, .21, .065, "papier")
+    for k in range(7):
+        slab_at(-.29, .15 - k * .052, .065, -.05 - (k % 3) * .04, .158 - k * .052, .067, "encre")
+    # La page de droite : deux petites figures, de part et d'autre d'un trait.
+    slab_at(.160, -.12, .065, .168, .16, .067, "encre")
+    for x in (.10, .228):
+        slab_at(x - .024, -.07, .065, x + .024, .03, .067, "laine_bleue" if x > .16 else "cuir")
+        slab_at(x - .018, .04, .065, x + .018, .08, .067, "encre")
+    slab_at(.05, -.19, .065, .28, -.185, .067, "encre")
+    return b.finish("lectern")
+
+
+def library_door():
+    """Contre la courtine du château : un petit avant-corps de pierre, sa porte, et le livre ouvert au-dessus."""
+    b = Builder()
+    box(b, -.90, 0, 0, .90, 3.25, 2.60, "moellon")
+    box(b, -.98, -.02, 0, .98, 3.25, .24, "moellon_b")
+    for s in (-1, 1):  # un toit à deux pans, sous les créneaux
+        prism(b, [Vector((s * 1.12, -.10, 2.58)), Vector((0, -.10, 3.62)), Vector((0, -.10, 3.74)), Vector((s * 1.20, -.10, 2.64))][::s], Vector((0, 3.35, 0)), "tuile_toit")
+    prism(b, [Vector((-.96, -.02, 2.58)), Vector((.96, -.02, 2.58)), Vector((0, -.02, 3.62))], Vector((0, .2, 0)), "moellon_c")
+    for x0, x1 in ((-.92, -.66), (.66, .92)):
+        box(b, x0, -.22, 0, x1, 0, 2.20, "moellon_c")
+        box(b, x0 - .05, -.27, 0, x1 + .05, 0, .26, "moellon_b")
+    box(b, -1.0, -.28, 2.20, 1.0, 0, 2.48, "moellon_c")
+    box(b, -1.08, -.34, 2.48, 1.08, 0, 2.60, "moellon_b")
+    for k in range(4):
+        box(b, -.66 + k * .33 + .005, -.10, .02, -.66 + (k + 1) * .33 - .005, -.02, 2.19, ("bois", "plancher_c")[k % 2])
+    for z in (.34, 1.74):
+        box(b, -.64, -.125, z, .64, -.09, z + .09, "metal")
+    tavern.rod(b, (.50, -.14, .96), (.50, -.14, 1.20), .024, "or", sides=6)
+    for s in (-1, 1):  # le livre ouvert
+        prism(b, [Vector((0, -.30, 2.72)), Vector((s * .42, -.24, 2.80)), Vector((s * .42, -.24, 3.16)), Vector((0, -.30, 3.06))][::s], Vector((0, .10, 0)), "moellon")
+    box(b, -.025, -.34, 2.68, .025, -.20, 3.10, "or")
+    return b.finish("library_door")
+
+
 MODELS = {
     "cot": cot, "screen": screen, "infirmary_door": infirmary_door,
     "slab": slab, "wall_blades": blade_wall, "wall_hooks": hook_rail, "hide_frame": hide_frame, "bone_crate": bone_crate, "core_vise": core_vise, "knacker_door": knacker_door,
@@ -935,6 +987,7 @@ MODELS = {
     **{f"wall_{kind}": (lambda kind=kind: chart(kind)) for kind in ("map", "tally", "sky")}, "wall_papers": papers,
     "loom": loom, "anvil": anvil, "saddle": saddle, "canes": canes, "wall_laundry": laundry, "wall_vane": vane, "wall_hammers": hammers, "wall_portrait": portrait,
     "wall_mementos": mementos, "memento_mill": memento_mill, "memento_well": memento_well, "memento_garrison": memento_garrison, "memento_forge": memento_forge, "memento_quarry": memento_quarry, "memento_cistern": memento_cistern, "wall_fangs": fangs,
+    "lectern": lectern, "library_door": library_door,
     "wall_child_drawing": child_drawing, "toy_box": toy_box,
 }
 

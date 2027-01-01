@@ -40,6 +40,7 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="m37"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/ore_pile.glb" id="m38"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Parts/great_sanctuary.tscn" id="sanctuary"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/library_door.glb" id="library_door"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/tavern_front.glb" id="sign_tavern_front"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/guild_front.glb" id="sign_guild_front"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/forge_side.glb" id="sign_forge_side"]
@@ -384,6 +385,10 @@ scale = Vector3(8.000, 8.000, 8.000)
 position = Vector3(0.00, 0.00, -62.00)
 rotation_degrees = Vector3(0, 180.00, 0)
 scale = Vector3(8.000, 8.000, 8.000)
+
+[node name="LibraryDoor" parent="Buildings" groups=["obstacle"] instance=ExtResource("library_door")]
+position = Vector3(10.40, 0.00, -46.10)
+scale = Vector3(1.150, 1.150, 1.150)
 
 [node name="ClockHand" parent="Buildings" instance=ExtResource("m6")]
 position = Vector3(0.00, 9.04, -48.51)
@@ -1357,6 +1362,13 @@ position = Vector3(-10.13, 0, 15.59)
 [node name="home_shop" type="Marker3D" parent="Places"]
 position = Vector3(11.02, 0, 15.37)
 
+[node name="home_library" type="Marker3D" parent="Places"]
+position = Vector3(10.40, 0, -44.30)
+
+[node name="temple_c" type="Marker3D" parent="Places"]
+position = Vector3(-4.90, 0, 46.40)
+metadata/yaw = 70.0
+
 [node name="temple_a" type="Marker3D" parent="Places"]
 position = Vector3(-12.20, 0, 42.90)
 metadata/yaw = -58.0
@@ -1472,6 +1484,12 @@ position = Vector3(-10.13, 0, 16.79)
 metadata/kind = "Enter"
 metadata/prompt = "entrer chez Hermeline et Roswitha"
 metadata/model = "Buildings/House2"
+
+[node name="home_library" type="Marker3D" parent="Interactions"]
+position = Vector3(10.40, 0, -45.00)
+metadata/kind = "Enter"
+metadata/prompt = "entrer à la bibliothèque du roi"
+metadata/model = "Buildings/LibraryDoor"
 
 [node name="home_tower" type="Marker3D" parent="Interactions"]
 position = Vector3(18.50, 0, -33.10)

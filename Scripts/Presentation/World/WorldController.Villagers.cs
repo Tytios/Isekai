@@ -37,7 +37,7 @@ public partial class WorldController
     {
         public required VillagerResource Data { get; init; }
 
-        public required UnitView View { get; init; }
+        public required UnitView View { get; set; }
 
         public required ScheduleEntry[] Schedule { get; init; }
 
@@ -49,7 +49,7 @@ public partial class WorldController
         public ScheduleEntry? Current { get; set; }
 
         /// <summary>Ce qu'il porte contre lui (plateau, luth).</summary>
-        public Node3D? Carried { get; init; }
+        public Node3D? Carried { get; set; }
 
         /// <summary>Rang parmi les habitants : sa maison dans le hameau.</summary>
         public required int Index { get; init; }
@@ -71,10 +71,7 @@ public partial class WorldController
     /// <param name="index">Rang parmi les habitants : sa maison, sa place à une fête.</param>
     private void Settle(VillagerResource data, int index)
     {
-        UnitView view = UnitView.Create(data.IsKin ? Looks.AsKin(data.Visual!, _look) : data.Visual!, data.Id);
-        AddChild(view);
-        view.SetLabel(data.Name, new Color(1f, 0.86f, 0.55f));
-        Node3D? carried = data.Carried is { } item ? view.Carry(item, data.CarriedAt) : null;
+        UnitView view = NewVillagerView(data, out Node3D? carried);
         float angle = index * 2.1f;
         var villager = new Villager
         {

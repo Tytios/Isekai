@@ -54,7 +54,7 @@ Ses parents pleurent de soulagement ; il ajoute seulement « je n'ai pas demand�
 tombe sur le village : celle de l'enfant malade.
 Garin parle du « jour de ta naissance » sans se tromper : il parle de l'enfant d'avant.
 
-### Le chapitre 1 selon l'auteur **[A, 01/01/2027 ; en discussion, rien n'est encore dans le jeu]**
+### Le chapitre 1 selon l'auteur **[A, validé le 01/01/2027, dans le jeu]**
 
 - **Le déclic : la première mort. Hilda est remplacée.** Le héros ne comprend pas et se sent en danger.
   La nouvelle Hilda est **une toute nouvelle personne, qui porte le même nom**, avec un **effet miroir** sur l'ancienne.
@@ -76,13 +76,26 @@ Proposé par Claude et accepté par l'auteur le 01/01/2027 **[A]** :
 - **Le livre contient un dessin d'enfant et de son reflet**, chacun tenant sa cuillère d'une main différente.
 - La cuillère de Garin et la nuit de fièvre d'Ysane restent des indices, lus autrement après le déclic.
 
-Proposé par Claude, pas encore tranché **[P]** :
+Proposé par Claude et validé par l'auteur le 01/01/2027 **[A]** :
 
 - Avant la fin des premiers jours, une défaite n'est qu'un évanouissement : Hilda n'est remplacée qu'après.
 - Le joueur qui n'est jamais tombé meurt en finissant la Carrière : la roche cède après sa victoire, il garde son butin.
 - Les morts suivantes remplacent des habitants secondaires, sans rien annoncer. Jamais les parents dans ce chapitre.
 - Trois ou quatre sages (Corvin, Elwen, le maire), chacun se trompant à sa façon ; l'un d'eux envoie vers les livres du roi.
-- L'effet miroir de Hilda : l'épée dans l'autre main, la coiffure et la tenue inversées, sa salle rangée à l'envers.
+- L'effet miroir de Hilda : l'épée dans l'autre main, la coiffure et la tenue inversées, sa salle rangée à l'envers, et le caractère
+  aussi : l'ancienne lâchait un « pas mal » du bout des lèvres, la nouvelle félicite tout le monde.
+
+Mis en place par Claude, à corriger si besoin **[P]** :
+
+- **Sigrune**, grande maîtresse des chevaliers sacrés, devant le grand sanctuaire de Hautegarde. Les magiciens éclairés sont chez
+  **Théodora**, à sa tour. **Onésime** garde la bibliothèque, par une petite porte contre le château.
+- **Quatre personnes interrogées** : Elwen (le registre est en ordre), le maire (« dors »), la mère (elle laisse la main sur le front du
+  héros, comme la nuit de la fièvre), puis Corvin, qui envoie aux livres du roi et se met à compter ses corbeaux.
+- **Les trois donjons** : la Carrière éteinte, le Puits des Fileuses, la Garnison oubliée. Il suffit d'y gagner un combat dans la condition.
+- **Le livre**, « De l'équilibre », sans auteur : « Rien n'entre dans le monde sans que rien n'en sorte. De l'autre côté, quelqu'un tient
+  ta place. » Il s'ouvre toujours à la même page, et personne ne l'a jamais acheté.
+- **Dernière phrase du chapitre** : « Je sais ce que je cherche, maintenant. Une porte. Et derrière, un enfant de cinq ans. »
+- Douze habitants secondaires peuvent être remplacés ensuite, un par mort. Ils assurent connaître le héros depuis toujours.
 
 ## 2. La première vie
 
@@ -275,16 +288,7 @@ Fins : il revient souper, la mère reçoit son mot, ou l'on se tait. Maude et Ta
 soupe. C'est un golem qui travaillait avec les mineurs sans qu'on le remarque, coincé par l'éboulement. On le libère, on lui
 frappe la fin du service, ou l'on prend son cristal ; puis on dit la vérité à Ysolde, ou non.
 
-## 9 ter. Le premier chapitre et les enquêtes **[P : tout, à corriger ou à jeter]**
-
-**Refusé par l'auteur le 01/01/2027, encore dans le jeu en attendant sa trame.**
-**Le paquet de tes six ans** (fil du premier chapitre). Garin avait commandé une petite épée pour les six ans de l'enfant. Elle
-n'est jamais arrivée. On remonte sa trace, un talon par donjon : au Vieux-Moulin, « prénom illisible » ; à la Carrière, l'encre a
-coulé juste sur le prénom ; au Puits, l'étiquette recopiée a perdu le prénom ; à la Garnison, le prénom écrit le soir a disparu
-le matin. Le héros peut y écrire le sien : il tient à la lettre près. L'épée est au dépôt, faite **pour la main gauche**. Ysane :
-« Tu faisais tout de la gauche. Avant la fièvre. » On le lui dit, on lui ment, ou on lui parle du prénom. Puis quatre planches, et
-« Fin du premier chapitre ». Le but qui s'ouvre est celui retenu par l'auteur : retrouver l'enfant effacé **[A]**. Rien n'est dit
-de l'entité, ni de qui efface.
+## 9 ter. Les enquêtes **[P : tout, à corriger ou à jeter]**
 
 **Les enquêtes.** *L'oie du maire* : Bram l'a sauvée du four. *Les lampes* : Ysolde les souffle parce que la galerie sent le gaz.
 *Le minerai* : c'est le client, Garrun, qui triche sur son poids. *La page arrachée* : Radegonde a pris la page des absents pour

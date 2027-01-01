@@ -92,7 +92,7 @@ public partial class UnitView : Node3D
 
         if (visual.Model?.Instantiate<Node3D>() is { } model)
         {
-            model.Scale = Vector3.One * visual.Scale;
+            model.Scale = visual.Size;
             AddChild(model);
             _model = model;
             _modelRest = model.Position;
@@ -144,7 +144,7 @@ public partial class UnitView : Node3D
         if (_model is not null)
         {
             _visual = visual;
-            _model.Scale = Vector3.One * visual.Scale;
+            _model.Scale = visual.Size;
             ModelDresser.Apply(_model, visual);
             Drape();
             LeaveTrail(visual);

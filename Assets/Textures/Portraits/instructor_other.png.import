@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dyyss5xwl62nq"
-path="res://.godot/imported/six_years_sword.png-9b5049bfcc20df49970621b54c8d9804.ctex"
+uid="uid://dlwsap7j63l3g"
+path="res://.godot/imported/instructor_other.png-11d980d575cbb050a716c16412b6a117.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Textures/Items/six_years_sword.png"
-dest_files=["res://.godot/imported/six_years_sword.png-9b5049bfcc20df49970621b54c8d9804.ctex"]
+source_file="res://Assets/Textures/Portraits/instructor_other.png"
+dest_files=["res://.godot/imported/instructor_other.png-11d980d575cbb050a716c16412b6a117.ctex"]
 
 [params]
 

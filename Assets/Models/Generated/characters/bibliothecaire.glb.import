@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c6n3im5nqh230"
-path="res://.godot/imported/epee_enfant.glb-e24884d4574547ff2b8c7fb7f960a9cb.scn"
+uid="uid://cgptmxn8ylhrc"
+path="res://.godot/imported/bibliothecaire.glb-366bb7f6d6697488b9997dcdad626577.scn"
 
 [deps]
 
-source_file="res://Assets/Models/Generated/weapons/epee_enfant.glb"
-dest_files=["res://.godot/imported/epee_enfant.glb-e24884d4574547ff2b8c7fb7f960a9cb.scn"]
+source_file="res://Assets/Models/Generated/characters/bibliothecaire.glb"
+dest_files=["res://.godot/imported/bibliothecaire.glb-366bb7f6d6697488b9997dcdad626577.scn"]
 
 [params]
 

@@ -134,7 +134,7 @@ public partial class WorldController
     private MenuChoice ClimbChoice() => new("REMONTER", () =>
     {
         _choiceMenu.Close();
-        _ = ThroughTheDoor(LeaveDen);
+        ClimbOut();
         return null;
     }, true, "Tout ce que tu as trouvé est à toi, une fois dehors.");
 

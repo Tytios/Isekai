@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/bibliothecaire.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.70
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Idle_Clasped"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Hips")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 7
+Activity = "range ce qui est déjà rangé"
+Place = "home"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("schedule_script")
+FromHour = 23
+Activity = "dort entre deux rayons"
+Place = "bed"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "Chut. Il n’y a personne, mais les livres ont l’ouïe fine."
+Place = "home"
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "Les arrivées dans le royaume ? Troisième rayon. Des reines, un cirque, une girafe. Rien d’autre. La girafe a tout un chapitre."
+Place = "home"
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line_script")
+Text = "Le livre du lutrin ? Je ne l’ai jamais acheté. Je ne l’ai jamais rangé non plus. Il est toujours ouvert."
+Place = "home"
+
+[resource]
+script = ExtResource("script")
+Id = "onesime"
+Name = "Onésime"
+Role = "Bibliothécaire du roi"
+Home = "home_library"
+Visual = SubResource("visual")
+Schedule = [SubResource("s1"), SubResource("s2")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

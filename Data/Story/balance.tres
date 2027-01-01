@@ -1,0 +1,423 @@
+[gd_resource type="Resource" script_class="TaleResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/StoryChoiceResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryStepResource.cs" id="e1"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryLeadResource.cs" id="e2"]
+[ext_resource type="Resource" path="res://Data/Branches/sword.tres" id="e3"]
+[ext_resource type="Resource" path="res://Data/Branches/axe.tres" id="e4"]
+[ext_resource type="Resource" path="res://Data/Branches/lance.tres" id="e5"]
+[ext_resource type="Resource" path="res://Data/Branches/shield.tres" id="e6"]
+[ext_resource type="Resource" path="res://Data/Branches/bow.tres" id="e7"]
+[ext_resource type="Resource" path="res://Data/Branches/dagger.tres" id="e8"]
+[ext_resource type="Resource" path="res://Data/Branches/staff.tres" id="e9"]
+[ext_resource type="Resource" path="res://Data/Branches/magic.tres" id="e10"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryEchoResource.cs" id="e11"]
+[ext_resource type="Resource" path="res://Data/Story/chapter_one.tres" id="e12"]
+[ext_resource type="Script" path="res://Scripts/Data/TaleResource.cs" id="e13"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e0")
+Id = "where"
+Label = "OÙ EST HILDA ?"
+Hint = "« La vraie. »"
+Reply = "« Devant toi ! Montre-moi cette bosse. » Elle rit de bon cœur. L’autre ne riait pas."
+Note = "Une inconnue tient le terrain de Hilda. Elle porte son nom, et range tout à l’envers. Qu’est-ce qui m’a fait venir ici ?"
+Next = "sages"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("e0")
+Id = "quiet"
+Label = "SE TAIRE"
+Hint = "Elle te regarde un peu trop longtemps."
+Reply = "« Tu ne dis rien ? Bravo. C’est très bien aussi. » Derrière elle, personne n’a l’air de trouver quoi que ce soit étrange."
+Note = "Hilda n’est plus Hilda. Je n’ai rien dit. On m’avait parlé d’un prix, et je n’ai pas voulu savoir. Je voudrais, maintenant."
+Next = "sages"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("e1")
+Id = "hilda"
+Goal = "Raconter ta chute à Hilda"
+Villager = "hilda"
+Topic = "TU N’ES PAS HILDA"
+Text = "« Te voilà debout ! Bravo. Magnifique. » Hilda n’a jamais dit bravo de sa vie. Ce n’est pas son visage. Ni sa voix, ni son âge. Et son râtelier a changé de côté."
+Floor = 0
+TrialLevels = 0
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s1"), SubResource("s2")])
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("e0")
+Id = "ask_books"
+Label = "LES LIVRES DU ROI ?"
+Hint = "« Où ça ? »"
+Reply = "« Sa bibliothèque, au château de Hautegarde. Je n’y suis jamais entré. J’étais le meilleur de ma promotion, pourtant. Enfin, de la rangée. »"
+Note = "Corvin ne trouve aucun sort. Les réponses, s’il y en a, sont dans la bibliothèque du roi."
+Next = "castle"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("e0")
+Id = "ask_trust"
+Label = "TU ME CROIS ?"
+Hint = "« Dis-moi que je ne rêve pas. »"
+Reply = "« Je crois que tu y crois. Et depuis ce matin, je compte mes corbeaux. » Il recompte. « Va voir les livres du roi. Vite, de préférence. »"
+Note = "Corvin me croit un peu. Il compte ses corbeaux. Il m’envoie aux livres du roi, et il n’avait pas l’air de plaisanter."
+Next = "castle"
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("e2")
+Id = "ask_elwen"
+Goal = "Demander à Elwen"
+Villager = "elwen"
+Topic = "HILDA"
+Text = "Elle sort le registre. « Hilda, maîtresse d’armes, douze ans de maison. » Rien n’est gratté. L’encre est vieille. « Le registre ne se trompe jamais. C’est son seul charme. »"
+Note = "Le registre de la guilde est en ordre. Hilda y est depuis douze ans. Même ligne, autre personne."
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("e2")
+Id = "ask_firmin"
+Goal = "Demander au maire"
+Villager = "firmin"
+Topic = "HILDA"
+Text = "« Une inconnue ? Je l’ai décorée deux fois ! » Il cherche pour quoi. « Tu as pris un coup. Dors. Un problème, ça se règle en dormant. Regarde : j’en ai très peu. »"
+Note = "Le maire me conseille de dormir. Il l’a décorée deux fois. Il ne sait plus pour quoi."
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("e2")
+Id = "ask_ysane"
+Goal = "Demander à ta mère"
+Villager = "ysane"
+Topic = "HILDA"
+Text = "« Hilda ? Elle riait déjà comme ça quand tu marchais à peine. » Elle pose la main sur ton front, comme la nuit de la fièvre. « Tu n’as rien. » Elle ne l’enlève pas."
+Note = "Ma mère a toujours connu cette Hilda-là. Elle a laissé sa main sur mon front, comme la nuit de la fièvre."
+
+[sub_resource type="Resource" id="s9"]
+script = ExtResource("e1")
+Id = "sages"
+Goal = "Demander à ceux qui savent : qui est Hilda ?"
+Villager = "corvin"
+Topic = "HILDA"
+Text = "« Un sort de ressemblance ! » Corvin tend la main, attend, la retourne. « … Non. Pas la moindre trace. » Il ferme tous ses livres. « Ces choses-là, c’est dans les livres du roi. Pas dans les miens. »"
+Waiting = "« Une inconnue ? Va d’abord demander aux autres. Je déteste avoir raison en premier. »"
+Floor = 0
+TrialLevels = 0
+Leads = Array[ExtResource("e2")]([SubResource("s6"), SubResource("s7"), SubResource("s8")])
+Enough = 3
+Choices = Array[ExtResource("e0")]([SubResource("s4"), SubResource("s5")])
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("e0")
+Id = "thank_guard"
+Label = "ALORS, UN ORDRE"
+Hint = "Il suffit d’entrer chez eux pour entrer ici."
+Reply = "« Un seul. On ne change pas. Ludmilla a essayé. » Ludmilla regarde ailleurs."
+Note = "La bibliothèque du roi n’ouvre qu’aux ordres. Il y en a deux, et l’on n’en choisit qu’un."
+Next = "enrol"
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("e0")
+Id = "push_guard"
+Label = "ET SI JE PASSE ?"
+Hint = "« Là, entre vous deux. »"
+Reply = "« Alors je crie, et Ludmilla court. Nous sommes très au point. » Ludmilla s’échauffe."
+Note = "J’ai demandé à passer en force. Ils ont un plan pour ça. Il faudra entrer dans un ordre, comme tout le monde."
+Next = "enrol"
+
+[sub_resource type="Resource" id="s12"]
+script = ExtResource("e1")
+Id = "castle"
+Goal = "Demander à Evrard, devant le château, l’entrée de la bibliothèque"
+Villager = "evrard"
+Topic = "LA BIBLIOTHÈQUE"
+Text = "« Les livres du roi ? Pour les ordres, et eux seuls. » Il regarde tes bottes. « Les chevaliers sacrés, au grand sanctuaire. Les magiciens éclairés, à la tour. Ils prennent des candidats libres. Ils en rendent, aussi. »"
+Floor = 0
+Village = "hautegarde"
+TrialLevels = 0
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s10"), SubResource("s11")])
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("e0")
+Id = "join_sword"
+Label = "ÉPÉE"
+Hint = "Un seul ordre, une seule branche. C’est pour toute la partie."
+Reply = "« L’épée. Comme tout le monde. Montre-moi que ce n’est pas par habitude. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+Note = "Me voilà à l’essai chez les chevaliers sacrés, à l’épée. Trois épreuves, dans trois donjons."
+Next = "trial_1"
+With = "sigrune"
+Pitch = "« Un seul ordre, pour toute ta vie. Ici, on ne te demandera pas si tu pries. On te demandera ce que tu as fait. Quelle arme ? »"
+Branch = ExtResource("e3")
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("e0")
+Id = "join_axe"
+Label = "HACHE"
+Hint = "Un seul ordre, une seule branche. C’est pour toute la partie."
+Reply = "« La hache. Nous avons refait le plancher l’an dernier. Frappe dehors. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+Note = "Me voilà à l’essai chez les chevaliers sacrés, à la hache. Trois épreuves, dans trois donjons."
+Next = "trial_1"
+With = "sigrune"
+Pitch = "« Un seul ordre, pour toute ta vie. Ici, on ne te demandera pas si tu pries. On te demandera ce que tu as fait. Quelle arme ? »"
+Branch = ExtResource("e4")
+
+[sub_resource type="Resource" id="s15"]
+script = ExtResource("e0")
+Id = "join_lance"
+Label = "LANCE"
+Hint = "Un seul ordre, une seule branche. C’est pour toute la partie."
+Reply = "« La lance. On tient les gens loin. C’est un ordre qui me plaît. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+Note = "Me voilà à l’essai chez les chevaliers sacrés, à la lance. Trois épreuves, dans trois donjons."
+Next = "trial_1"
+With = "sigrune"
+Pitch = "« Un seul ordre, pour toute ta vie. Ici, on ne te demandera pas si tu pries. On te demandera ce que tu as fait. Quelle arme ? »"
+Branch = ExtResource("e5")
+
+[sub_resource type="Resource" id="s16"]
+script = ExtResource("e0")
+Id = "join_shield"
+Label = "BOUCLIER"
+Hint = "Un seul ordre, une seule branche. C’est pour toute la partie."
+Reply = "« Le bouclier. Un pas en arrière, et tout le monde derrière toi recule aussi. Souviens-t’en. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+Note = "Me voilà à l’essai chez les chevaliers sacrés, au bouclier. Trois épreuves, dans trois donjons."
+Next = "trial_1"
+With = "sigrune"
+Pitch = "« Un seul ordre, pour toute ta vie. Ici, on ne te demandera pas si tu pries. On te demandera ce que tu as fait. Quelle arme ? »"
+Branch = ExtResource("e6")
+
+[sub_resource type="Resource" id="s17"]
+script = ExtResource("e0")
+Id = "join_bow"
+Label = "ARC"
+Hint = "Un seul ordre, une seule branche. C’est pour toute la partie."
+Reply = "« L’arc. Si l’on te touche, c’est que tu regardais ta flèche au lieu de regarder le reste. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+Note = "Me voilà à l’essai chez les chevaliers sacrés, à l’arc. Trois épreuves, dans trois donjons."
+Next = "trial_1"
+With = "sigrune"
+Pitch = "« Un seul ordre, pour toute ta vie. Ici, on ne te demandera pas si tu pries. On te demandera ce que tu as fait. Quelle arme ? »"
+Branch = ExtResource("e7")
+
+[sub_resource type="Resource" id="s18"]
+script = ExtResource("e0")
+Id = "join_dagger"
+Label = "DAGUE"
+Hint = "Un seul ordre, une seule branche. C’est pour toute la partie."
+Reply = "« La dague ? » Elle baisse la voix. « Nos éclaireurs. On ne les présente jamais. Bonjour. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+Note = "Me voilà à l’essai chez les chevaliers sacrés, à la dague. Trois épreuves, dans trois donjons."
+Next = "trial_1"
+With = "sigrune"
+Pitch = "« Un seul ordre, pour toute ta vie. Ici, on ne te demandera pas si tu pries. On te demandera ce que tu as fait. Quelle arme ? »"
+Branch = ExtResource("e8")
+
+[sub_resource type="Resource" id="s19"]
+script = ExtResource("e0")
+Id = "join_staff"
+Label = "BÂTON"
+Hint = "Un seul ordre, une seule branche. C’est pour toute la partie."
+Reply = "« Le bâton. Loin du corps, et loin des rideaux. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+Note = "Me voilà à l’essai chez les magiciens éclairés, au bâton. Trois épreuves, dans trois donjons."
+Next = "trial_1"
+With = "theodora"
+Pitch = "« Les éclairés. Un seul ordre, pour toute ta vie. Nous aussi, nous allumons des choses, mais exprès. Bâton, ou grimoire ? »"
+Branch = ExtResource("e9")
+
+[sub_resource type="Resource" id="s20"]
+script = ExtResource("e0")
+Id = "join_magic"
+Label = "GRIMOIRE"
+Hint = "Un seul ordre, une seule branche. C’est pour toute la partie."
+Reply = "« Le grimoire. Il faut le tenir, le lire, et rester en vie. Beaucoup font deux sur trois. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+Note = "Me voilà à l’essai chez les magiciens éclairés, au grimoire. Trois épreuves, dans trois donjons."
+Next = "trial_1"
+With = "theodora"
+Pitch = "« Les éclairés. Un seul ordre, pour toute ta vie. Nous aussi, nous allumons des choses, mais exprès. Bâton, ou grimoire ? »"
+Branch = ExtResource("e10")
+
+[sub_resource type="Resource" id="s21"]
+script = ExtResource("e1")
+Id = "enrol"
+Goal = "Choisir un ordre : Sigrune au grand sanctuaire, ou Théodora à la tour"
+Topic = "L’ORDRE"
+Text = "« Un seul ordre, pour toute ta vie. Ici, on ne te demandera pas si tu pries. On te demandera ce que tu as fait. Quelle arme ? »"
+Floor = 0
+Village = "hautegarde"
+TrialLevels = 0
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s13"), SubResource("s14"), SubResource("s15"), SubResource("s16"), SubResource("s17"), SubResource("s18"), SubResource("s19"), SubResource("s20")])
+
+[sub_resource type="Resource" id="s22"]
+script = ExtResource("e0")
+Id = "passed_1"
+Label = "NOTER"
+Reply = "C’est noté."
+Note = "Première épreuve, à la Carrière éteinte : tenue."
+Next = "trial_2"
+
+[sub_resource type="Resource" id="s23"]
+script = ExtResource("e1")
+Id = "trial_1"
+Goal = "Première épreuve, à la Carrière éteinte"
+Text = "L’épreuve se gagne en combattant."
+Dungeon = "carriere"
+Floor = 0
+Prompt = "noter l’épreuve"
+TrialLevels = 5
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s22")])
+
+[sub_resource type="Resource" id="s24"]
+script = ExtResource("e0")
+Id = "passed_2"
+Label = "NOTER"
+Reply = "C’est noté."
+Note = "Deuxième épreuve, au Puits des Fileuses : tenue."
+Next = "trial_3"
+
+[sub_resource type="Resource" id="s25"]
+script = ExtResource("e1")
+Id = "trial_2"
+Goal = "Deuxième épreuve, au Puits des Fileuses"
+Text = "L’épreuve se gagne en combattant."
+Dungeon = "puits_fileuses"
+Floor = 0
+Prompt = "noter l’épreuve"
+TrialLevels = 9
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s24")])
+
+[sub_resource type="Resource" id="s26"]
+script = ExtResource("e0")
+Id = "passed_3"
+Label = "NOTER"
+Reply = "C’est noté."
+Note = "Troisième épreuve, à la Garnison oubliée : tenue."
+Next = "graduate"
+
+[sub_resource type="Resource" id="s27"]
+script = ExtResource("e1")
+Id = "trial_3"
+Goal = "Troisième épreuve, à la Garnison oubliée"
+Text = "L’épreuve se gagne en combattant."
+Dungeon = "garnison"
+Floor = 0
+Prompt = "noter l’épreuve"
+TrialLevels = 13
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s26")])
+
+[sub_resource type="Resource" id="s28"]
+script = ExtResource("e0")
+Id = "knighted"
+Label = "LE DIPLÔME"
+Hint = "Trois épreuves sur trois."
+Reply = "Elle signe si fort que la plume traverse. « Bienvenue chez nous. La bibliothèque du roi t’est ouverte. Essuie tes bottes. »"
+Note = "J’ai mon diplôme des chevaliers sacrés, avec un trou au milieu. La bibliothèque du roi m’est ouverte."
+Next = "library"
+After = PackedStringArray("join_sword", "join_axe", "join_lance", "join_shield", "join_bow", "join_dagger")
+With = "sigrune"
+Pitch = "Elle lit tes trois combats sans lever les yeux. « Je n’ai rien à corriger. C’est très agaçant. »"
+Xp = 900
+Perk = 2
+
+[sub_resource type="Resource" id="s29"]
+script = ExtResource("e0")
+Id = "enlightened"
+Label = "LE DIPLÔME"
+Hint = "Trois épreuves sur trois."
+Reply = "L’encre brille, hésite, puis se calme. « Te voilà des nôtres. La bibliothèque du roi t’est ouverte. Et n’écris rien dans les marges, elles répondent. »"
+Note = "J’ai mon diplôme des magiciens éclairés. Il est tiède. La bibliothèque du roi m’est ouverte."
+Next = "library"
+After = PackedStringArray("join_staff", "join_magic")
+With = "theodora"
+Pitch = "« Trois combats, et aucun incendie. Enfin, aucun de trop. » Elle a l’air fière. Elle range le seau de sable."
+Xp = 900
+Perk = 2
+
+[sub_resource type="Resource" id="s30"]
+script = ExtResource("e1")
+Id = "graduate"
+Goal = "Retourner voir ton ordre, à Hautegarde"
+Topic = "LES TROIS ÉPREUVES"
+Text = "« Je n’ai rien à corriger. C’est très agaçant. »"
+Floor = 0
+Village = "hautegarde"
+TrialLevels = 0
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s28"), SubResource("s29")])
+
+[sub_resource type="Resource" id="s31"]
+script = ExtResource("e0")
+Id = "turn_page"
+Label = "TOURNER LA PAGE"
+Hint = "Le papier est froid comme une vitre."
+Reply = "Un enfant à table, et son reflet. Chacun tient sa cuillère, mais pas de la même main. Dessous, la place d’une légende. Elle est vide."
+Note = "Rien sur ma venue. Mais un livre parle d’un monde de l’autre côté du miroir. On y voit un enfant et son reflet, chacun sa cuillère, chacun sa main."
+Xp = 600
+
+[sub_resource type="Resource" id="s32"]
+script = ExtResource("e0")
+Id = "look_name"
+Label = "CHERCHER TON NOM"
+Hint = "S’il est question de toi, autant le savoir."
+Reply = "Ni ton nom, ni ta venue, ni ce qu’elle a coûté. Le livre retombe toujours à la même page : un enfant et son reflet, leur cuillère chacun d’une main."
+Note = "Mon nom n’est nulle part. Le livre s’ouvre toujours au même dessin : un enfant et son reflet, qui ne tiennent pas leur cuillère de la même main."
+Xp = 600
+
+[sub_resource type="Resource" id="s33"]
+script = ExtResource("e1")
+Id = "library"
+Goal = "Chercher des réponses dans la bibliothèque du roi, au château"
+Text = "« De l’équilibre. » Aucun nom d’auteur. « Rien n’entre dans le monde sans que rien n’en sorte. De l’autre côté, quelqu’un tient ta place. » La page suivante est un dessin."
+Floor = 0
+Village = "hautegarde"
+Spot = "home_library/Book"
+TrialLevels = 0
+Enough = 0
+Choices = Array[ExtResource("e0")]([SubResource("s31"), SubResource("s32")])
+
+[sub_resource type="Resource" id="s34"]
+script = ExtResource("e11")
+Choice = "turn_page"
+Villager = "garin"
+Lines = PackedStringArray("« Petit, tu mangeais de la gauche. » Il s’arrête. « Non. Si. » Il regarde ta main. « Mange, ça refroidit. »")
+
+[sub_resource type="Resource" id="s35"]
+script = ExtResource("e11")
+Choice = "turn_page"
+Villager = "ysane"
+Lines = PackedStringArray("« Tu regardes ta cuillère, pas ta soupe. » Elle regarde aussi la cuillère.")
+
+[sub_resource type="Resource" id="s36"]
+script = ExtResource("e11")
+Choice = "look_name"
+Villager = "ysane"
+Lines = PackedStringArray("« Ton nom ? Je l’ai cousu sur tout. » Elle vérifie une manche. Puis une autre. « Il est partout. »")
+
+[sub_resource type="Resource" id="s37"]
+script = ExtResource("e11")
+Choice = "look_name"
+Villager = "garin"
+Lines = PackedStringArray("« Un nom, ça ne se cherche pas dans un livre. On le crie dehors, et quelqu’un se retourne. » Il ne crie pas.")
+
+[sub_resource type="Resource" id="s38"]
+script = ExtResource("e11")
+Choice = "turn_page"
+Villager = "corvin"
+Lines = PackedStringArray("« Un monde de l’autre côté ? » Il retourne son miroir contre le mur. « Par politesse. »")
+
+[sub_resource type="Resource" id="s39"]
+script = ExtResource("e11")
+Choice = "look_name"
+Villager = "corvin"
+Lines = PackedStringArray("« Rien sur toi ? C’est peut-être bon signe. » Il réfléchit. « C’est peut-être le contraire. »")
+
+[resource]
+script = ExtResource("e13")
+Id = "balance"
+Title = "L’autre Hilda"
+MinRank = 0
+Village = "croisee"
+Whispers = PackedStringArray("« Hilda te cherche. Elle a l’air contente. Elle a toujours l’air contente. »")
+Steps = Array[ExtResource("e1")]([SubResource("s3"), SubResource("s9"), SubResource("s12"), SubResource("s21"), SubResource("s23"), SubResource("s25"), SubResource("s27"), SubResource("s30"), SubResource("s33")])
+Echoes = Array[ExtResource("e11")]([SubResource("s34"), SubResource("s35"), SubResource("s36"), SubResource("s37"), SubResource("s38"), SubResource("s39")])
+IsChapter = true
+AfterLoss = true
+Ending = ExtResource("e12")

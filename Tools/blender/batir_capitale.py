@@ -134,6 +134,7 @@ put("Buildings", "GateArch", "capital", "gate_arch", 0, WALL, 180, SCALE)
 # ───────────────────────────── Édifices ─────────────────────────────
 
 build("Castle", "castle", 0, -62, 180, check=False)
+put("Buildings", "LibraryDoor", "house", "library_door", 10.4, -46.1, 0, 1.15, "obstacle")  # la bibliothèque du roi (chapitre 1)
 # L'aiguille de son horloge, à part : HamletView la tourne selon l'heure.
 put("Buildings", "ClockHand", "capital", "clock_hand", 0, -62 + 1.686 * SCALE, 180, SCALE, y=1.13 * SCALE)
 build("GuildHall", "city_guild", -16.2, -24.4, 180, 6.6)
@@ -318,6 +319,8 @@ def home(name, x, z, kinds=None):
 for name, x, z in (("home_1", -40, 20), ("home_2", -38, 39), ("home_3", 40, 40), ("home_west", -62, 10), ("home_south", -20, 66), ("home_mill", -40, -15), ("home_trades", 45, 25), ("home_east", 62, -25), ("home_castle", -40, -36), ("home_market", -14, 22), ("home_shop", 14, 22)):
     home(name, x, z)
 PLACES.update(temple_a=(-12.2, 42.9, -58), temple_b=(-12.2, 47.5, -122))
+PLACES["home_library"] = (10.4, -44.3)
+PLACES["temple_c"] = (-4.9, 46.4, 70)  # Sigrune, devant les marches
 PLACES["home_tower"] = (18.5, -31.9)  # Théodora dort dans sa tour
 INTERACTIONS = {
     "StableDoor": (-4.4, 69.4, "Stable", None, "voir les chevaux"), "MarketStall": (-20.5, 4.8, None, 1, "voir les étals de la grand-place"), "MarketStallEast": (20.5, 4.8, None, 1, "voir les étals de la grand-place"),

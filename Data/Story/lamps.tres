@@ -29,6 +29,7 @@ Villager = "dorn"
 Topic = "LES LAMPES"
 Text = "« Galerie deux. Chaque soir, on retrouve les lampes éteintes. Toutes. Mes gars parlent de fantômes, et les fantômes, ça ne prend pas de pioche. »"
 Floor = 0
+TrialLevels = 0
 Enough = 0
 Choices = Array[ExtResource("e0")]([SubResource("s1")])
 
@@ -145,6 +146,7 @@ Topic = "DONNER UN NOM"
 Text = "« J’écoute. Un nom, et il dort dehors ce soir. »"
 Waiting = "« Tu en as vu combien ? … Retournes-y. Je ne renvoie personne sur une moitié d’histoire. »"
 Floor = 0
+TrialLevels = 0
 Leads = Array[ExtResource("e2")]([SubResource("s8"), SubResource("s9"), SubResource("s10"), SubResource("s13")])
 Enough = 3
 Choices = Array[ExtResource("e0")]([SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")])

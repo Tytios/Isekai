@@ -34,6 +34,10 @@ public partial class HouseView : RoomView
     [Export(PropertyHint.MultilineText)]
     public string Asleep { get; set; } = string.Empty;
 
+    /// <summary>Réservée aux membres d'un ordre : ce qu'on répond aux autres (vide : ouverte à tous).</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string OrderOnly { get; set; } = string.Empty;
+
     public override void _Ready()
     {
         base._Ready();

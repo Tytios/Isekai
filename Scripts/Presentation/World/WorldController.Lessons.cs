@@ -21,7 +21,7 @@ public partial class WorldController
     /// <summary>Et l'on ne s'éloigne pas plus que cela (m) avant la fin de la formation.</summary>
     private const float HildaPatience = 20f;
 
-    private static Texture2D HildaFace => GD.Load<Texture2D>("res://Assets/Textures/Portraits/instructor.png");
+    private Texture2D HildaFace => GD.Load<Texture2D>(IsOtherHilda ? "res://Assets/Textures/Portraits/instructor_other.png" : "res://Assets/Textures/Portraits/instructor.png");
 
     private readonly LessonGuide _voice = new() { Name = "Voice", Low = true };
     private LessonBook _lessons = new();

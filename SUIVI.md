@@ -7,7 +7,7 @@
 | | Quoi | Depuis |
 |---|---|---|
 | ⏸️ | **Jouer dix heures pour de vrai** : le rythme n’est que calculé (fin de chapitre vers 13 à 14 h, du neuf chaque heure jusqu’à 17 h) ; il faut d’autres joueurs pour savoir si les deux premières heures accrochent | 31/12 |
-| 🟡 | **Lore à reprendre ensemble** : le premier chapitre proposé (le paquet de tes six ans) est refusé, à remplacer par ta trame ; carte du monde vue du ciel faite pour ça (`Captures/Ponderis - vue du ciel.jpg`) ; enquêtes à relire | 01/01 |
+| ⏸️ | **Chapitre 1 à jouer et à relire** : ta trame est dans le jeu, de la mort de Hilda au livre du roi ; à valider, les noms Sigrune et Onésime, les phrases et la condition de chaque épreuve (`Docs/lore.md`, §1) | 01/01 |
 | 🔴 | **6. Le côté Steam** : succès, sauvegarde en ligne, configuration minimale, démo | 31/12 |
 | 🔴 | **7. La fiche Steam** : IA à déclarer (intro, quelques modèles, textes, anglais), page en ligne deux semaines avant au moins, prix à fixer (13 à 15 € proposés) | 31/12 |
 
@@ -39,7 +39,8 @@
 
 | | Quoi | Quand |
 |---|---|---|
-| ✅ | **Vers l’accès anticipé, points 1 à 5** : garde ou coup préparé au choix à chaque tour, ennemis armés compris ; étages dans les six donjons ; cinq enquêtes au tableau et dix contrats que quelqu’un d’autre veut te racheter ; premier chapitre avec sa fin ; trois donjons ouverts un niveau plus tôt | 31/12 |
+| ✅ | **Chapitre 1, selon ta trame** : première mort et nouvelle Hilda en miroir, sages qui ne savent rien, deux ordres et huit branches, trois épreuves, bibliothèque du roi et son livre ; carte du monde vue du ciel | 01/01 |
+| ✅ | **Vers l’accès anticipé, points 1 à 5** : garde ou coup préparé au choix à chaque tour, ennemis armés compris ; étages dans les six donjons ; cinq enquêtes au tableau et dix contrats que quelqu’un d’autre veut te racheter ; trois donjons ouverts un niveau plus tôt | 31/12 |
 | ✅ | **Bande-annonce** (46 s) et **page de présentation** façon boutique, dans `Presentation/` ; mots qui ne se chevauchent plus en combat | 31/12 |
 | ✅ | **Images prises sur le jeu** : vraie Hilda et vrais monstres sur les portraits et les cartes, 50 objets modelés, fenêtres et menu décorés de vues du jeu, nouvelle icône ; plus d’image générée hors de l’introduction | 31/12 |
 | ✅ | **Moins de réflexes** : parade seulement en garde, coup appuyé seulement sur une ouverture, démonstration au premier petit jeu de chaque métier | 31/12 |

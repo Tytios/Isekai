@@ -28363,3 +28363,651 @@ msgstr "Ready Shoulder"
 #: Cards/outing_prop:Name
 msgid "Étai"
 msgstr "Pit Prop"
+
+#: Story/balance:Label
+msgid "ALORS, UN ORDRE"
+msgstr "AN ORDER, THEN"
+
+#: Story/chapter_one:Text
+msgid "Avant la nuit de la fièvre, je mangeais de la main gauche. Après, de la droite. Personne n’a rien dit."
+msgstr "Before the night of the fever, I ate with my left hand. Afterwards, with my right. Nobody said anything."
+
+#: Villagers/Capital/onesime:Role
+msgid "Bibliothécaire du roi"
+msgstr "King’s librarian"
+
+#: Story/balance:Label
+msgid "CHERCHER TON NOM"
+msgstr "LOOK FOR YOUR NAME"
+
+#: WorldController.Stories
+msgid "Carte de niveau {0}"
+msgstr "Level {0} card"
+
+#: Story/balance:Goal
+msgid "Chercher des réponses dans la bibliothèque du roi, au château"
+msgstr "Look for answers in the king’s library, at the castle"
+
+#: Story/balance:Goal
+msgid "Choisir un ordre : Sigrune au grand sanctuaire, ou Théodora à la tour"
+msgstr "Choose an order: Sigrune at the great sanctuary, or Théodora at the tower"
+
+#: Villagers/Capital/onesime:Text
+msgid "Chut. Il n’y a personne, mais les livres ont l’ouïe fine."
+msgstr "Shh. There is nobody here, but books have sharp ears."
+
+#: Story/balance:Note
+msgid "Corvin me croit un peu. Il compte ses corbeaux. Il m’envoie aux livres du roi, et il n’avait pas l’air de plaisanter."
+msgstr "Corvin believes me a little. He is counting his crows. He sent me to the king’s books, and he did not seem to be joking."
+
+#: Story/balance:Note
+msgid "Corvin ne trouve aucun sort. Les réponses, s’il y en a, sont dans la bibliothèque du roi."
+msgstr "Corvin finds no spell. The answers, if there are any, are in the king’s library."
+
+#: Story/balance:Reply
+msgid "C’est noté."
+msgstr "Noted."
+
+#: Story/balance:Goal
+msgid "Demander au maire"
+msgstr "Ask the mayor"
+
+#: Story/balance:Goal
+msgid "Demander à Elwen"
+msgstr "Ask Elwen"
+
+#: Story/balance:Goal
+msgid "Demander à Evrard, devant le château, l’entrée de la bibliothèque"
+msgstr "Ask Evrard, outside the castle, how to get into the library"
+
+#: Story/balance:Goal
+msgid "Demander à ceux qui savent : qui est Hilda ?"
+msgstr "Ask those who know: who is Hilda?"
+
+#: Story/balance:Goal
+msgid "Demander à ta mère"
+msgstr "Ask your mother"
+
+#: HouseLibrary
+msgid "Derrière la porte, quelqu’un ronfle, puis se dit « chut » à lui-même."
+msgstr "Behind the door, someone snores, then says “shh” to himself."
+
+#: Story/balance:Goal
+msgid "Deuxième épreuve, au Puits des Fileuses"
+msgstr "Second trial, in the Spinners’ Well"
+
+#: Story/balance:Note
+msgid "Deuxième épreuve, au Puits des Fileuses : tenue."
+msgstr "Second trial, in the Spinners’ Well: passed."
+
+#: Story/balance:Label
+msgid "ET SI JE PASSE ?"
+msgstr "WHAT IF I WALK IN?"
+
+#: Story/balance:Pitch
+msgid "Elle lit tes trois combats sans lever les yeux. « Je n’ai rien à corriger. C’est très agaçant. »"
+msgstr "She reads your three fights without looking up. “I have nothing to correct. It is very annoying.”"
+
+#: Story/balance:Reply
+msgid "Elle signe si fort que la plume traverse. « Bienvenue chez nous. La bibliothèque du roi t’est ouverte. Essuie tes bottes. »"
+msgstr "She signs so hard the quill goes through. “Welcome home. The king’s library is open to you. Wipe your boots.”"
+
+#: Story/balance:Text
+msgid "Elle sort le registre. « Hilda, maîtresse d’armes, douze ans de maison. » Rien n’est gratté. L’encre est vieille. « Le registre ne se trompe jamais. C’est son seul charme. »"
+msgstr "She takes out the register. “Hilda, weapons mistress, twelve years with us.” Nothing is scratched out. The ink is old. “The register is never wrong. It is its only charm.”"
+
+#: Story/balance:Hint
+msgid "Elle te regarde un peu trop longtemps."
+msgstr "She looks at you a little too long."
+
+#: Villagers/Capital/sigrune:Role
+msgid "Grande maîtresse des chevaliers sacrés"
+msgstr "Grand Mistress of the Sacred Knights"
+
+#: Story/balance:Topic
+msgid "HILDA"
+msgstr "HILDA"
+
+#: Story/balance:Note
+msgid "Hilda n’est plus Hilda. Je n’ai rien dit. On m’avait parlé d’un prix, et je n’ai pas voulu savoir. Je voudrais, maintenant."
+msgstr "Hilda is not Hilda any more. I said nothing. I had been told of a price, and I did not want to know. I would like to, now."
+
+#: Story/balance:Hint
+msgid "Il suffit d’entrer chez eux pour entrer ici."
+msgstr "Join them, and you may come in here."
+
+#: Villagers/Capital/sigrune:Text
+msgid "Je dors debout. Ne le répète pas aux novices : ils essaient, et ils tombent."
+msgstr "I sleep standing up. Do not tell the novices: they try, and they fall over."
+
+#: Story/chapter_one:Text
+msgid "Je sais ce que je cherche, maintenant. Une porte. Et derrière, un enfant de cinq ans."
+msgstr "I know what I am looking for now. A door. And behind it, a child of five."
+
+#: Story/balance:Note
+msgid "J’ai demandé à passer en force. Ils ont un plan pour ça. Il faudra entrer dans un ordre, comme tout le monde."
+msgstr "I asked about forcing my way in. They have a plan for that. I will have to join an order, like everyone else."
+
+#: Story/balance:Note
+msgid "J’ai mon diplôme des chevaliers sacrés, avec un trou au milieu. La bibliothèque du roi m’est ouverte."
+msgstr "I have my diploma from the Sacred Knights, with a hole in the middle. The king’s library is open to me."
+
+#: Story/balance:Note
+msgid "J’ai mon diplôme des magiciens éclairés. Il est tiède. La bibliothèque du roi m’est ouverte."
+msgstr "I have my diploma from the Enlightened Mages. It is lukewarm. The king’s library is open to me."
+
+#: Story/balance:Topic
+msgid "LA BIBLIOTHÈQUE"
+msgstr "THE LIBRARY"
+
+#: HouseLibrary
+msgid "LA BIBLIOTHÈQUE DU ROI"
+msgstr "THE KING’S LIBRARY"
+
+#: Story/balance:Label
+msgid "LE DIPLÔME"
+msgstr "THE DIPLOMA"
+
+#: Story/balance:Label
+msgid "LES LIVRES DU ROI ?"
+msgstr "THE KING’S BOOKS?"
+
+#: Story/balance:Topic
+msgid "LES TROIS ÉPREUVES"
+msgstr "THE THREE TRIALS"
+
+#: Story/balance:Note
+msgid "La bibliothèque du roi n’ouvre qu’aux ordres. Il y en a deux, et l’on n’en choisit qu’un."
+msgstr "The king’s library opens only to the orders. There are two, and you can choose only one."
+
+#: WorldController.Chapter
+msgid "La roche a cédé au-dessus de toi"
+msgstr "The rock gave way above you"
+
+#: Villagers/Capital/onesime:Text
+msgid "Le livre du lutrin ? Je ne l’ai jamais acheté. Je ne l’ai jamais rangé non plus. Il est toujours ouvert."
+msgstr "The book on the lectern? I never bought it. I never shelved it either. It is always open."
+
+#: Story/balance:Note
+msgid "Le maire me conseille de dormir. Il l’a décorée deux fois. Il ne sait plus pour quoi."
+msgstr "The mayor advises me to sleep. He has decorated her twice. He no longer knows what for."
+
+#: Story/balance:Hint
+msgid "Le papier est froid comme une vitre."
+msgstr "The paper is as cold as a window pane."
+
+#: Story/balance:Note
+msgid "Le registre de la guilde est en ordre. Hilda y est depuis douze ans. Même ligne, autre personne."
+msgstr "The guild register is in order. Hilda has been in it for twelve years. Same line, different person."
+
+#: Villagers/Capital/onesime:Text
+msgid "Les arrivées dans le royaume ? Troisième rayon. Des reines, un cirque, une girafe. Rien d’autre. La girafe a tout un chapitre."
+msgstr "Arrivals in the kingdom? Third shelf. Queens, a circus, a giraffe. Nothing else. The giraffe has a whole chapter."
+
+#: Story/balance:Topic
+msgid "L’ORDRE"
+msgstr "THE ORDER"
+
+#: Story/balance:Title
+msgid "L’autre Hilda"
+msgstr "The Other Hilda"
+
+#: Story/balance:Reply
+msgid "L’encre brille, hésite, puis se calme. « Te voilà des nôtres. La bibliothèque du roi t’est ouverte. Et n’écris rien dans les marges, elles répondent. »"
+msgstr "The ink shines, hesitates, then settles. “You are one of us now. The king’s library is open to you. And write nothing in the margins, they answer back.”"
+
+#: Story/balance:Text
+msgid "L’épreuve se gagne en combattant."
+msgstr "The trial is won by fighting."
+
+#: Story/balance:Note
+msgid "Ma mère a toujours connu cette Hilda-là. Elle a laissé sa main sur mon front, comme la nuit de la fièvre."
+msgstr "My mother has always known this Hilda. She left her hand on my forehead, as on the night of the fever."
+
+#: Story/balance:Note
+msgid "Me voilà à l’essai chez les chevaliers sacrés, au bouclier. Trois épreuves, dans trois donjons."
+msgstr "I am on trial with the Sacred Knights, with the shield. Three trials, in three dungeons."
+
+#: Story/balance:Note
+msgid "Me voilà à l’essai chez les chevaliers sacrés, à la dague. Trois épreuves, dans trois donjons."
+msgstr "I am on trial with the Sacred Knights, with the dagger. Three trials, in three dungeons."
+
+#: Story/balance:Note
+msgid "Me voilà à l’essai chez les chevaliers sacrés, à la hache. Trois épreuves, dans trois donjons."
+msgstr "I am on trial with the Sacred Knights, with the axe. Three trials, in three dungeons."
+
+#: Story/balance:Note
+msgid "Me voilà à l’essai chez les chevaliers sacrés, à la lance. Trois épreuves, dans trois donjons."
+msgstr "I am on trial with the Sacred Knights, with the spear. Three trials, in three dungeons."
+
+#: Story/balance:Note
+msgid "Me voilà à l’essai chez les chevaliers sacrés, à l’arc. Trois épreuves, dans trois donjons."
+msgstr "I am on trial with the Sacred Knights, with the bow. Three trials, in three dungeons."
+
+#: Story/balance:Note
+msgid "Me voilà à l’essai chez les chevaliers sacrés, à l’épée. Trois épreuves, dans trois donjons."
+msgstr "I am on trial with the Sacred Knights, with the sword. Three trials, in three dungeons."
+
+#: Story/balance:Note
+msgid "Me voilà à l’essai chez les magiciens éclairés, au bâton. Trois épreuves, dans trois donjons."
+msgstr "I am on trial with the Enlightened Mages, with the staff. Three trials, in three dungeons."
+
+#: Story/balance:Note
+msgid "Me voilà à l’essai chez les magiciens éclairés, au grimoire. Trois épreuves, dans trois donjons."
+msgstr "I am on trial with the Enlightened Mages, with the grimoire. Three trials, in three dungeons."
+
+#: Story/balance:Note
+msgid "Mon nom n’est nulle part. Le livre s’ouvre toujours au même dessin : un enfant et son reflet, qui ne tiennent pas leur cuillère de la même main."
+msgstr "My name is nowhere. The book always opens at the same drawing: a child and a reflection, not holding their spoons in the same hand."
+
+#: Story/balance:Label
+msgid "NOTER"
+msgstr "NOTE IT"
+
+#: Story/balance:Reply
+msgid "Ni ton nom, ni ta venue, ni ce qu’elle a coûté. Le livre retombe toujours à la même page : un enfant et son reflet, leur cuillère chacun d’une main."
+msgstr "Not your name, nor your coming, nor what it cost. The book always falls open at the same page: a child and a reflection, each with a spoon in a different hand."
+
+#: Villagers/Capital/sigrune:Text
+msgid "On m’a demandé si Élumine m’entendait. Je n’en sais rien. Moi, je l’entends ne rien dire, et j’avance."
+msgstr "Someone asked me if Élumine could hear me. I have no idea. I hear her say nothing, and I move on."
+
+#: Villagers/Capital/onesime:Name
+msgid "Onésime"
+msgstr "Onésime"
+
+#: Story/balance:Label
+msgid "OÙ EST HILDA ?"
+msgstr "WHERE IS HILDA?"
+
+#: WorldController.Death
+msgid "Où veux-tu te réveiller ?"
+msgstr "Where do you want to wake up?"
+
+#: WorldController.Death
+msgid "Plus de peur que de mal, mais l'expérience de ce combat est perdue."
+msgstr "More fright than harm, but the experience from this fight is lost."
+
+#: Story/balance:Goal
+msgid "Première épreuve, à la Carrière éteinte"
+msgstr "First trial, in the Unlit Quarry"
+
+#: Story/balance:Note
+msgid "Première épreuve, à la Carrière éteinte : tenue."
+msgstr "First trial, in the Unlit Quarry: passed."
+
+#: Story/balance:Goal
+msgid "Raconter ta chute à Hilda"
+msgstr "Tell Hilda about your fall"
+
+#: Story/balance:Goal
+msgid "Retourner voir ton ordre, à Hautegarde"
+msgstr "Go back to your order, in Hautegarde"
+
+#: Story/balance:Note
+msgid "Rien sur ma venue. Mais un livre parle d’un monde de l’autre côté du miroir. On y voit un enfant et son reflet, chacun sa cuillère, chacun sa main."
+msgstr "Nothing about my coming. But one book speaks of a world on the other side of the mirror. It shows a child and a reflection, each with a spoon, each with a hand."
+
+#: Story/balance:Label
+msgid "SE TAIRE"
+msgstr "SAY NOTHING"
+
+#: Story/balance:Hint
+msgid "S’il est question de toi, autant le savoir."
+msgstr "If it is about you, you may as well know."
+
+#: Story/chapter_one:Text
+msgid "S’il y a un monde de l’autre côté, quelqu’un y a perdu la place que j’occupe."
+msgstr "If there is a world on the other side, someone there lost the place I am in."
+
+#: Story/balance:Label
+msgid "TOURNER LA PAGE"
+msgstr "TURN THE PAGE"
+
+#: Story/balance:Label
+msgid "TU ME CROIS ?"
+msgstr "DO YOU BELIEVE ME?"
+
+#: Story/balance:Topic
+msgid "TU N’ES PAS HILDA"
+msgstr "YOU ARE NOT HILDA"
+
+#: DeathScreen
+msgid "TU T'ÉVANOUIS"
+msgstr "YOU FAINT"
+
+#: WorldController.Chapter
+msgid "Ton sac est encore sur ton dos, plein. C’est bien la seule chose qui soit restée en place."
+msgstr "Your bag is still on your back, and full. It is about the only thing that stayed where it was."
+
+#: Story/balance:Hint
+msgid "Trois épreuves sur trois."
+msgstr "Three trials out of three."
+
+#: Story/balance:Goal
+msgid "Troisième épreuve, à la Garnison oubliée"
+msgstr "Third trial, in the Forgotten Garrison"
+
+#: Story/balance:Note
+msgid "Troisième épreuve, à la Garnison oubliée : tenue."
+msgstr "Third trial, in the Forgotten Garrison: passed."
+
+#: Villagers/Capital/sigrune:Text
+msgid "Un chevalier sacré, c’est un garde qui a fini de se demander pourquoi. Ou qui n’a pas encore commencé."
+msgstr "A sacred knight is a guard who has stopped wondering why. Or who has not started yet."
+
+#: Story/chapter_one:Text
+msgid "Un enfant et son reflet. Chacun tient sa cuillère, mais pas de la même main."
+msgstr "A child and a reflection. Each holds a spoon, but not in the same hand."
+
+#: Story/balance:Reply
+msgid "Un enfant à table, et son reflet. Chacun tient sa cuillère, mais pas de la même main. Dessous, la place d’une légende. Elle est vide."
+msgstr "A child at a table, and a reflection. Each holds a spoon, but not in the same hand. Below, room for a caption. It is empty."
+
+#: Story/balance:Hint
+msgid "Un seul ordre, une seule branche. C’est pour toute la partie."
+msgstr "One order, one branch. It is for the whole game."
+
+#: Story/balance:Note
+msgid "Une inconnue tient le terrain de Hilda. Elle porte son nom, et range tout à l’envers. Qu’est-ce qui m’a fait venir ici ?"
+msgstr "A stranger is running Hilda’s training ground. She has her name, and puts everything away backwards. What brought me here?"
+
+#: Branches/shield:Name
+msgid "au bouclier"
+msgstr "with the shield"
+
+#: Branches/staff:Name
+msgid "au bâton"
+msgstr "with the staff"
+
+#: Branches/magic:Name
+msgid "au grimoire"
+msgstr "with the grimoire"
+
+#: Clauses/trial_parries:Short
+msgid "avec deux parades réussies"
+msgstr "with two successful parries"
+
+#: Clauses/trial_parry:Short
+msgid "avec une parade réussie"
+msgstr "with one successful parry"
+
+#: HouseLibrary
+msgid "chercher dans les rayons"
+msgstr "search the shelves"
+
+#: Villagers/Capital/onesime:Activity
+msgid "dort entre deux rayons"
+msgstr "sleeping between two shelves"
+
+#: Clauses/trial_swift:Short
+msgid "en 4 tours"
+msgstr "in 4 turns"
+
+#: Clauses/trial_prepared:Short
+msgid "en plaçant un coup préparé"
+msgstr "by landing a prepared strike"
+
+#: Clauses/trial_guard:Short
+msgid "en te protégeant deux fois"
+msgstr "by guarding yourself twice"
+
+#: Capital
+msgid "entrer à la bibliothèque du roi"
+msgstr "enter the king’s library"
+
+#: HouseLibrary
+msgid "lire le livre ouvert"
+msgstr "read the open book"
+
+#: HouseLibrary
+msgid "lire les dos des livres"
+msgstr "read the spines"
+
+#: Story/balance:Prompt
+msgid "noter l’épreuve"
+msgstr "note the trial"
+
+#: Villagers/Capital/onesime:Activity
+msgid "range ce qui est déjà rangé"
+msgstr "tidying what is already tidy"
+
+#: Clauses/trial_afar:Short
+msgid "sans frapper au contact"
+msgstr "without striking up close"
+
+#: Clauses/trial_steadfast:Short
+msgid "sans reculer"
+msgstr "without stepping back"
+
+#: Villagers/Capital/sigrune:Activity
+msgid "veille devant le sanctuaire"
+msgstr "keeping watch outside the sanctuary"
+
+#: Story/balance:Reply
+msgid "« Alors je crie, et Ludmilla court. Nous sommes très au point. » Ludmilla s’échauffe."
+msgstr "“Then I shout, and Ludmilla runs. We have it down to an art.” Ludmilla is warming up."
+
+#: HouseLibrary
+msgid "« Arrivées dans le royaume, de l’an 1 à nos jours. » Des reines, un cirque, une girafe. Personne qui soit venu comme toi."
+msgstr "“Arrivals in the kingdom, from year 1 to the present day.” Queens, a circus, a giraffe. Nobody who came the way you did."
+
+#: WorldController.Practice
+msgid "« Ce vieux parchemin rejoue les bêtes que tu as croisées. Tu vas être formidable. Tu l’es déjà. »"
+msgstr "“This old parchment replays the beasts you have met. You will be wonderful. You already are.”"
+
+#: HouseLibrary
+msgid "« De l’équilibre. » Aucun nom d’auteur. Un enfant et son reflet, chacun sa cuillère, chacun sa main. Tu refermes le livre. Il est ouvert."
+msgstr "“On Balance.” No author’s name. A child and a reflection, each with a spoon, each with a hand. You close the book. It is open."
+
+#: Story/balance:Text
+msgid "« De l’équilibre. » Aucun nom d’auteur. « Rien n’entre dans le monde sans que rien n’en sorte. De l’autre côté, quelqu’un tient ta place. » La page suivante est un dessin."
+msgstr "“On Balance.” No author’s name. “Nothing enters the world without something leaving it. On the other side, someone holds your place.” The next page is a drawing."
+
+#: Story/balance:Reply
+msgid "« Devant toi ! Montre-moi cette bosse. » Elle rit de bon cœur. L’autre ne riait pas."
+msgstr "“In front of you! Show me that bump.” She laughs heartily. The other one never laughed."
+
+#: Story/balance:Hint
+msgid "« Dis-moi que je ne rêve pas. »"
+msgstr "“Tell me I am not dreaming.”"
+
+#: Story/balance:Text
+msgid "« Hilda ? Elle riait déjà comme ça quand tu marchais à peine. » Elle pose la main sur ton front, comme la nuit de la fièvre. « Tu n’as rien. » Elle ne l’enlève pas."
+msgstr "“Hilda? She was already laughing like that when you could barely walk.” She puts her hand on your forehead, as on the night of the fever. “There is nothing wrong with you.” She leaves it there."
+
+#: Story/balance:Whispers
+msgid "« Hilda te cherche. Elle a l’air contente. Elle a toujours l’air contente. »"
+msgstr "“Hilda is looking for you. She seems happy. She always seems happy.”"
+
+#: Story/balance:Reply
+msgid "« Je crois que tu y crois. Et depuis ce matin, je compte mes corbeaux. » Il recompte. « Va voir les livres du roi. Vite, de préférence. »"
+msgstr "“I believe that you believe it. And since this morning, I have been counting my crows.” He counts again. “Go and see the king’s books. Quickly, for preference.”"
+
+#: Story/balance:Text
+msgid "« Je n’ai rien à corriger. C’est très agaçant. »"
+msgstr "“I have nothing to correct. It is very annoying.”"
+
+#: WorldController.Chapter
+msgid "« J’ai toujours habité ici. Toujours. Pourquoi tu ne dis rien ? »"
+msgstr "“I have always lived here. Always. Why are you so quiet?”"
+
+#: Story/balance:Reply
+msgid "« La dague ? » Elle baisse la voix. « Nos éclaireurs. On ne les présente jamais. Bonjour. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+msgstr "“The dagger?” She lowers her voice. “Our scouts. We never introduce them. Hello.” Three dungeons, three fights: come back when they are won."
+
+#: Story/balance:Reply
+msgid "« La hache. Nous avons refait le plancher l’an dernier. Frappe dehors. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+msgstr "“The axe. We had the floor redone last year. Strike outside.” Three dungeons, three fights: come back when they are won."
+
+#: Story/balance:Reply
+msgid "« La lance. On tient les gens loin. C’est un ordre qui me plaît. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+msgstr "“The spear. You keep people at a distance. I like that in an order.” Three dungeons, three fights: come back when they are won."
+
+#: Story/balance:Hint
+msgid "« La vraie. »"
+msgstr "“The real one.”"
+
+#: Story/balance:Reply
+msgid "« Le bouclier. Un pas en arrière, et tout le monde derrière toi recule aussi. Souviens-t’en. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+msgstr "“The shield. One step back, and everyone behind you steps back too. Remember that.” Three dungeons, three fights: come back when they are won."
+
+#: Story/balance:Reply
+msgid "« Le bâton. Loin du corps, et loin des rideaux. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+msgstr "“The staff. Away from the body, and away from the curtains.” Three dungeons, three fights: come back when they are won."
+
+#: Story/balance:Reply
+msgid "« Le grimoire. Il faut le tenir, le lire, et rester en vie. Beaucoup font deux sur trois. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+msgstr "“The grimoire. You must hold it, read it, and stay alive. Many manage two out of three.” Three dungeons, three fights: come back when they are won."
+
+#: Story/balance:Text
+msgid "« Les livres du roi ? Pour les ordres, et eux seuls. » Il regarde tes bottes. « Les chevaliers sacrés, au grand sanctuaire. Les magiciens éclairés, à la tour. Ils prennent des candidats libres. Ils en rendent, aussi. »"
+msgstr "“The king’s books? For the orders, and no one else.” He looks at your boots. “The Sacred Knights, at the great sanctuary. The Enlightened Mages, at the tower. They take outside candidates. They give some back, too.”"
+
+#: Story/balance:Pitch
+msgid "« Les éclairés. Un seul ordre, pour toute ta vie. Nous aussi, nous allumons des choses, mais exprès. Bâton, ou grimoire ? »"
+msgstr "“The Enlightened. One order, for your whole life. We light things up too, but on purpose. Staff, or grimoire?”"
+
+#: Story/balance:Hint
+msgid "« Là, entre vous deux. »"
+msgstr "“There, between the two of you.”"
+
+#: Story/balance:Reply
+msgid "« L’arc. Si l’on te touche, c’est que tu regardais ta flèche au lieu de regarder le reste. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+msgstr "“The bow. If you get touched, you were watching your arrow instead of everything else.” Three dungeons, three fights: come back when they are won."
+
+#: Story/balance:Reply
+msgid "« L’épée. Comme tout le monde. Montre-moi que ce n’est pas par habitude. » Trois donjons, trois combats : reviens quand ils seront gagnés."
+msgstr "“The sword. Like everyone. Show me it is not out of habit.” Three dungeons, three fights: come back when they are won."
+
+#: WorldController.Chapter
+msgid "« On se connaît bien, tous les deux. Depuis toujours. N’est-ce pas ? »"
+msgstr "“We know each other well, you and I. We always have. Haven’t we?”"
+
+#: Story/balance:Hint
+msgid "« Où ça ? »"
+msgstr "“Where?”"
+
+#: WorldController.Tutorial
+msgid "« Par-derrière, sans courir : tu frapperas en premier. Bravo d’avance. »"
+msgstr "“From behind, without running: you will strike first. Well done in advance.”"
+
+#: Story/balance:Lines
+msgid "« Petit, tu mangeais de la gauche. » Il s’arrête. « Non. Si. » Il regarde ta main. « Mange, ça refroidit. »"
+msgstr "“When you were little, you ate with your left.” He stops. “No. Yes.” He looks at your hand. “Eat, it’s getting cold.”"
+
+#: Story/balance:Lines
+msgid "« Rien sur toi ? C’est peut-être bon signe. » Il réfléchit. « C’est peut-être le contraire. »"
+msgstr "“Nothing about you? That may be a good sign.” He thinks. “It may be the opposite.”"
+
+#: Story/balance:Reply
+msgid "« Sa bibliothèque, au château de Hautegarde. Je n’y suis jamais entré. J’étais le meilleur de ma promotion, pourtant. Enfin, de la rangée. »"
+msgstr "“His library, in the castle at Hautegarde. I have never been inside. And yet I was top of my year. Well, of my row.”"
+
+#: WorldController.Tutorial
+msgid "« Te revoilà ! Bravo d’être là. Vraiment. Le parchemin t’attend, et moi aussi. J’attendais déjà. »"
+msgstr "“There you are again! Well done for being here. Really. The parchment is waiting, and so am I. I was already waiting.”"
+
+#: Story/balance:Text
+msgid "« Te voilà debout ! Bravo. Magnifique. » Hilda n’a jamais dit bravo de sa vie. Ce n’est pas son visage. Ni sa voix, ni son âge. Et son râtelier a changé de côté."
+msgstr "“Up on your feet! Well done. Magnificent.” Hilda has never said well done in her life. That is not her face. Nor her voice, nor her age. And her rack has changed sides."
+
+#: Story/balance:Lines
+msgid "« Ton nom ? Je l’ai cousu sur tout. » Elle vérifie une manche. Puis une autre. « Il est partout. »"
+msgstr "“Your name? I sewed it on everything.” She checks a sleeve. Then another. “It is everywhere.”"
+
+#: HouseLibrary
+msgid "« Traité des portes, tome II. » Le tome I est sorti. Depuis quatre-vingts ans, dit la fiche."
+msgstr "“Treatise on Doors, volume II.” Volume I is on loan. It has been for eighty years, says the card."
+
+#: Story/balance:Pitch
+msgid "« Trois combats, et aucun incendie. Enfin, aucun de trop. » Elle a l’air fière. Elle range le seau de sable."
+msgstr "“Three fights, and no fire. Well, no fire too many.” She looks proud. She puts away the bucket of sand."
+
+#: WorldController.Chapter
+msgid "« Tu me regardes comme si c’était la première fois. C’est mignon. »"
+msgstr "“You look at me as if it were the first time. How sweet.”"
+
+#: Story/balance:Reply
+msgid "« Tu ne dis rien ? Bravo. C’est très bien aussi. » Derrière elle, personne n’a l’air de trouver quoi que ce soit étrange."
+msgstr "“Nothing to say? Well done. That is fine too.” Behind her, nobody seems to find anything strange."
+
+#: Story/balance:Lines
+msgid "« Tu regardes ta cuillère, pas ta soupe. » Elle regarde aussi la cuillère."
+msgstr "“You are looking at your spoon, not your soup.” She looks at the spoon too."
+
+#: WorldController.Tutorial
+msgid "« Un coup préparé, un ennemi coincé, et bravo ! »"
+msgstr "“One prepared strike, one cornered enemy, and well done!”"
+
+#: Story/balance:Lines
+msgid "« Un monde de l’autre côté ? » Il retourne son miroir contre le mur. « Par politesse. »"
+msgstr "“A world on the other side?” He turns his mirror to face the wall. “Out of politeness.”"
+
+#: Story/balance:Lines
+msgid "« Un nom, ça ne se cherche pas dans un livre. On le crie dehors, et quelqu’un se retourne. » Il ne crie pas."
+msgstr "“You don’t look for a name in a book. You shout it outside, and somebody turns round.” He does not shout."
+
+#: Story/balance:Pitch
+msgid "« Un seul ordre, pour toute ta vie. Ici, on ne te demandera pas si tu pries. On te demandera ce que tu as fait. Quelle arme ? »"
+msgstr "“One order, for your whole life. Here, nobody will ask if you pray. They will ask what you have done. Which weapon?”"
+
+#: Story/balance:Reply
+msgid "« Un seul. On ne change pas. Ludmilla a essayé. » Ludmilla regarde ailleurs."
+msgstr "“Only one. You cannot change. Ludmilla tried.” Ludmilla looks away."
+
+#: Story/balance:Text
+msgid "« Un sort de ressemblance ! » Corvin tend la main, attend, la retourne. « … Non. Pas la moindre trace. » Il ferme tous ses livres. « Ces choses-là, c’est dans les livres du roi. Pas dans les miens. »"
+msgstr "“A likeness spell!” Corvin holds out his hand, waits, turns it over. “… No. Not the slightest trace.” He closes all his books. “That sort of thing is in the king’s books. Not in mine.”"
+
+#: WorldController.Tutorial
+msgid "« Un vrai lit efface toute la fatigue. Dors bien. Tu dors très bien. »"
+msgstr "“A real bed wipes away all tiredness. Sleep well. You sleep very well.”"
+
+#: WorldController.Tutorial
+msgid "« Une arme en main, l’autre dans le dos : {0} les échange. Bravo pour les deux. »"
+msgstr "“One weapon in hand, the other on your back: {0} swaps them. Well done for both.”"
+
+#: Story/balance:Text
+msgid "« Une inconnue ? Je l’ai décorée deux fois ! » Il cherche pour quoi. « Tu as pris un coup. Dors. Un problème, ça se règle en dormant. Regarde : j’en ai très peu. »"
+msgstr "“A stranger? I decorated her twice!” He tries to remember what for. “You took a knock. Sleep. Sleep settles any problem. Look at me: I have very few.”"
+
+#: Story/balance:Waiting
+msgid "« Une inconnue ? Va d’abord demander aux autres. Je déteste avoir raison en premier. »"
+msgstr "“A stranger? Go and ask the others first. I hate being right before everyone else.”"
+
+#: WorldController.Chapter
+msgid "ÉPREUVE TENUE : {0}."
+msgstr "TRIAL PASSED: {0}."
+
+#: WorldController.Chapter
+msgid "Épreuve"
+msgstr "Trial"
+
+#: WorldController.Chapter
+msgid "Épreuve ({0}) : pas cette fois. Tu peux réessayer."
+msgstr "Trial ({0}): not this time. You can try again."
+
+#: WorldController.Chapter
+msgid "Épreuve : ceux-là étaient trop faibles pour compter."
+msgstr "Trial: those were too weak to count."
+
+#: Branches/dagger:Name
+msgid "à la dague"
+msgstr "with the dagger"
+
+#: Branches/axe:Name
+msgid "à la hache"
+msgstr "with the axe"
+
+#: Branches/lance:Name
+msgid "à la lance"
+msgstr "with the spear"
+
+#: Branches/bow:Name
+msgid "à l’arc"
+msgstr "with the bow"
+
+#: Branches/sword:Name
+msgid "à l’épée"
+msgstr "with the sword"
