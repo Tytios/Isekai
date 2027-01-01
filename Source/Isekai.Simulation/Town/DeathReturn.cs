@@ -17,6 +17,9 @@ public enum ReturnPlace
 
     /// <summary>Un soigneur d'un groupe voisin l'a relevé sur place.</summary>
     Healer,
+
+    /// <summary>Les trois premiers jours : le rôdeur de Hilda le porte à l'infirmerie, sans qu'on ait à choisir.</summary>
+    Ranger,
 }
 
 /// <summary>Conditions d'un retour.</summary>
@@ -40,6 +43,9 @@ public static class DeathReturn
 
     /// <summary>Chance (sur 100) que le soigneur choisisse d'aider.</summary>
     public const int HealerChance = 65;
+
+    /// <summary>Le rôdeur est déjà payé : gratuit, mais l'on repart aussi fourbu que de la guilde.</summary>
+    public static ReturnTerms Watched { get; } = new(ReturnPlace.Ranger, 0, 0.4f, 0.25f);
 
     /// <summary>Dédommagement du soigneur : quelques pièces, jamais plus que la bourse.</summary>
     public static int HealerFee(int level, int gold) => Math.Min(gold, 3 + level);

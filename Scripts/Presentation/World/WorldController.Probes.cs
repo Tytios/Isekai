@@ -1486,7 +1486,10 @@ public partial class WorldController
             bool over = false;
             for (int tries = 0; tries < 3 && played == 0; tries++)
             {
+                // Perdu sans une carte jouée : l'écran de mort est encore là, et le héros à terre.
+                _deathScreen.Close();
                 _awaitingReturn = false;
+                _heroHp = MaxHeroHp;
                 _engageAllowedAt = 0;
                 // Un combat précédent a pu l'emporter : on en remet un. Un vétéran, lui, abattrait le héros avant sa première carte.
                 WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == foeId && m.LevelBonus == 0 && !m.Busy && CellBeside(m) is not null);

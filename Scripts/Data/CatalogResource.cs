@@ -166,4 +166,8 @@ public partial class CatalogResource : Resource
     /// <summary>Celle qui porte son nom après la première mort.</summary>
     [Export]
     public PackedScene? InstructorOther { get; set; }
+
+    /// <summary>L'allure du rôdeur qu'elle a payé : on ne le voit que de dos, ou presque.</summary>
+    [Export]
+    public UnitVisualResource? Watcher { get; set; }
 }

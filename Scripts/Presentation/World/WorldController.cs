@@ -815,6 +815,7 @@ public partial class WorldController : Node3D
         _trailLog = save.World.Trails;
         _stories = new StoryLog(save.World.Stories);
         _erasures = new Erasures(save.World.Erased);
+        LoadWatcher(save);
         foreach (DungeonState dungeon in save.World.Dungeons)
         {
             _dungeonStates[dungeon.Id] = dungeon;
@@ -934,6 +935,7 @@ public partial class WorldController : Node3D
             Trails = _trailLog,
             Stories = _stories.Capture(),
             Erased = _erasures.Capture(),
+            WatchedUntil = _watcher.EndsAt,
             Dungeons = _living?.Depths.Capture() ?? _dungeonStates.Values.OrderBy(d => d.Id, System.StringComparer.Ordinal).ToList(),
             Lapsed = _lapsed.ToList(),
             Fugitives = _fugitives.All.ToList(),
@@ -2399,7 +2401,7 @@ public partial class WorldController : Node3D
     private void RefreshExplorationHud()
     {
         RefreshTracking();
-        if (_seemsBattered != IsBattered)
+        if (_seemsBattered != IsBattered || _seemsAlone != IsWatchOver)
         {
             RefreshObjective();
         }

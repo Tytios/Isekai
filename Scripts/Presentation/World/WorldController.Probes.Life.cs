@@ -292,7 +292,7 @@ public partial class WorldController
                 _rescuer = helper;
             }
 
-            WakeUp(DeathReturn.Options(100000, _progress.Level, InnPrice, healerHelps: true).First(t => t.Place.ToString() == wake[1]), VillageCell);
+            WakeUp(DeathReturn.Options(100000, _progress.Level, InnPrice, healerHelps: true).Append(DeathReturn.Watched).First(t => t.Place.ToString() == wake[1]), VillageCell);
             if (wake.Length > 2)
             {
                 // « :3.5 » : la scène se fige après ce temps.

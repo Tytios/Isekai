@@ -11,5 +11,6 @@ Goal = "Bats ta première bête, hors du hameau"
 Person = "hilda"
 Errand = "Raconte ta prise à Hilda, au centre de formation"
 Speech = "Avec tous tes doigts ! Ton père me doit une bière. Prends cet arc. En plein combat, {swap} échange tes deux armes, et le coup qui suit porte plus fort. Va montrer ça à ton père, à la porte."
+OtherSpeech = "Tous tes doigts, bravo ! Je n’ai pas douté une seconde. Prends cet arc. En plein combat, {swap} échange tes deux armes, et le coup qui suit porte plus fort. Va montrer ça à ton père, et bravo à lui aussi."
 Coins = 15
 Weapon = ExtResource("w")

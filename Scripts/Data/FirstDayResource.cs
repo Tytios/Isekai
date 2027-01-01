@@ -29,6 +29,10 @@ public partial class FirstDayResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string Speech { get; set; } = string.Empty;
 
+    /// <summary>Ce qu'en dit l'autre Hilda, si la première n'est plus là pour l'entendre (vide : la même chose).</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string OtherSpeech { get; set; } = string.Empty;
+
     /// <summary>Pièces de cuivre.</summary>
     [Export(PropertyHint.Range, "0,500")]
     public int Coins { get; set; }

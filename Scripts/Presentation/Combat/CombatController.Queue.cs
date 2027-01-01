@@ -59,13 +59,10 @@ public partial class CombatController
             _plan.TryAddMove(steps[0]);
         }
 
-        if (_plan.Ghost.Cards.Playable.FirstOrDefault(c => c.Definition.Targeting == CardTargeting.Self && c.Definition.Kind != CardKind.Status) is { } card)
+        // La main est tirée au sort : la première carte sur soi peut coûter trop cher après un pas. Une autre, sinon un second pas.
+        if (!_plan.Ghost.Cards.Playable.Where(c => c.Definition.Targeting == CardTargeting.Self && c.Definition.Kind != CardKind.Status).ToList().Any(c => _plan.TryAddCard(c, null)) && steps.Count > 0)
         {
-            _plan.TryAddCard(card, null);
-        }
-        else if (steps.FirstOrDefault(c => c.DistanceTo(steps[0]) == 1, _hero.Position) is var next && next != _hero.Position)
-        {
-            _plan.TryAddMove(next);
+            _ = steps.Where(c => c.DistanceTo(steps[0]) == 1).Any(c => _plan.TryAddMove(c));
         }
 
         RefreshPlan();

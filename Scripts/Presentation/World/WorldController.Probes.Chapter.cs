@@ -34,6 +34,25 @@ public partial class WorldController
         Probe(IsFaint && !_erasures.HasBegun, "un évanouissement efface quelqu'un");
         _tutorial = taught;
 
+        // Le rôdeur de Hilda : trois jours où l'on ne choisit rien et où personne ne disparaît, puis Elwen l'annonce.
+        Watcher before = _watcher;
+        _watcher = new Watcher();
+        _watcher.Hire(PlaySeconds);
+        int coins = _purse.Copper;
+        _awaitingReturn = true;
+        ChooseReturn(_heroCell);
+        Probe(IsFaint && _deathScreen.IsOpen, "le rôdeur laisse le héros par terre");
+        WakeUp(DeathReturn.Watched, _heroCell);
+        _deathScreen.Close();
+        Probe(_room == Infirmary && _purse.Copper == coins && !_erasures.HasBegun && !IsWatchOver, "le rôdeur ne ramène pas le héros à l'infirmerie, ou se fait payer");
+        LeaveRoom();
+        Probe(CaptureSave().World.WatchedUntil == _watcher.EndsAt, "la sauvegarde oublie le rôdeur");
+        _watcher = new Watcher(PlaySeconds - 1);
+        RefreshObjective();
+        Probe(!IsFaint && IsWatchOver && FirstDayPlace()?.Name == WatchClerk && _firstDayMark is not null && _objective.Text.Contains(WatchClerk, System.StringComparison.Ordinal), $"rien ne dit que le rôdeur est parti ({IsFaint}, {IsWatchOver}, {FirstDayPlace()?.Name}, {_firstDayMark is not null}, {_objective.Text})");
+        Probe(WatchTalk(WatchClerkId) is not null && WatchTalk(WatchClerkId) is null && _firstDayMark is null, "Elwen ne parle pas du rôdeur, ou en parle deux fois");
+        _watcher = before;
+
         // L'épreuve, jouée dans la vraie Carrière avec une condition facile.
         _erasures = new Erasures(new[] { Erasures.First });
         StoryChoiceResource join = chapter.Steps.SelectMany(s => s.Choices).First(c => c.Branch?.Family == "sword");

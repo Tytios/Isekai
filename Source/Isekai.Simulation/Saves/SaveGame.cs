@@ -233,6 +233,9 @@ public sealed record WorldSave
     /// <summary>Ceux dont un autre a pris la place (<see cref="Town.Erasures"/>). Absent des anciennes sauvegardes : personne.</summary>
     public List<string> Erased { get; init; } = new();
 
+    /// <summary>Fin de la garde du rôdeur (<see cref="Town.Watcher"/>), en secondes de partie. Zéro : réglé. <c>null</c> : pas engagé, ou partie plus ancienne que lui.</summary>
+    public double? WatchedUntil { get; init; }
+
     /// <summary>Rencontres de voyage.</summary>
     public World.EncounterState Encounters { get; init; } = new();
 

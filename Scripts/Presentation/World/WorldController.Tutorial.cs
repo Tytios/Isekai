@@ -221,9 +221,13 @@ public partial class WorldController
 
     private bool _seemsBattered;
 
+    /// <summary>Le rappel tient compte du départ du rôdeur.</summary>
+    private bool _seemsAlone;
+
     private void RefreshObjective()
     {
         _seemsBattered = IsBattered;
+        _seemsAlone = IsWatchOver;
         string text = _tutorial.Step switch
         {
             not TutorialStep.Meet when IsBattered => "Tu tiens à peine debout : dors au feu de camp, ou chez toi",
@@ -232,6 +236,7 @@ public partial class WorldController
             TutorialStep.Report => $"Retourne voir {InstructorName}",
             TutorialStep.Dress => $"Mets ta ceinture et garnis-la [{InputActions.KeyOf(InputActions.Bag)}]",
             TutorialStep.Graduate => $"{InstructorName} a quelque chose pour toi",
+            _ when IsWatchOver => $"{WatchClerk} a des nouvelles de ton rôdeur, à la guilde",
             _ when InGuild && _guild.RankPoints == 0 && !_guild.ActiveQuests.Any() => $"Prends une quête au tableau, au fond",
             _ => FirstDayText() is { Length: > 0 } day ? day : ChapterText(),
         };
@@ -308,7 +313,7 @@ public partial class WorldController
                     Catalog.StartingGear.ToList().ForEach(i => _toasts.Show(i.Icon, i.Name));
                 }
 
-                text = early ? "« De vraies bêtes, avec une épée en bois. Ta mère va me tuer. Tiens : une en acier, une tenue, et on dira que tu as suivi mes leçons. »" : $"« Celle-ci est en acier. Ébréchée, mais à toi. Une bête cernée de rouge est à ta portée : {InputActions.KeyOf(InputActions.Interact)} pour l'attaquer, de dos si tu peux. Et si tu tombes, quelqu'un te ramassera. En général. »";
+                text = early ? "« De vraies bêtes, avec une épée en bois. Ta mère va me tuer. Tiens : une en acier, une tenue, et on dira que tu as suivi mes leçons. »" : $"« Celle-ci est en acier. Ébréchée, mais à toi. Une bête cernée de rouge est à ta portée : {InputActions.KeyOf(InputActions.Interact)} pour l'attaquer, de dos si tu peux. Un rôdeur te suivra trois jours. Tu ne le verras pas, je le paie pour ça. Après, ne tombe plus. »";
                 Game.Instance.Settings.NoteTraining(Tutorial.Version);
                 if (_saves.IsReview)
                 {
@@ -337,7 +342,7 @@ public partial class WorldController
                 choices.Add(new MenuChoice("PASSER", () =>
                 {
                     SkipTutorial();
-                    return "« Comme tu voudras. Voilà ton équipement. Je te dépose au hall de la guilde ; ne me fais pas honte. »";
+                    return "« Comme tu voudras. Voilà ton équipement. Un rôdeur te suivra trois jours, sans se montrer. Après, ne tombe plus. Allez, au hall de la guilde. »";
                 }, true, "Sauter la formation. Tu reçois tout de suite l'épée et la tenue de départ."));
             }
             else if (_tutorial.IsDone && !IsGuest)
@@ -396,6 +401,7 @@ public partial class WorldController
 
     private void Graduate()
     {
+        _watcher.Hire(PlaySeconds);
         if (Catalog.TrainingWeapon is { } wooden)
         {
             _loadout.Remove(wooden.Id);

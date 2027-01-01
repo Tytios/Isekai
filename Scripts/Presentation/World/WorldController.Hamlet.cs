@@ -270,7 +270,7 @@ public partial class WorldController
 
         string Line() => Talk(villager.Data.Id).Replace($"{villager.Data.Name} : ", string.Empty);
         // D'abord ce qu'il a entendu dire du héros ; ensuite, la conversation ordinaire.
-        string hello = FirstDayTalk(villager.Data.Id) ?? OtherTalk(villager) ?? FeastTalk(villager) ?? (Remark(villager) is { } remark ? $"« {remark} »" : StoryTalk(villager) ?? FavourTalk(villager) ?? MemoryTalk(villager) ?? WeatherTalk(villager) ?? Line());
+        string hello = WatchTalk(villager.Data.Id) ?? FirstDayTalk(villager.Data.Id) ?? OtherTalk(villager) ?? FeastTalk(villager) ?? (Remark(villager) is { } remark ? $"« {remark} »" : StoryTalk(villager) ?? FavourTalk(villager) ?? MemoryTalk(villager) ?? WeatherTalk(villager) ?? Line());
         _choiceMenu.Open($"{villager.Data.Name} · {villager.Data.Role}", hello, () =>
         {
             var choices = new List<MenuChoice> { new("DISCUTER", Line) };

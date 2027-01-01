@@ -202,6 +202,34 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
 - Ce qui joue se calcule (`Soundscape`) d'après l'heure, la saison, le temps et ce qui entoure le héros. Un combat baisse tout.
 - Volume à part dans les options, « NATURE ET LIEUX ».
 
+### 5.6 Donner envie d'aller voir : la conférence de Zelda (01/01/2027, demandé par l'auteur, **proposé, rien n'est fait**)
+
+Source : « Field Level Design in Breath of the Wild », CEDEC 2017, par Hidemaro Fujibayashi et Makoto Yonezu (Nintendo). Lu dans les
+comptes rendus de Famitsu et dans la traduction de Matt Walker ; aucun document officiel trouvé, et aucune taille chiffrée pour les triangles.
+
+**Ce qu'ils disent.** Leur premier monde allait de tour en tour : les joueurs suivaient les routes, ou se perdaient. Quatre idées en réponse :
+
+- **L'attraction** : un lieu utile se voit de loin et tire le joueur à lui. L'attrait dépend de la taille, du besoin du moment, et de l'heure (ce qui brille gagne la nuit).
+- **Le triangle** : une forme pointue attire l'œil, se monte ou se contourne, et dévoile peu à peu ce qu'elle cachait. Le grand sert de repère,
+  le moyen cache, le petit donne du rythme. Le rectangle, lui, cache d'un bloc.
+- **La chaîne** : depuis un lieu, on en voit toujours un autre, jamais en ligne droite et jamais en entier.
+- **La mesure** : ils ont relevé les trajets de centaines de joueurs.
+
+**Où nous en sommes** (monde de la graine photographiée, sans compter les ruines ni les rencontres) :
+
+- 56 lieux sur 960 × 1 440 m, dont **38 lieux de croyance**, 5 grands repères, 6 donjons, 3 villages en ruine. Deux sur trois sont donc du même genre.
+- Le plus proche voisin est le plus souvent à 26 à 60 m : la densité est bonne. Le problème n'est pas le nombre.
+- **Donjons, lieux de croyance et villages restent cachés tant que leur dalle n'est pas explorée** : ils surgissent à 30 m. Seuls les cinq grands repères
+  attirent de loin. Rien ne donne donc envie de quitter la route, sauf la boussole.
+
+**Ce qui est proposé**, dans cet ordre, d'abord autour du Hameau de la Croisée :
+
+1. **Se voir de loin** : chaque lieu a un signe qui dépasse des arbres (fumée, mât, toit pointu, grand arbre mort), visible avant d'être découvert, sans nom.
+2. **Briller la nuit** : une lueur propre à chaque genre de lieu.
+3. **Cacher puis dévoiler** : une butte ou un rideau d'arbres devant l'entrée, et de chaque lieu le signe d'un autre.
+4. **Moins de lieux de croyance, plus de genres** : en remplacer une partie par des lieux qui servent la boucle de jeu (matériaux, bête marquante, raccourci). Pas un lieu de plus au total.
+5. **Mesurer** : un contrôle compte, depuis chaque lieu, combien d'autres se voient ; le journal de partie, qui reste sur l'ordinateur, montre où l'on passe vraiment.
+
 ## 6. Progression
 
 - Sans classe : toutes les compétences sont accessibles à tous.
@@ -1249,7 +1277,8 @@ L'univers et l'histoire du héros sont dans `Docs/lore.md`.
 
 Récit et textes : `lore.md` §1. Ce que ça change dans les règles :
 
-- **La mort** : pendant les premiers jours on s'évanouit, sans conséquence. Ensuite, la première mort remplace Hilda (autre modèle en
+- **La mort** : pendant **trois jours du monde** après la formation (une heure de jeu, moins si l'on dort), un rôdeur payé par Hilda ramène
+  le héros à l'infirmerie, sans choix ni frais (PV 40 %, endurance 25 %, expérience du combat perdue ; `Watcher`). Ensuite, la première mort remplace Hilda (autre modèle en
   miroir, cour inversée, autres conseils), et chaque mort suivante remplace un habitant secondaire. Rien ne l'annonce. Qui n'est jamais
   mort le fait en remontant de la Carrière vidée, et garde tout son butin.
 - **L'ordre** : un seul par partie, une seule branche. Il faut **une carte de cette branche au niveau 3**. Huit branches : épée, hache,

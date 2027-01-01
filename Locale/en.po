@@ -15602,10 +15602,6 @@ msgid "« Approche une bête par-derrière, sans courir : tu frapperas avant ell
 msgstr "“Come up on a beast from behind, without running: you'll strike before it does.”"
 
 #: WorldController.Tutorial
-msgid "« Comme tu voudras. Voilà ton équipement. Je te dépose au hall de la guilde ; ne me fais pas honte. »"
-msgstr "“As you like. Here's your gear. I'll drop you off at the guild hall; don't embarrass me.”"
-
-#: WorldController.Tutorial
 msgid "« De retour ? J'ai mieux que les mannequins, maintenant : un parchemin qui rejoue ce que tu as croisé dehors. »"
 msgstr "“Back again? I have better than dummies now: a scroll that replays whatever you've met out there.”"
 
@@ -15636,10 +15632,6 @@ msgstr "“Open your bag and get dressed. And hang the bandage on your belt: in 
 #: WorldController.Tutorial
 msgid "« Pas mal. Tes coups viennent de ton arme : change d'arme, change de style. Prends-en une au râtelier, là, et essaie-la. »"
 msgstr "“Not bad. Your moves come from your weapon: change weapon, change style. Take one from the rack, there, and try it.”"
-
-#: WorldController.Tutorial
-msgid "« Celle-ci est en acier. Ébréchée, mais à toi. Une bête cernée de rouge est à ta portée : {0} pour l'attaquer, de dos si tu peux. Et si tu tombes, quelqu'un te ramassera. En général. »"
-msgstr "“This one is steel. Chipped, but yours. A beast ringed in red is within reach: {0} to attack it, from behind if you can. And if you fall, someone will pick you up. Usually.”"
 
 #: WorldController.Tutorial
 msgid "« Ton père m'a demandé de ne pas te ménager. Ta mère aussi, mais elle, elle souriait. Prends cette épée de bois, et va corriger un mannequin. »"
@@ -28624,10 +28616,6 @@ msgstr "WHERE IS HILDA?"
 msgid "Où veux-tu te réveiller ?"
 msgstr "Where do you want to wake up?"
 
-#: WorldController.Death
-msgid "Plus de peur que de mal, mais l'expérience de ce combat est perdue."
-msgstr "More fright than harm, but the experience from this fight is lost."
-
 #: Story/balance:Goal
 msgid "Première épreuve, à la Carrière éteinte"
 msgstr "First trial, in the Unlit Quarry"
@@ -29011,3 +28999,67 @@ msgstr "with the bow"
 #: Branches/sword:Name
 msgid "à l’épée"
 msgstr "with the sword"
+
+#: WorldController.Death
+msgid "Aucun bruit de pas : le rôdeur de Hilda te porte déjà. L’expérience de ce combat est perdue."
+msgstr "Not a footstep: Hilda's ranger is already carrying you. The experience from this fight is lost."
+
+#: FirstDays/6_evolve:OtherSpeech
+msgid "C’est moi qui t’ai appris ça, non ? Si, si. Bravo à nous deux. Sous le vieux moulin, il y en a un gros qui se croit chez lui. Quand le sol rougeoie, tu bouges. S’il frappe dans le vide, c’est ton tour."
+msgstr "I taught you that, didn't I? I did, I did. Well done, both of us. Under the old mill there's a big one who thinks he owns the place. When the ground glows, you move. If he hits thin air, it's your turn."
+
+#: Story/balance:Label
+msgid "ET LE RÔDEUR ?"
+msgstr "AND THE RANGER?"
+
+#: Story/balance:Note
+msgid "Elle dit n’avoir engagé aucun rôdeur. Hilda me l’avait promis, pourtant. Qui s’en souvient, à part moi ?"
+msgstr "She says she never hired a ranger. Yet Hilda promised me one. Who remembers, apart from me?"
+
+#: WorldController.FirstDays
+msgid "Le rôdeur a fini"
+msgstr "The ranger is done"
+
+#: WorldController.Death
+msgid "L’infirmerie de la guilde, sans rien payer.\nPV {0} %, endurance {1} %"
+msgstr "The guild infirmary, at no cost.\nHP {0}%, stamina {1}%"
+
+#: WorldController.Death
+msgid "L’infirmerie de la guilde. Personne n’a vu qui t’a déposé."
+msgstr "The guild infirmary. Nobody saw who brought you in."
+
+#: WorldController.Death
+msgid "TE RÉVEILLER"
+msgstr "WAKE UP"
+
+#: FirstDays/1_hunt:OtherSpeech
+msgid "Tous tes doigts, bravo ! Je n’ai pas douté une seconde. Prends cet arc. En plein combat, {swap} échange tes deux armes, et le coup qui suit porte plus fort. Va montrer ça à ton père, et bravo à lui aussi."
+msgstr "All your fingers, well done! I never doubted it for a second. Take this bow. In the middle of a fight, {swap} switches your two weapons, and the next blow hits harder. Go and show your father, and well done to him too."
+
+#: WorldController.Tutorial
+msgid "{0} a des nouvelles de ton rôdeur, à la guilde"
+msgstr "{0} has news of your ranger, at the guild"
+
+#: WorldController.Tutorial
+msgid "« Celle-ci est en acier. Ébréchée, mais à toi. Une bête cernée de rouge est à ta portée : {0} pour l'attaquer, de dos si tu peux. Un rôdeur te suivra trois jours. Tu ne le verras pas, je le paie pour ça. Après, ne tombe plus. »"
+msgstr "“This one is steel. Chipped, but yours. A beast ringed in red is within reach: {0} to attack it, from behind if you can. A ranger will follow you for three days. You won't see him, that's what I pay him for. After that, don't fall.”"
+
+#: Story/balance:Hint
+msgid "« Celui que Hilda a payé. »"
+msgstr "“The one Hilda paid for.”"
+
+#: WorldController.Tutorial
+msgid "« Comme tu voudras. Voilà ton équipement. Un rôdeur te suivra trois jours, sans se montrer. Après, ne tombe plus. Allez, au hall de la guilde. »"
+msgstr "“As you like. Here's your gear. A ranger will follow you for three days, out of sight. After that, don't fall. Off to the guild hall with you.”"
+
+#: WorldController.Waking
+msgid "« Il était là. À l’instant. Je n’ai même pas cligné. »"
+msgstr "“He was right there. Just now. I didn't even blink.”"
+
+#: Story/balance:Reply
+msgid "« Un rôdeur ? Je n’ai jamais payé personne pour te suivre ! » Elle rit. « Tu t’en sors très bien avec tes propres jambes. Bravo. »"
+msgstr "“A ranger? I never paid anyone to follow you!” She laughs. “You're doing fine on your own two legs. Well done.”"
+
+#: WorldController.FirstDays
+msgid "« Votre rôdeur est passé signer : trois jours, payés d’avance par Hilda. Il dit qu’on vous entend de loin. À partir d’aujourd’hui, si vous tombez, personne ne vous ramasse. »"
+msgstr "“Your ranger came by to sign off: three days, paid in advance by Hilda. He says he could hear you from miles away. From today, if you fall, nobody picks you up.”"

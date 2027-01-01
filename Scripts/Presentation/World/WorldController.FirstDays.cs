@@ -23,9 +23,44 @@ public partial class WorldController
     private FirstDays _firstDays = new(System.Array.Empty<FirstDay>(), null);
     private Label3D? _firstDayMark;
 
+    /// <summary>Le rôdeur que Hilda a payé pour trois jours (Docs/lore.md, §1).</summary>
+    private Watcher _watcher = new();
+
+    /// <summary>Ses trois jours sont passés, et personne ne l'a encore dit au héros.</summary>
+    private bool IsWatchOver => !IsGuest && _watcher.HasLeft(PlaySeconds);
+
+    private const string WatchClerkId = "elwen";
+
+    private string WatchClerk => VillagerData(WatchClerkId)?.Name ?? string.Empty;
+
     private FirstDayResource? FirstStep => IsGuest || !_tutorial.IsDone || _firstDays.Current is not { } day ? null : Catalog.FirstDays.FirstOrDefault(d => d.Id == day.Id);
 
     private void LoadFirstDays(HeroSave save) => _firstDays = new FirstDays(Days(), save.FirstDay, save.FirstDeeds);
+
+    /// <summary>Une partie d'avant le rôdeur, encore dans ses premiers jours : il commence sa garde maintenant.</summary>
+    private void LoadWatcher(SaveGame save)
+    {
+        _watcher = new Watcher(save.World.WatchedUntil);
+        if (save.World.WatchedUntil is null && save.World.Erased.Count == 0 && save.Hero.FirstDay is not null)
+        {
+            _watcher.Hire(save.World.PlaySeconds);
+        }
+    }
+
+    /// <summary>Le rôdeur est venu signer au comptoir : Elwen le dit, une seule fois. On sait désormais que tomber coûte.</summary>
+    private string? WatchTalk(string person)
+    {
+        if (person != WatchClerkId || !IsWatchOver)
+        {
+            return null;
+        }
+
+        _watcher.Settle();
+        Note(NoteKind.Step, "Le rôdeur a fini");
+        RefreshObjective();
+        SaveNow();
+        return "« Votre rôdeur est passé signer : trois jours, payés d’avance par Hilda. Il dit qu’on vous entend de loin. À partir d’aujourd’hui, si vous tombez, personne ne vous ramasse. »";
+    }
 
     /// <summary>La formation vient de finir : les premiers jours commencent.</summary>
     private void BeginFirstDays()
@@ -76,10 +111,13 @@ public partial class WorldController
             .Replace("{trades}", InputActions.KeyOf(InputActions.Trades));
     }
 
+    /// <summary>La dalle du village où vit cette personne, même quand le héros est ailleurs.</summary>
+    private HexCoord HomeOf(string person) => _settlements.FirstOrDefault(s => s.Data.Villagers.Any(v => v.Id == person))?.Cell ?? VillageCell;
+
     /// <summary>Où aller le raconter, pour la boussole.</summary>
     private (HexCoord Cell, string Name)? FirstDayPlace()
-        => FirstStep is { } day && _firstDays.IsReady
-            ? day.Person == HildaId ? (HexCoord.Zero, InstructorName) : (VillageCell, VillagerData(day.Person)?.Name ?? string.Empty)
+        => IsWatchOver ? (HomeOf(WatchClerkId), WatchClerk) : FirstStep is { } day && _firstDays.IsReady
+            ? day.Person == HildaId ? (HexCoord.Zero, InstructorName) : (HomeOf(day.Person), VillagerData(day.Person)?.Name ?? string.Empty)
             : null;
 
     /// <summary>On raconte à la bonne personne ce qu'on vient de faire : elle répond, donne un petit quelque chose, et parle de la suite.</summary>
@@ -114,7 +152,8 @@ public partial class WorldController
         RefreshObjective();
         RefreshExplorationHud();
         SaveNow();
-        return $"« {day.Speech.Replace("{swap}", InputActions.KeyOf(InputActions.SwapWeapon)).Replace("{skills}", InputActions.KeyOf(InputActions.Skills)).Replace("{trades}", InputActions.KeyOf(InputActions.Trades))} »";
+        string speech = IsOtherHilda && day.OtherSpeech.Length > 0 ? day.OtherSpeech : day.Speech;
+        return $"« {speech.Replace("{swap}", InputActions.KeyOf(InputActions.SwapWeapon)).Replace("{skills}", InputActions.KeyOf(InputActions.Skills)).Replace("{trades}", InputActions.KeyOf(InputActions.Trades))} »";
     }
 
     private MenuChoice GoAlone() => new("NON MERCI", () =>
@@ -135,7 +174,8 @@ public partial class WorldController
         }
 
         _firstDayMark = null;
-        if (FirstStep is not { } day || !_firstDays.IsReady || day.Person == HildaId || Villagers.FirstOrDefault(v => v.Data.Id == day.Person) is not { } villager)
+        string? waiting = IsWatchOver ? WatchClerkId : FirstStep is { } day && _firstDays.IsReady && day.Person != HildaId ? day.Person : null;
+        if (waiting is null || _settlements.SelectMany(s => s.Villagers).FirstOrDefault(v => v.Data.Id == waiting) is not { } villager)
         {
             return;
         }

@@ -28,8 +28,8 @@ public partial class WorldController
     /// <summary>Hilda n'est plus Hilda : son coin est rangé à l'envers, comme vu dans un miroir.</summary>
     private bool IsOtherHilda => _erasures.IsGone(Erasures.First);
 
-    /// <summary>Pendant ses premiers jours, le héros s'évanouit : il ne meurt pas, et personne ne disparaît.</summary>
-    private bool IsFaint => !_tutorial.IsDone || _firstDays.Current is not null;
+    /// <summary>Tant que le rôdeur de Hilda le suit, le héros s'évanouit : il ne meurt pas, et personne ne disparaît.</summary>
+    private bool IsFaint => !IsGuest && (!_tutorial.IsDone || _watcher.IsWatching(PlaySeconds));
 
     // ───────────────────────────── Ceux qu'on remplace ─────────────────────────────
 
@@ -105,9 +105,12 @@ public partial class WorldController
 
     // ───────────────────────────── La Carrière ─────────────────────────────
 
-    /// <summary>Qui n'est jamais mort le fera ici : la Carrière lui tombe dessus, une fois vidée. Il garde ce qu'il a pris.</summary>
+    /// <summary>
+    /// Qui n'est jamais mort le fera ici : la Carrière lui tombe dessus, une fois vidée. Il garde ce qu'il a pris.
+    /// Elle attend qu'il en ait fini avec ses premiers jours : cette mort-là est écrite, elle ne doit pas lui voler la première Hilda.
+    /// </summary>
     private bool WillCollapse
-        => !IsGuest && !IsFaint && !_erasures.HasBegun && _delver is null && _dungeon is { } site
+        => !IsGuest && !IsFaint && FirstStep is null && !_erasures.HasBegun && _delver is null && _dungeon is { } site
             && (_trophies.Has(QuarryId) || (site.Data.Id == QuarryId && _denCleared));
 
     /// <summary>Le héros remonte d'un donjon.</summary>

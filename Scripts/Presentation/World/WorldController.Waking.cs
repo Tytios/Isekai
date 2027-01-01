@@ -132,6 +132,7 @@ public partial class WorldController
             await (place switch
             {
                 ReturnPlace.Guild when Infirmary is { } room && _room == room => WakeInInfirmary(room),
+                ReturnPlace.Ranger when Infirmary is { } room && _room == room => WakeInInfirmary(room, alone: true),
                 ReturnPlace.Inn when InnRoom is { } room && _room == room => WakeInBed(room, "bed_1", BedHeight, 2.4),
                 ReturnPlace.Hamlet when Hamlet is not null => WakeByTheMarket(),
                 ReturnPlace.Healer => WakeOnTheSpot(rescuer),
@@ -164,14 +165,16 @@ public partial class WorldController
     }
 
     /// <summary>Deux aventuriers l'épaulent jusqu'au lit de camp ; il s'y réveille, et le médecin a un avis.</summary>
-    private async Task WakeInInfirmary(HouseView room)
+    /// <param name="room">L'infirmerie.</param>
+    /// <param name="alone">C'est le rôdeur de Hilda : il vient seul, et quand le héros ouvre les yeux, il n'est plus là.</param>
+    private async Task WakeInInfirmary(HouseView room, bool alone = false)
     {
         Vector3 bed = room.PlacePosition("bed_1"), door = room.PlacePosition("door");
         Vector3 foot = bed + (Vector3.Back * 0.75f);
         Vector3 way = (foot - door).Normalized();
         Vector3 left = Vector3.Up.Cross(way) * SupportGap;
         // Des gens de la guilde : ceux qu'on croise sur les routes.
-        List<UnitView> friends = Parties.SelectMany(p => p.Members).Where(m => m.Visual is not null).DistinctBy(m => m.Visual!.Model).OrderBy(_ => GD.Randi()).Take(2)
+        List<UnitView> friends = alone && Catalog.Watcher is { } ranger ? new List<UnitView> { Extra(room, ranger) } : Parties.SelectMany(p => p.Members).Where(m => m.Visual is not null).DistinctBy(m => m.Visual!.Model).OrderBy(_ => GD.Randi()).Take(2)
             .Select(m => Extra(room, m.Visual!)).ToList();
         var trio = new List<(UnitView View, Vector3 Aside, string Clip, float Phase)> { (_heroView, Vector3.Zero, "Supported", 0f) };
         trio.AddRange(friends.Zip(new[] { (left, "Support_Left", 0.12f), (-left, "Support_Right", 0.9f) }, (view, side) => (view, side.Item1, side.Item2, side.Item3)));
@@ -202,6 +205,12 @@ public partial class WorldController
         }
 
         await Curtain(1f, _skipWake ? 0.05 : 0.45);
+        if (alone)
+        {
+            friends.ForEach(f => f.QueueFree());
+            friends.Clear();
+        }
+
         for (int i = 0; i < friends.Count; i++)
         {
             friends[i].Carried(null);
@@ -216,8 +225,8 @@ public partial class WorldController
             await Curtain(0f, 0.6);
             await Beat(0.9);
             friends.FirstOrDefault()?.Say("Plus lourd que ça en a l'air.");
-            await Beat(2.2);
-            doctor?.Say("« Ça respire. La prochaine fois, on esquive. »");
+            await Beat(alone ? 0.4 : 2.2);
+            doctor?.Say(alone ? "« Il était là. À l’instant. Je n’ai même pas cligné. »" : "« Ça respire. La prochaine fois, on esquive. »");
             await Beat(2.6);
             await Curtain(1f, 0.3);
         }

@@ -12,5 +12,6 @@ Goal = "Une carte au niveau 3, puis le feu de camp"
 Person = "hilda"
 Errand = "Va montrer ton nouveau geste à Hilda"
 Speech = "Ce n’est pas moi qui t’ai appris ça. Bien. Sous le vieux moulin, il y en a un gros qui se croit chez lui. Quand le sol rougeoie, tu bouges. S’il frappe dans le vide, c’est ton tour."
+OtherSpeech = "C’est moi qui t’ai appris ça, non ? Si, si. Bravo à nous deux. Sous le vieux moulin, il y en a un gros qui se croit chez lui. Quand le sol rougeoie, tu bouges. S’il frappe dans le vide, c’est ton tour."
 Coins = 0
 Items = [ExtResource("i0"), ExtResource("i1")]

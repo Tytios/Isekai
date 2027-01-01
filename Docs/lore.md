@@ -76,10 +76,19 @@ Proposé par Claude et accepté par l'auteur le 01/01/2027 **[A]** :
 - **Le livre contient un dessin d'enfant et de son reflet**, chacun tenant sa cuillère d'une main différente.
 - La cuillère de Garin et la nuit de fièvre d'Ysane restent des indices, lus autrement après le déclic.
 
+Le rôdeur de Hilda **[A, 01/01/2027, dans le jeu]** :
+
+- À la fin de la formation, Hilda dit avoir payé **un rôdeur silencieux et habile**, qui suit le héros sans se montrer pendant **trois jours**.
+  C'est lui qui le ramène, gratuitement, à l'infirmerie de la guilde. Voilà pourquoi tomber ne coûte alors rien, et n'efface personne.
+- On ne le voit jamais en face : il dépose le héros, et n'est plus là quand on ouvre les yeux. Ni nom, ni visage.
+- Les trois jours passés, il signe au comptoir, et **Elwen** l'annonce : désormais, personne ne ramasse plus le héros.
+- La nouvelle Hilda **n'a jamais payé de rôdeur**. Personne ne ment : dans son monde à elle, c'est vrai.
+- Si l'ancienne Hilda disparaît avant d'avoir entendu tous les récits des premiers jours, la nouvelle les écoute à sa place, avec ses mots à elle.
+
 Proposé par Claude et validé par l'auteur le 01/01/2027 **[A]** :
 
-- Avant la fin des premiers jours, une défaite n'est qu'un évanouissement : Hilda n'est remplacée qu'après.
-- Le joueur qui n'est jamais tombé meurt en finissant la Carrière : la roche cède après sa victoire, il garde son butin.
+- Le joueur qui n'est jamais tombé meurt en finissant la Carrière : la roche cède après sa victoire, il garde son butin. Elle attend
+  qu'il en ait fini avec ses premiers jours, pour ne pas lui voler la première Hilda.
 - Les morts suivantes remplacent des habitants secondaires, sans rien annoncer. Jamais les parents dans ce chapitre.
 - Trois ou quatre sages (Corvin, Elwen, le maire), chacun se trompant à sa façon ; l'un d'eux envoie vers les livres du roi.
 - L'effet miroir de Hilda : l'épée dans l'autre main, la coiffure et la tenue inversées, sa salle rangée à l'envers, et le caractère
