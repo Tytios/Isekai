@@ -54,6 +54,16 @@ Ses parents pleurent de soulagement ; il ajoute seulement « je n'ai pas demand�
 tombe sur le village : celle de l'enfant malade.
 Garin parle du « jour de ta naissance » sans se tromper : il parle de l'enfant d'avant.
 
+### Le chapitre 1 selon l'auteur **[A, 01/01/2027 ; en discussion, rien n'est encore dans le jeu]**
+
+- **Les questions du héros** : qu'est-ce qui m'a fait venir ? Pourquoi m'a-t-on parlé d'un prix, que je n'ai pas voulu connaître ?
+- **Chercher dans les livres** : les bonnes sources anciennes ne sont que dans **la bibliothèque du roi**.
+- **Pour y entrer, faire partie d'un ordre** : les chevaliers sacrés d'Élumine, ou les magiciens éclairés.
+- **Une école par ordre**, où l'on entre en **candidat libre**, avec un niveau minimum dans sa branche. Chez les chevaliers, une branche par arme.
+- **Le diplôme** : des épreuves pratiques dans les donjons, avec des combats à conditions selon la branche.
+- **La fin** : diplômé, membre de l'ordre, on entre à la bibliothèque. Rien sur sa venue, mais une œuvre étrange sur l'équilibre du monde et un
+  possible **monde miroir**. Le chapitre 1 s'arrête là.
+
 ## 2. La première vie
 
 - Le héros vient de notre monde et il y est mort. **[A]**
