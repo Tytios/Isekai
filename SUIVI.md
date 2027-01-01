@@ -1,13 +1,13 @@
 # Suivi : pense-bête
 
-*Mis à jour le 31/12/2026.* 🔴 à faire · 🟡 en cours · ⏸️ t'attend · ✅ fait
+*Mis à jour le 01/01/2027.* 🔴 à faire · 🟡 en cours · ⏸️ t'attend · ✅ fait
 
 ## Vers l'accès anticipé payant sur Steam (2 h de jeu au moins, 10 h visées)
 
 | | Quoi | Depuis |
 |---|---|---|
 | ⏸️ | **Jouer dix heures pour de vrai** : le rythme n’est que calculé (fin de chapitre vers 13 à 14 h, du neuf chaque heure jusqu’à 17 h) ; il faut d’autres joueurs pour savoir si les deux premières heures accrochent | 31/12 |
-| ⏸️ | **Fin de chapitre et enquêtes à relire** : tout est de ma main ; le paquet de tes six ans, à garder ou à jeter selon ta trame (`Docs/lore.md`, §9 ter) | 31/12 |
+| 🟡 | **Lore à reprendre ensemble** : le premier chapitre proposé (le paquet de tes six ans) est refusé, à remplacer par ta trame ; carte du monde vue du ciel faite pour ça (`Captures/Ponderis - vue du ciel.jpg`) ; enquêtes à relire | 01/01 |
 | 🔴 | **6. Le côté Steam** : succès, sauvegarde en ligne, configuration minimale, démo | 31/12 |
 | 🔴 | **7. La fiche Steam** : IA à déclarer (intro, quelques modèles, textes, anglais), page en ligne deux semaines avant au moins, prix à fixer (13 à 15 € proposés) | 31/12 |
 

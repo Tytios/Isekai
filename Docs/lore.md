@@ -247,6 +247,7 @@ frappe la fin du service, ou l'on prend son cristal ; puis on dit la vérité à
 
 ## 9 ter. Le premier chapitre et les enquêtes **[P : tout, à corriger ou à jeter]**
 
+**Refusé par l'auteur le 01/01/2027, encore dans le jeu en attendant sa trame.**
 **Le paquet de tes six ans** (fil du premier chapitre). Garin avait commandé une petite épée pour les six ans de l'enfant. Elle
 n'est jamais arrivée. On remonte sa trace, un talon par donjon : au Vieux-Moulin, « prénom illisible » ; à la Carrière, l'encre a
 coulé juste sur le prénom ; au Puits, l'étiquette recopiée a perdu le prénom ; à la Garnison, le prénom écrit le soir a disparu

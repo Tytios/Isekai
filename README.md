@@ -141,6 +141,7 @@ Ou à la main :
 | `--talk=scène[,s]` | Développement (avec `--hall` ou `--tavern`) : toutes les tables jouent la même scène (`Chat`, `Story`, `Quarrel`, `Toast`, `Secret`, `Music`, `Quiet`), figée au bout de `s` secondes |
 | `--bard` | Développement (avec `--hall`) : le barde finit son air, la salle applaudit |
 | `--counter` | Développement (avec `--hall`) : face à la réceptionniste, deux quêtes en cours |
+| `--aerial=C:/dossier [--aerial-part=1/3]` | Développement : photographie le monde entier vu du ciel, sans brouillard (avec une fenêtre) ; ensuite `Tools/assembler_vue_du_ciel.ps1` recolle les carreaux |
 | `--map[=N]` | Développement : déplie la carte du monde (N : cases supposées déjà explorées autour du départ) |
 | `--journal[=empty\|met]` | Développement : ouvre le carnet, garni, vide, ou à la page des rencontres |
 | `--gesture=copper_earring` | Développement : joue un geste à la première personne (une recette, ou `dress` pour panser), ou la cueillette au ralenti (`gather`) |

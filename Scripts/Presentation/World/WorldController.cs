@@ -1308,6 +1308,12 @@ public partial class WorldController : Node3D
 
         FilmCamera.Install(this, _heroView);
 
+        // « --aerial=C:/dossier » : photographie le monde entier vu du ciel, puis se ferme.
+        if (args.FirstOrDefault(a => a.StartsWith("--aerial=", System.StringComparison.Ordinal)) is { } aerial)
+        {
+            _ = PhotographWorld(aerial["--aerial=".Length..]);
+        }
+
         // « --show=ruin » (roll, awake, table, thirteen, brawl, fists, meals, song) : va à cette scène et l'ouvre.
         if (args.FirstOrDefault(a => a.StartsWith("--show=", System.StringComparison.Ordinal)) is { } showArg)
         {
