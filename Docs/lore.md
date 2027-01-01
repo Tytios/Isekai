@@ -57,6 +57,7 @@ Garin parle du « jour de ta naissance » sans se tromper : il parle de l'enfant
 ### Le chapitre 1 selon l'auteur **[A, 01/01/2027 ; en discussion, rien n'est encore dans le jeu]**
 
 - **Le déclic : la première mort. Hilda est remplacée.** Le héros ne comprend pas et se sent en danger.
+  La nouvelle Hilda est **une toute nouvelle personne, qui porte le même nom**, avec un **effet miroir** sur l'ancienne.
 - **Il interroge les personnes importantes**, celles qui pourraient avoir la sagesse ou le savoir. Sans succès.
 - **Les questions du héros** : qu'est-ce qui m'a fait venir ? Pourquoi m'a-t-on parlé d'un prix, que je n'ai pas voulu connaître ?
 - **Chercher dans les livres** : les bonnes sources anciennes ne sont que dans **la bibliothèque du roi**.
@@ -74,6 +75,14 @@ Proposé par Claude et accepté par l'auteur le 01/01/2027 **[A]** :
 - **L'ordre juge les actes, pas les prières** : on y entre sans croire en Élumine.
 - **Le livre contient un dessin d'enfant et de son reflet**, chacun tenant sa cuillère d'une main différente.
 - La cuillère de Garin et la nuit de fièvre d'Ysane restent des indices, lus autrement après le déclic.
+
+Proposé par Claude, pas encore tranché **[P]** :
+
+- Avant la fin des premiers jours, une défaite n'est qu'un évanouissement : Hilda n'est remplacée qu'après.
+- Le joueur qui n'est jamais tombé meurt en finissant la Carrière : la roche cède après sa victoire, il garde son butin.
+- Les morts suivantes remplacent des habitants secondaires, sans rien annoncer. Jamais les parents dans ce chapitre.
+- Trois ou quatre sages (Corvin, Elwen, le maire), chacun se trompant à sa façon ; l'un d'eux envoie vers les livres du roi.
+- L'effet miroir de Hilda : l'épée dans l'autre main, la coiffure et la tenue inversées, sa salle rangée à l'envers.
 
 ## 2. La première vie
 
