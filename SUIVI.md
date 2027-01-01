@@ -28,7 +28,7 @@
 | ⏸️ | **Trois histoires et six épreuves de rang** : textes provisoires de ma main (et ceux des premiers jours), à corriger (résumés dans `Docs/lore.md`, §9 bis) | 26/12 |
 | ⏸️ | **Sept nouvelles musiques** : je ne peux pas les entendre ; me dire lesquelles changer (donjons, donjons profonds, capitale, neige, trois airs de fête) | 27/12 |
 | ⏸️ | **Manette** : l'essayer avec une vraie, je n'ai pu que simuler ses boutons | 25/12 |
-| ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` (refait le 31/12 : l’ancien ne marche plus) à ton ami et l'essayer entre deux ordinateurs | 27/12 |
+| ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` (refait le 01/01 : l’ancien ne marche plus) à ton ami et l'essayer entre deux ordinateurs | 27/12 |
 | ⏸️ | **Images de trismega** : confirmer leur licence avant de vendre ; il ne reste que les dix dessins de l’introduction et quelques objets de récolte | 24/12 |
 | ⏸️ | **Noms à valider** : Élumine et les petits dieux (Ceux des Racines, la Dormeuse, le Vieux Têtu, Sans-Semelle, la Siffleuse), capitale, zones, villages, habitants, qui vit avec qui, qui vend quoi et qui est maître de quel métier | 25/12 |
 | ⏸️ | **Nouveautés du 27/12 à essayer** : noms et textes provisoires des neuf bêtes, des services et de la collection ; argent du rang A et S très réduit, à confirmer | 27/12 |
