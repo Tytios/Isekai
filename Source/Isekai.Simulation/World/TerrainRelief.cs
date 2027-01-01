@@ -89,6 +89,9 @@ public sealed class TerrainRelief
 
     public float HeightAt(Vector2 point) => Sample(point).Height;
 
+    /// <summary>Buttes levées devant les lieux, une fois tout le reste posé. Remplacées d'un bloc : plusieurs morceaux de monde se calculent à la fois.</summary>
+    public IReadOnlyList<Mound> Mounds { get; set; } = Array.Empty<Mound>();
+
     public GroundSample Sample(Vector2 point)
     {
         // Déformation douce du plan avant de regarder les dalles : les lisières ondulent.
@@ -131,6 +134,11 @@ public sealed class TerrainRelief
         float bumps = Wave(point, 17f, 21) * 0.55f + Wave(point, 6f, 22) * 0.16f;
         // Le chemin est tassé par les passages, les rochers affleurent, les berges descendent.
         float land = bumps * (1f - (0.6f + 0.25f * paved) * road) + rock * 0.35f + SmoothStep(0.15f, 0.95f, hill) * HillHeight - road * 0.06f;
+        foreach (Mound mound in Mounds)
+        {
+            land += mound.At(point);
+        }
+
         float height = land * (1f - SmoothStep(0.1f, 0.5f, water)) - SmoothStep(0.22f, 0.8f, water) * WaterDepth;
         var ground = new GroundSample(height, water, forest, rock, hill, road, across, wear, paved);
         foreach (Clearing clearing in _clearings)

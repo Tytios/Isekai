@@ -17,7 +17,6 @@
 |---|---|---|
 | ⏸️ | **Essai de la boucle de jeu, à jouer cinq fois** (Caves du Vieux-Moulin) : une **fissure** mène à la trappe sans battre Grand-Panse ; deux routes à chaque étage ; ton **sac perdu** se récupère ; une carte trouvée se joue tout de suite ; un « prochain but » au retour. As-tu envie d’une sixième ? | 30/12 |
 | ⏸️ | **Prochaine partie à jouer** : tous tes retours du 31/12 et le nouveau tutoriel sont dedans ; dis-moi surtout pour le combat guidé, les petits jeux de métier, la caméra dans les donjons et quand tu marches vers elle, et le bond dans le dos ; médecins à valider (Philippa, Ewald, Théophane) ; nom « Le Rieur » à valider (raccourci « Ponderis » du bureau) | 28/12 |
-| ⏸️ | **Des lieux qui donnent envie d’aller voir** (principes de Zelda) : ils restent cachés jusqu’à 30 m, et deux sur trois sont des lieux de croyance ; cinq points proposés (`Docs/notes-de-conception.md`, §5.6), essai conseillé autour du premier hameau | 01/01 |
 | ⏸️ | **Graveur de runes** : pour plus tard ; une rune gravée sur l’arme ou l’armure avec un noyau pur, et l’aura qu’elle dégage | 28/12 |
 | ⏸️ | **Une maison à toi, un compagnon** : gardés pour plus tard, à ta demande | 26/12 |
 
@@ -40,6 +39,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Des lieux qui donnent envie d’aller voir** (principes de Zelda) : un grand signe par lieu, sa lueur la nuit, des buttes qui cachent l’entrée, cinq grands repères où grimper, moins d’autels et à leur place gisements, vergers et un raccourci | 01/01 |
 | ✅ | **Rien ne se traverse, rien ne flotte** : cour retournée de Hilda, arbres, plantes, ruines, lampadaires, marchés, fêtes et chantiers des villages ; plus de village ni d’autel suspendu au-dessus d’une terre inconnue | 01/01 |
 | ✅ | **Chapitre 1, selon ta trame** : rôdeur payé par Hilda qui te ramène gratuitement les trois premiers jours ; première mort et nouvelle Hilda en miroir, sages qui ne savent rien, deux ordres et huit branches, trois épreuves, bibliothèque du roi et son livre ; carte du monde vue du ciel | 01/01 |
 | ✅ | **Vers l’accès anticipé, points 1 à 5** : garde ou coup préparé au choix à chaque tour, ennemis armés compris ; étages dans les six donjons ; cinq enquêtes au tableau et dix contrats que quelqu’un d’autre veut te racheter ; trois donjons ouverts un niveau plus tôt | 31/12 |

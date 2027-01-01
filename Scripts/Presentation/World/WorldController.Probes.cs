@@ -107,6 +107,7 @@ public partial class WorldController
                 await ProbeNature();
                 ProbeCompass();
                 ProbeShrines();
+                ProbeWayside();
             }
 
             if (args.Contains("--probe") || args.Contains("--probe=7"))

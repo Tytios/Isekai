@@ -303,6 +303,7 @@ public partial class WorldController
         places.AddRange(_shrines.Select(s => (s.Data.Id, s.Cell)));
         places.AddRange(_landmarks.Select(l => ((string)l.View.Name, l.Cell)));
         places.AddRange(_ruins.Select(r => ("ruine", r)));
+        places.AddRange(_bounties.Select(b => (b.Kind, b.Cell)));
         var told = new HashSet<string>();
         VillageClashes(part[0] - 1, part[1]).ToList().ForEach(c => GD.Print("TRAVERSE " + c));
         GD.Print($"VILLAGES {Time.GetTicksMsec()} ms");

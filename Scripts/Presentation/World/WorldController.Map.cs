@@ -72,6 +72,7 @@ public partial class WorldController
             .Where(r => _fog.Explored.Contains(r))
             .Select(r => new MapPlace(Ground(r), string.Empty, _exploredRuins.Contains(r) ? MapSign.SearchedRuin : MapSign.Ruin)));
         places.AddRange(ShrinesOnMap().Select(s => new MapPlace(Ground(s.Cell), s.Name, s.Sign)));
+        places.AddRange(BountiesOnMap().Select(b => new MapPlace(Ground(b.Cell), string.Empty, b.Sign)));
         places.AddRange(_dungeonSites.Where(d => _fog.Explored.Contains(d.Cell)).Select(d => new MapPlace(Ground(d.Cell), d.Data.Name, MapSign.Dungeon)));
         // Ce qu'on lui a raconté : marqué même sous la brume.
         places.AddRange(RumorsOnMap().Where(r => r.Sign != MapSign.Ruin || !_fog.Explored.Contains(r.Cell)).Select(r => new MapPlace(Ground(r.Cell), r.Name, r.Sign)));

@@ -48,6 +48,15 @@ public enum MapSign
 
     /// <summary>L'entrée d'un donjon.</summary>
     Dungeon,
+
+    /// <summary>Un gisement.</summary>
+    Seam,
+
+    /// <summary>Un verger sauvage.</summary>
+    Grove,
+
+    /// <summary>Un passage vers ailleurs.</summary>
+    Passage,
 }
 
 /// <summary>Ce que le héros a mis sur sa carte.</summary>
@@ -368,6 +377,36 @@ public partial class MapSheet : Control
                 Vector2[] cup = new Vector2[] { new(-0.30f, -0.10f), new(0.30f, -0.10f), new(0.14f, 0.16f), new(0.08f, 0.34f), new(-0.08f, 0.34f), new(-0.14f, 0.16f) }.Select(p => at + (p * size)).ToArray();
                 _land.DrawColoredPolygon(cup, new Color(0.62f, 0.50f, 0.34f));
                 _land.DrawPolyline(cup.Append(cup[0]).ToArray(), Ink, pen * 0.8f, true);
+                break;
+            case MapSign.Seam:
+                // Trois dents de roche, rouillées.
+                foreach ((float x, float tall) in new[] { (-0.30f, 0.45f), (0.32f, 0.60f), (0f, 1.0f) })
+                {
+                    Vector2[] tooth = new Vector2[] { new(x - 0.20f, 0.40f), new(x - 0.04f, 0.40f - tall), new(x + 0.20f, 0.40f) }.Select(p => at + (p * size)).ToArray();
+                    _land.DrawColoredPolygon(tooth, new Color(0.60f, 0.26f, 0.16f));
+                    _land.DrawPolyline(tooth.Append(tooth[0]).ToArray(), Ink, pen * 0.8f, true);
+                }
+
+                break;
+            case MapSign.Grove:
+                // Un éventail de palmes.
+                _land.DrawLine(at + (new Vector2(0f, 0.5f) * size), at, Ink, pen * 1.6f, true);
+                for (int i = 0; i < 7; i++)
+                {
+                    Vector2 palm = at + (Vector2.Left.Rotated((0.10f + (i * 0.133f)) * Mathf.Pi) * size * 0.62f);
+                    _land.DrawLine(at, palm, Ink, pen * 2.4f, true);
+                    _land.DrawLine(at, palm, new Color(0.34f, 0.46f, 0.16f), pen * 1.3f, true);
+                }
+
+                break;
+            case MapSign.Passage:
+                // Deux dalles qui s'épaulent, un trou noir entre elles.
+                _land.DrawColoredPolygon(new Vector2[] { new(-0.24f, 0.42f), new(0f, -0.10f), new(0.24f, 0.42f) }.Select(p => at + (p * size)).ToArray(), Ink with { A = 0.92f });
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    _land.DrawLine(at + (new Vector2(0.44f * side, 0.44f) * size), at + (new Vector2(0.03f * side, -0.62f) * size), Ink, pen * 2.4f, true);
+                }
+
                 break;
             case MapSign.Friend:
                 _land.DrawCircle(at, size * 0.3f, new Color(0.16f, 0.36f, 0.56f));

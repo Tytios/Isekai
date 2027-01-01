@@ -45,7 +45,7 @@ public partial class WorldController
     private bool _crouching;
 
     /// <summary>Peut-on se faire petit ici ? Ni à cheval, ni en carriole, ni au milieu d'un village.</summary>
-    private bool CanCrouch => !_riding && !InHamlet && !Indoors && !InCart && !_gathering;
+    private bool CanCrouch => !_riding && !InHamlet && !Indoors && !InCart && !Perched && !_gathering;
 
     private void Crouch(bool down)
     {

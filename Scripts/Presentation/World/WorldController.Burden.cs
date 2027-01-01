@@ -474,7 +474,7 @@ public partial class WorldController
         return $"Il est à toi. Ou l'inverse. Dehors, {InputActions.KeyOf(InputActions.Mount)} pour monter ou descendre.";
     }
 
-    private bool CanRide => _ownsHorse && _combat is null && !InHamlet && !Indoors && !InDen && !InCart;
+    private bool CanRide => _ownsHorse && _combat is null && !InHamlet && !Indoors && !InDen && !InCart && !Perched;
 
     private void ToggleMount()
     {

@@ -328,6 +328,20 @@ public partial class WorldController
             return;
         }
 
+        if (scene.StartsWith("sign:", System.StringComparison.Ordinal))
+        {
+            await ShowSign(scene.Split(':'));
+            return;
+        }
+
+        if (scene.StartsWith("perch:", System.StringComparison.Ordinal))
+        {
+            await ShowLandmark(new[] { "landmark", scene["perch:".Length..], "2" });
+            ClimbUp(_landmarks[scene["perch:".Length..].ToInt()].View);
+            CameraRig.Gaze(6f);
+            return;
+        }
+
         if (scene.StartsWith("landmark:", StringComparison.Ordinal))
         {
             await ShowLandmark(scene.Split(':'));

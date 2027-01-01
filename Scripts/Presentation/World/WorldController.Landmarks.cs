@@ -25,6 +25,9 @@ public partial class WorldController
 
     private readonly List<(HexCoord Cell, Node3D View)> _landmarks = new();
 
+    /// <summary>Les pieds de chacun, une fois posés : on y grimpe.</summary>
+    private readonly Dictionary<Node3D, List<(Vector2 Center, float Radius)>> _landmarkFeet = new();
+
     /// <summary>À poser en dernier : tout le reste du monde garde sa place, y compris dans les parties commencées.</summary>
     private void RaiseLandmarks(IReadOnlyCollection<HexCoord> avoid)
     {
@@ -39,6 +42,7 @@ public partial class WorldController
                 continue;
             }
 
+            view.Name = model;
             Grid.AddChild(view);
             float yaw = ProceduralTerrain.Hash(cell.Q, cell.R, 31) % 360;
             view.GlobalPosition = Grid.SetDown(Grid.CellToWorld(cell), 6f, 0f);
@@ -51,6 +55,7 @@ public partial class WorldController
 
             Grid.Tower(view);
             _landmarks.Add((cell, view));
+            _landmarkFeet[view] = new();
             // Sa cime est large : aucun arbre dedans, même s'il reste de la place au pied.
             (Vector2 center, float reach) = FootOf(view);
             _rubble.Add((center, reach));
@@ -58,6 +63,7 @@ public partial class WorldController
             {
                 Vector3 foot = view.Position + (view.Basis * new Vector3(x, 0f, z));
                 _obstacles.Add((new Vector2(foot.X, foot.Z), radius));
+                _landmarkFeet[view].Add((new Vector2(foot.X, foot.Z), radius));
             }
 
             if (_map.Contains(cell))

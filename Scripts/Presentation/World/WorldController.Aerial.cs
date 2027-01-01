@@ -37,6 +37,8 @@ public partial class WorldController
             .Concat(_dungeonSites.Select(d => ("dungeon", d.Data.Name, Ground(d.Cell))))
             .Concat(_landmarks.Select(l => ("landmark", string.Empty, Ground(l.Cell))))
             .Concat(_shrines.Select(s => ("shrine", string.Empty, Ground(s.Cell))))
+            .Concat(_ruins.Select(r => ("ruin", string.Empty, Ground(r))))
+            .Concat(_bounties.Select(b => (b.Kind, string.Empty, Ground(b.Cell))))
             .Append(("camp", string.Empty, Ground(_camp)))
             .ToList();
         Vector2 low = places.Aggregate(places[0].At, (a, p) => a.Min(p.At)) - new Vector2(AerialMargin, AerialMargin);

@@ -60,7 +60,8 @@ public partial class WorldController
             return cell;
         }
 
-        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c) || _dungeonSites.Any(d => d.Cell == c) || _landmarks.Any(l => l.Cell == c) || _shrines.Any(s => s.Cell == c) || (_encounterView is not null && c == _encounterCell) || _traces.ContainsKey(c), TrainingFloor(), SanctuaryFloors(), () => Solids().Select(s => (new System.Numerics.Vector2(s.Center.X, s.Center.Y), s.Radius)));
+        _reliefChanged = c => cells.TryRemove(c, out _);
+        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c) || _dungeonSites.Any(d => d.Cell == c) || _landmarks.Any(l => l.Cell == c) || _shrines.Any(s => s.Cell == c) || _bounties.Any(b => b.Cell == c) || (_encounterView is not null && c == _encounterCell) || _traces.ContainsKey(c), TrainingFloor(), SanctuaryFloors(), () => Solids().Select(s => (new System.Numerics.Vector2(s.Center.X, s.Center.Y), s.Radius)));
         _wildSpecies.AddRange(Species.Except(Outlaws).Where(m => m.Visual is not null && m.Region.Length == 0 && m != Catalog.Rival?.Beast).OrderBy(m => m.Id, System.StringComparer.Ordinal));
     }
 

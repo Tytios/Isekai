@@ -167,7 +167,7 @@ public partial class WorldController
         if (!HeroElsewhere)
         {
             // En carriole, rien que l'embuscade prévue : les bêtes laissent passer les roues. Rideau baissé, personne n'attaque.
-            preys.Add(new Prey(_heroView.GlobalPosition, _heroCell, Pace, _progress.Level, InCampZone(_heroCell) || InCart || _changingRoom || _time < _engageAllowedAt, null, _blessings.Has(Boon.Wind, PlaySeconds)));
+            preys.Add(new Prey(_heroView.GlobalPosition, _heroCell, Pace, _progress.Level, InCampZone(_heroCell) || InCart || Perched || _changingRoom || _time < _engageAllowedAt, null, _blessings.Has(Boon.Wind, PlaySeconds)));
         }
 
         if (_role == NetRole.Host && _friendWalk is { Away: false, Room.Length: 0 } walk

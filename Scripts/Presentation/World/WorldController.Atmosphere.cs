@@ -132,6 +132,7 @@ public partial class WorldController
         Grid.Terrain?.Reflect(Game.Instance.Settings.Quality, _atmosphere.Mood.SkyHorizon.Lerp(_atmosphere.Mist, 0.45f), Game.Instance.Settings.RichWater);
         Grid.Terrain?.SetFoliage(Game.Instance.Settings.Foliage);
         _atmosphere.SetHour(WorldHour, delta);
+        TickGlows();
         Grid.SetMistColor(_atmosphere.Mist);
         _arenaGrid?.SetMistColor(InDen ? new Color(0.012f, 0.014f, 0.024f) : _atmosphere.Mist);
         // Une lampe sur une terre inconnue ne trahit pas ce qui s'y trouve.

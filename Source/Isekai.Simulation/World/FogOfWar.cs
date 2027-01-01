@@ -79,13 +79,17 @@ public sealed class FogOfWar
     /// Recalcule ce que voit un observateur placé en <paramref name="viewer"/>, avec une vue de
     /// <paramref name="radius"/> cases. Les cases vues deviennent explorées pour toujours.
     /// </summary>
+    /// <param name="viewer">Où est l'observateur.</param>
+    /// <param name="radius">Portée, en cases.</param>
+    /// <param name="above">D'en haut (butte, grand repère) : ni arbre ni colline n'arrête le regard.</param>
+    /// <param name="hidden">Cases qu'on ne distingue pas de là : il faudra y aller.</param>
     /// <returns>Vrai si l'état d'au moins une case a changé (l'affichage doit être rafraîchi).</returns>
-    public bool Update(HexCoord viewer, int radius)
+    public bool Update(HexCoord viewer, int radius, bool above = false, IReadOnlySet<HexCoord>? hidden = null)
     {
         var visible = new HashSet<HexCoord>(_alwaysVisible);
         foreach (HexCoord cell in HexCoord.Range(viewer, radius))
         {
-            if (_map.Contains(cell) && HexPathfinder.HasLineOfSight(_map, viewer, cell))
+            if (_map.Contains(cell) && hidden?.Contains(cell) != true && (above || HexPathfinder.HasLineOfSight(_map, viewer, cell)))
             {
                 visible.Add(cell);
             }

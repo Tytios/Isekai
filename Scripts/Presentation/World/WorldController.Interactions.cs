@@ -208,6 +208,11 @@ public partial class WorldController
             return DenOffer(hero);
         }
 
+        if (Perched)
+        {
+            return PerchOffer(hero);
+        }
+
         if (DescentOffer() is { } below)
         {
             return below;
@@ -295,6 +300,11 @@ public partial class WorldController
         if (Gap(Grid.CellToWorld(_camp)) <= CampObstacleRadius + 2f)
         {
             return new Offer("s'arrêter au feu de camp", OpenCamp, ContourKind.Use, _campfire);
+        }
+
+        if ((PassageOffer(hero) ?? PerchOffer(hero)) is { } way)
+        {
+            return way;
         }
 
         if (ShrineOffer(hero) is { } shrine)

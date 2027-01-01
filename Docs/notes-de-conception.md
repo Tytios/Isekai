@@ -202,33 +202,34 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
 - Ce qui joue se calcule (`Soundscape`) d'après l'heure, la saison, le temps et ce qui entoure le héros. Un combat baisse tout.
 - Volume à part dans les options, « NATURE ET LIEUX ».
 
-### 5.6 Donner envie d'aller voir : la conférence de Zelda (01/01/2027, demandé par l'auteur, **proposé, rien n'est fait**)
+### 5.6 Donner envie d'aller voir : la référence est Zelda (01/01/2027, demandé par l'auteur, **réalisé dans tout le monde**)
 
-Source : « Field Level Design in Breath of the Wild », CEDEC 2017, par Hidemaro Fujibayashi et Makoto Yonezu (Nintendo). Lu dans les
-comptes rendus de Famitsu et dans la traduction de Matt Walker ; aucun document officiel trouvé, et aucune taille chiffrée pour les triangles.
+« C'est pour moi la référence de l'open world à suivre. » On suit ses principes, jamais ses images ni ses lieux.
 
-**Ce qu'ils disent.** Leur premier monde allait de tour en tour : les joueurs suivaient les routes, ou se perdaient. Quatre idées en réponse :
+**Sources.** La conférence « Field Level Design in Breath of the Wild » (CEDEC 2017, Fujibayashi et Yonezu, Nintendo) n'a pas de document officiel
+public. Comptes rendus : Famitsu, 4Gamer, Denfaminicogamer, Nintendo DREAM, traduction de Matt Walker. Deux mémoires techniques en tirent une méthode :
 
-- **L'attraction** : un lieu utile se voit de loin et tire le joueur à lui. L'attrait dépend de la taille, du besoin du moment, et de l'heure (ce qui brille gagne la nuit).
-- **Le triangle** : une forme pointue attire l'œil, se monte ou se contourne, et dévoile peu à peu ce qu'elle cachait. Le grand sert de repère,
-  le moyen cache, le petit donne du rythme. Le rectangle, lui, cache d'un bloc.
-- **La chaîne** : depuis un lieu, on en voit toujours un autre, jamais en ligne droite et jamais en entier.
-- **La mesure** : ils ont relevé les trajets de centaines de joueurs.
+- *Field Level Design in … Breath of the Wild: Deriving Principles, Tools and Methods* (collab.dvb.bayern, Masterarbeit) : elle mesure la visibilité d'un lieu
+  (surface vue, divisée par la distance) et classe les lieux, du plus visible au moins visible ;
+- Raúl Martín, *Level Design Guidelines Applied to Procedural Open-World Games* (Göteborg/Chalmers, 2026) : les mêmes règles dans un monde fabriqué par le calcul.
 
-**Où nous en sommes** (monde de la graine photographiée, sans compter les ruines ni les rencontres) :
+Aucune taille en mètres n'est publiée : les nôtres viennent de nos propres mesures.
 
-- 56 lieux sur 960 × 1 440 m, dont **38 lieux de croyance**, 5 grands repères, 6 donjons, 3 villages en ruine. Deux sur trois sont donc du même genre.
-- Le plus proche voisin est le plus souvent à 26 à 60 m : la densité est bonne. Le problème n'est pas le nombre.
-- **Donjons, lieux de croyance et villages restent cachés tant que leur dalle n'est pas explorée** : ils surgissent à 30 m. Seuls les cinq grands repères
-  attirent de loin. Rien ne donne donc envie de quitter la route, sauf la boussole.
+**Leurs quatre idées.** *L'attraction* : un lieu utile se voit de loin ; la nuit, ce qui brille gagne. *Le triangle* : le grand sert de repère, le moyen cache
+puis dévoile, le petit donne du rythme. *La chaîne* : d'un lieu, on en voit toujours un autre. *La mesure* : compter, au lieu de croire.
 
-**Ce qui est proposé**, dans cet ordre, d'abord autour du Hameau de la Croisée :
+**Ce qui est dans le jeu** (`Wayside.cs`, `WorldController.Wayside.cs`, modèles de `generer_signaux.py`) :
 
-1. **Se voir de loin** : chaque lieu a un signe qui dépasse des arbres (fumée, mât, toit pointu, grand arbre mort), visible avant d'être découvert, sans nom.
-2. **Briller la nuit** : une lueur propre à chaque genre de lieu.
-3. **Cacher puis dévoiler** : une butte ou un rideau d'arbres devant l'entrée, et de chaque lieu le signe d'un autre.
-4. **Moins de lieux de croyance, plus de genres** : en remplacer une partie par des lieux qui servent la boucle de jeu (matériaux, bête marquante, raccourci). Pas un lieu de plus au total.
-5. **Mesurer** : un contrôle compte, depuis chaque lieu, combien d'autres se voient ; le journal de partie, qui reste sur l'ordinateur, montre où l'on passe vraiment.
+1. **Un signe par lieu**, de 20 à 25 m, plus haut que les arbres, visible avant d'être découvert, sans nom ni marque sur la carte : arbre griffu (donjon),
+   tour de guet penchée (village mort), pignon (ruine), un objet par petit dieu. Un village habité fume. Portée selon l'importance : 200 m un autel, 340 m un donjon, 380 m un grand repère.
+2. **Une lueur par genre, la nuit** : rouge donjon, or autel, vert pâle village mort, violet ruine, rose gisement, vert vif verger, blanc passage, orangé village. Jamais le bleu d'éveil.
+3. **Cacher puis dévoiler** : une butte de 5 m devant les donjons, ruines, gisements, vergers et passages quand ni bois ni colline ne les cachent déjà et qu'il y a la place (9 buttes). D'une butte ou d'une colline, on voit deux dalles plus loin, par-dessus les arbres.
+4. **Moins d'autels** : trois par petit dieu au lieu de sept environ. À leur place, 4 **gisements** (fer et pierre de lune), 3 **vergers** (fruits et herbes, un létchi rare) et 2 **passages** reliés entre eux. 48 lieux au lieu de 59, ruines comprises.
+   La bête marquante existait déjà : une par région.
+5. **Monter voir loin** : on grimpe sur les cinq grands repères. Tout le pays alentour s'inscrit sur la carte, sauf les lieux : ils y font un trou. Impossible si une bête t'a repéré.
+6. **Mesurer** : un contrôle permanent compte, de chaque lieu, combien d'autres signes dépassent. Moyenne : 6. Un seul autel, au fond des bois, n'en voit aucun. Le journal de partie, qui reste sur l'ordinateur, dira où l'on va vraiment.
+
+Partie déjà commencée : les autels gardés n'ont pas bougé, les autres ont disparu.
 
 ## 6. Progression
 

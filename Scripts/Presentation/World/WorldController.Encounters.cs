@@ -57,7 +57,7 @@ public partial class WorldController
         }
 
         _encounters = Encounters.Step(_encounters, Seed, Today, WorldHour, Catalog.Encounters.Where(e => !e.OnTrail).Select(e => e.ToPlan()), _heroCell, EncounterGround);
-        if (_encounters.Id is { } id && Catalog.Encounters.FirstOrDefault(e => e.Id == id) is { } encounter)
+        if (_encounters.Id is { } id && Catalog.Encounters.FirstOrDefault(e => e.Id == id) is { } encounter && !AgainstSign(new HexCoord(_encounters.CellQ, _encounters.CellR)))
         {
             StageEncounter(encounter, new HexCoord(_encounters.CellQ, _encounters.CellR));
         }
@@ -67,7 +67,7 @@ public partial class WorldController
     private bool? EncounterGround(HexCoord cell)
     {
         if (!_map.IsWalkable(cell) || InVillage(cell) || InCampZone(cell) || _ruins.Contains(cell) || _shrines.Any(s => s.Cell.DistanceTo(cell) <= 1) || _dungeonSites.Any(d => d.Cell.DistanceTo(cell) <= 1)
-            || _gatherSpots.ContainsKey(cell) || _monsters.Any(m => m.Home.DistanceTo(cell) <= 1) || OnAnyRoad(cell)
+            || _gatherSpots.ContainsKey(cell) || _monsters.Any(m => m.Home.DistanceTo(cell) <= 1) || OnAnyRoad(cell) || AgainstSign(cell)
             || !Grid.FootingAt(Grid.CellToWorld(cell), EncounterFootprint, 2f).IsSound)
         {
             return null;

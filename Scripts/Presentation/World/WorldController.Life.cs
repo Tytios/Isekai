@@ -161,6 +161,7 @@ public partial class WorldController
         PlaceDungeons(avoid);
         RaiseLandmarks(avoid);
         RaiseShrines(avoid);
+        RaiseWayside(avoid);
         PaveRoads();
 
         // Les groupes d'origine qui ont péri ne reviennent pas ; ceux formés depuis par la guilde, si.

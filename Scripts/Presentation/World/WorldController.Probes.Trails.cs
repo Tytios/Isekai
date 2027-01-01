@@ -63,9 +63,11 @@ public partial class WorldController
                 continue;
             }
 
+            // La piste d'avant finissait peut-être aux portes d'un village : le temps d'en ressortir.
+            await Frames(3);
             OpenTrail(trail);
             TickTrails(0.5);
-            Probe(_trailViews.Count > 0 && _encounter is { OnTrail: true } && _encounterCell == trail.End, $"la piste {kind} ne mène à rien");
+            Probe(_trailViews.Count > 0 && _encounter is { OnTrail: true } && _encounterCell == trail.End, $"la piste {kind} ne mène à rien (menu {MenuOpen}, village {InHamlet}, combat {_combat is not null}, scène {_encounterView is not null}, héros {_heroCell})");
             Probe(kind != TrailKind.Smoke || _trailViews.Any(v => v.Visible), "la fumée ne se voit pas de loin");
             Probe(CaptureSave().World.Trails.Open?.End == trail.End, "la piste n'est pas sauvegardée");
             StandOn(trail.End.Neighbors().First(c => _map.IsWalkable(c)));

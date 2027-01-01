@@ -29063,3 +29063,11 @@ msgstr "“A ranger? I never paid anyone to follow you!” She laughs. “You're
 #: WorldController.FirstDays
 msgid "« Votre rôdeur est passé signer : trois jours, payés d’avance par Hilda. Il dit qu’on vous entend de loin. À partir d’aujourd’hui, si vous tombez, personne ne vous ramasse. »"
 msgstr "“Your ranger came by to sign off: three days, paid in advance by Hilda. He says he could hear you from miles away. From today, if you fall, nobody picks you up.”"
+
+#: WorldController.Wayside
+msgid "Se faufiler"
+msgstr "Squeeze through"
+
+#: WorldController.Wayside
+msgid "se faufiler"
+msgstr "squeeze through"

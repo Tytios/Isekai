@@ -571,7 +571,7 @@ public partial class WorldController : Node3D
             return;
         }
 
-        if (_gathering || InCart || _waking)
+        if (_gathering || InCart || _waking || Perched)
         {
             TickFishing((float)delta);
             _heroVelocity = Vector3.Zero;
@@ -655,7 +655,7 @@ public partial class WorldController : Node3D
             {
                 ClickDen();
             }
-            else if (!InCart)
+            else if (!InCart && !Perched)
             {
                 ClickWorld();
             }
@@ -1755,7 +1755,7 @@ public partial class WorldController : Node3D
     private void RefreshFog(bool force = false, bool walking = false)
     {
         bool moved = RefreshChunks(walking: walking);
-        if (_fog.Update(_heroCell, VisionRadius) || force || moved)
+        if (LookFromHere() || force || moved)
         {
             Grid.SetFog(_fog, immediate: force);
         }

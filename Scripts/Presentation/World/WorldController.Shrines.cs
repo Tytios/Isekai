@@ -47,9 +47,15 @@ public partial class WorldController
         Dictionary<string, ShrineResource> kinds = Catalog.Shrines.ToDictionary(s => s.Id);
         IReadOnlyList<(string Id, HexCoord Cell)> places = Shrines.Place(kinds.Values.Select(s => s.ToNeed()).ToList(), regions, _world.CellAt, OnAnyRoad, Seed,
             (id, c) => !(kinds[id].IsTemple && Served(c)) && !InVillage(c) && taken.All(t => t.DistanceTo(c) > 1) && Settles(kinds[id], c));
-        foreach ((string id, HexCoord cell) in places)
+        // Trois autels par petit dieu suffisent, le plus loin possible les uns des autres : ailleurs, autre chose (§5.6).
+        foreach (IGrouping<string, HexCoord> of in places.GroupBy(p => p.Id, p => p.Cell))
         {
-            Raise(kinds[id], cell);
+            (IReadOnlyList<HexCoord> kept, IReadOnlyList<HexCoord> freed) = Wayside.Thin(of.ToList(), kinds[of.Key].IsTemple ? int.MaxValue : Wayside.PerGod);
+            _freedSites.AddRange(freed);
+            foreach (HexCoord cell in kept)
+            {
+                Raise(kinds[of.Key], cell);
+            }
         }
 
         foreach (HexCoord cell in _shrines.Select(s => s.Cell).Where(_map.Contains).DistinctBy(c => ChunkCoord.Of(c, ChunkSize)))
@@ -57,7 +63,7 @@ public partial class WorldController
             RebuildChunkOf(cell);
         }
 
-        Log.Info(LogCategory, $"Lieux de croyance : {string.Join(", ", places.Select(p => $"{p.Id} {p.Cell}"))}.");
+        Log.Info(LogCategory, $"Lieux de croyance : {string.Join(", ", _shrines.Select(s => $"{s.Data.Id} {s.Cell}"))}.");
     }
 
     /// <summary>Le sol le porte-t-il ? Assez plat, au sec, et la Spire entière à côté du chemin.</summary>

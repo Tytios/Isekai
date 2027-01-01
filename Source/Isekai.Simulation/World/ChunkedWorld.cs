@@ -80,6 +80,7 @@ public sealed class ChunkedWorld
     private readonly HashSet<HexCoord> _clearings;
     private readonly HashSet<HexCoord> _causeways;
     private readonly IReadOnlyList<PerilZone> _perils;
+    private readonly HashSet<HexCoord> _mounds = new();
 
     /// <param name="seed">Graine du monde.</param>
     /// <param name="coreRadius">Rayon de la zone faite à la main.</param>
@@ -116,9 +117,24 @@ public sealed class ChunkedWorld
     /// <summary>La zone faite à la main, entière (placement des ruines, indépendant du chargement).</summary>
     public HexMap Core => _core;
 
+    /// <summary>Cette dalle devient une colline : une butte s'y lève (voir <see cref="Wayside"/>).</summary>
+    public void RaiseHill(HexCoord cell)
+    {
+        _mounds.Add(cell);
+        if (Map.Contains(cell))
+        {
+            Map[cell] = CellAt(cell);
+        }
+    }
+
     /// <summary>Contenu d'une dalle, chargée ou non (fonction pure de la graine).</summary>
     public HexCell CellAt(HexCoord cell)
     {
+        if (_mounds.Contains(cell))
+        {
+            return new HexCell(HexTerrain.Grass, HexFeature.Hill);
+        }
+
         if (cell.DistanceTo(HexCoord.Zero) <= CoreRadius)
         {
             return _core[cell];

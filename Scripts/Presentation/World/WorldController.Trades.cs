@@ -281,6 +281,17 @@ public partial class WorldController : IBagHost, ICraftHost
 
     private void GrowCell(HexCoord cell, IReadOnlyList<GatherNode> nodes)
     {
+        // Autour d'un gisement ou d'un verger, rien n'est laissé au hasard.
+        if (_richCells.TryGetValue(cell, out string? rich) && Catalog.Gathering.FirstOrDefault(n => n.Id == rich) is { } sure)
+        {
+            if (SpotIn(cell, HexFeature.None, sure) is { } place)
+            {
+                PlantSpot(cell, sure, place);
+            }
+
+            return;
+        }
+
         if (cell == HexCoord.Zero || cell.DistanceTo(_camp) == 0 || InVillage(cell) || _ruins.Contains(cell) || _shrines.Any(s => s.Cell == cell)
             || Gathering.NodeAt(cell, _world.CellAt, nodes, Seed) is not { } node)
         {
