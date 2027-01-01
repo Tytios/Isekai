@@ -44,7 +44,7 @@ une entité qui sait quand le joueur meurt et recommence.
 
 Propositions qui vont avec **[P]** : la porte est le miroir de la chambre, celui du premier matin ; un remplaçant est le reflet de
 l'original (main, cicatrice de l'autre côté) ; pour faire sortir un effacé, son remplaçant doit entrer ; le carnet du héros garde les
-anciens noms ; jamais un personnage clé remplacé.
+anciens noms. (« Jamais un personnage clé remplacé » ne tient plus : l'auteur a choisi Hilda le 01/01/2027.)
 
 **Déjà dans le jeu** (26/12/2026) : Ysane parle de la nuit de fièvre, Garin de la cuillère (chez eux, le soir) ; dans la maison, un dessin
 au fusain qui a bavé, et une épée de bois usée du mauvais côté. Rien d'autre : ni remplacements, ni porte.
@@ -56,13 +56,24 @@ Garin parle du « jour de ta naissance » sans se tromper : il parle de l'enfant
 
 ### Le chapitre 1 selon l'auteur **[A, 01/01/2027 ; en discussion, rien n'est encore dans le jeu]**
 
+- **Le déclic : la première mort. Hilda est remplacée.** Le héros ne comprend pas et se sent en danger.
+- **Il interroge les personnes importantes**, celles qui pourraient avoir la sagesse ou le savoir. Sans succès.
 - **Les questions du héros** : qu'est-ce qui m'a fait venir ? Pourquoi m'a-t-on parlé d'un prix, que je n'ai pas voulu connaître ?
 - **Chercher dans les livres** : les bonnes sources anciennes ne sont que dans **la bibliothèque du roi**.
 - **Pour y entrer, faire partie d'un ordre** : les chevaliers sacrés d'Élumine, ou les magiciens éclairés.
+- **Un seul ordre par partie.**
 - **Une école par ordre**, où l'on entre en **candidat libre**, avec un niveau minimum dans sa branche. Chez les chevaliers, une branche par arme.
 - **Le diplôme** : des épreuves pratiques dans les donjons, avec des combats à conditions selon la branche.
 - **La fin** : diplômé, membre de l'ordre, on entre à la bibliothèque. Rien sur sa venue, mais une œuvre étrange sur l'équilibre du monde et un
   possible **monde miroir**. Le chapitre 1 s'arrête là.
+
+Proposé par Claude et accepté par l'auteur le 01/01/2027 **[A]** :
+
+- **Trois épreuves, dans trois donjons**, les mêmes pour tous ; seule la condition change selon la branche.
+- **La dague** est la branche discrète, celle des éclaireurs de l'ordre.
+- **L'ordre juge les actes, pas les prières** : on y entre sans croire en Élumine.
+- **Le livre contient un dessin d'enfant et de son reflet**, chacun tenant sa cuillère d'une main différente.
+- La cuillère de Garin et la nuit de fièvre d'Ysane restent des indices, lus autrement après le déclic.
 
 ## 2. La première vie
 
