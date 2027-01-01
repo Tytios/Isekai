@@ -173,7 +173,7 @@ dotnet test
 Le jeu lui-même est contrôlé par des sondes (`--probe`, dernière étape de `Tools/verifier.bat`).
 
 **Manette** (Xbox, PlayStation, Switch) : branchée, elle marche tout de suite, et l'aide à l'écran nomme ses boutons. En marchant :
-sticks pour avancer et regarder, A interagir, B s'accroupir, X deck, Y sac, LB quêtes, RB métiers, LT cheval, RT sprinter, stick
+sticks pour avancer et regarder, A interagir, B sauter, stick gauche enfoncé s’accroupir, X deck, Y sac, LB quêtes, RB métiers, LT cheval, RT sprinter, stick
 droit enfoncé pour le zoom, croix pour rang, collection, méditation et cadre du héros. En combat : LB et RB passent les cartes, RT la cible, A joue
 ou marche, B annule, Y valide le tour, LT + croix commande les alliés. Dans une fenêtre : A valide, B ferme. Rôles : `PadMap`.
 
@@ -215,7 +215,7 @@ Isekai/
 │                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; combats.py : gestes de combat ; quatre_pattes.py : quadrupèdes ; studio_miniatures.py : images des armes et cartes d'armes, photographiées sur les modèles du jeu ; photos_pour_trismega.py : photos des bêtes, au repos ou en pleine attaque, que trismega redessine en portraits et en cartes ; illustrer_creature.py : portrait et carte d'une créature ; portrait_personnage.py : portrait d'un personnage ;
 │                            generer_mains.py et generer_gestes.py : bras, marteau, enclume, bandage ;
 │                            generer_capitale.py et batir_capitale.py : modèles, puis scène de la capitale) ;
-│                            generer_reperes.py : arbre géant, tour, arche, aiguille, pierres levées ;
+│                            generer_reperes.py : arbre géant, tour, arche, aiguille, pierres levées, et leurs prises (parcours.py → Data/Climbs) ;
 │                            generer_enseignes.py : enseignes des établissements (`--poser` les remet dans les scènes) ;
 │                            generer_autels.py : les sanctuaires d’Élumine, sa statue, ses haltes et les petits autels ;
 │                            generer_signaux.py : les grands signes des lieux, vus de loin ;

@@ -34,6 +34,12 @@ public sealed record VisitorSave
 
     /// <summary>Les sanctuaires où il a veillé, et quel jour.</summary>
     public Dictionary<string, int> ShrineDays { get; init; } = new();
+
+    /// <summary>Grands repères dont on a atteint le sommet (« q,r »).</summary>
+    public List<string> Climbed { get; init; } = new();
+
+    /// <summary>Coffres des sommets déjà ouverts, avec ce qu'on y a laissé.</summary>
+    public List<LootHeap> SummitHeaps { get; init; } = new();
 }
 
 /// <summary>
@@ -72,6 +78,8 @@ public static class WorldVisit
             Chronicle = new(),
             Gathered = new(),
             ShrineDays = new(),
+            Climbed = new(),
+            SummitHeaps = new(),
             Visitors = new(),
             Villages = host.World.Villages.ToDictionary(v => v.Key, v => v.Value with { Visited = false, Standing = 0, DiceDay = -1, DiceGames = 0 }),
         },
@@ -101,6 +109,8 @@ public static class WorldVisit
                 Chronicle = past.Chronicle,
                 Gathered = past.Gathered,
                 ShrineDays = past.ShrineDays,
+                Climbed = past.Climbed,
+                SummitHeaps = past.SummitHeaps,
                 Villages = world.World.Villages.ToDictionary(v => v.Key, v => past.Villages.TryGetValue(v.Key, out VillageSave? mine)
                     ? mine with { Known = mine.Known || v.Value.Known, Board = v.Value.Board }
                     : v.Value),
@@ -134,6 +144,8 @@ public static class WorldVisit
         RenewAt = played.Guild.RenewAt,
         Gathered = played.World.Gathered,
         ShrineDays = played.World.ShrineDays,
+        Climbed = played.World.Climbed,
+        SummitHeaps = played.World.SummitHeaps,
     };
 
     /// <summary>Chaque monde a son horloge : ce qui dure (repas, bénédictions, bandage, séances du jour) garde le même temps restant.</summary>

@@ -226,7 +226,13 @@ puis dévoile, le petit donne du rythme. *La chaîne* : d'un lieu, on en voit to
 3. **Cacher puis dévoiler** : une butte de 5 m devant les donjons, ruines, gisements, vergers et passages quand ni bois ni colline ne les cachent déjà et qu'il y a la place (9 buttes). D'une butte ou d'une colline, on voit deux dalles plus loin, par-dessus les arbres.
 4. **Moins d'autels** : trois par petit dieu au lieu de sept environ. À leur place, 4 **gisements** (fer et pierre de lune), 3 **vergers** (fruits et herbes, un létchi rare) et 2 **passages** reliés entre eux. 48 lieux au lieu de 59, ruines comprises.
    La bête marquante existait déjà : une par région.
-5. **Monter voir loin** : on grimpe sur les cinq grands repères. Tout le pays alentour s'inscrit sur la carte, sauf les lieux : ils y font un trou. Impossible si une bête t'a repéré.
+5. **Monter voir loin** : on grimpe sur les cinq grands repères, tous différents. Du sommet, tout le pays alentour s'inscrit sur la carte, sauf les lieux : ils y font un trou.
+   - **Sauter** (Espace, B à la manette) : partout hors combat. Saut d'1,35 m, qui pardonne : pressé un peu tôt ou un peu tard, il part quand même ; une prise manquée de peu se rattrape.
+   - **Un parcours par repère**, vingt à quarante secondes, 18 à 31 prises : champignons et liane de l'arbre géant, planches de la tour, corniches de l'aiguille et de l'arche, escalier de dalles du cercle.
+   - **Tomber ne coûte rien** : trop bas, un battement de rideau ramène à la dernière large prise. Ni blessure, ni chrono. En grimpant, les bêtes ne t'atteignent pas.
+   - **En haut, un coffre, une seule fois** : matières rares et pièces (collier de bois, cristal de mana, charme lunaire, cristal de givre…), jamais de carte. Ce qu'on y laisse y reste.
+   - **Sommet atteint, chemin connu** : ensuite, E au pied remonte d'un geste. Un ami en visite a ses propres sommets et ses propres coffres.
+   - Les prises sont bâties avec le modèle (`Tools/blender/parcours.py`) et écrites dans `Data/Climbs` : un saut impossible arrête la génération. Règles : `Climbing.cs`.
 6. **Mesurer** : un contrôle permanent compte, de chaque lieu, combien d'autres signes dépassent. Moyenne : 6. Un seul autel, au fond des bois, n'en voit aucun. Le journal de partie, qui reste sur l'ordinateur, dira où l'on va vraiment.
 
 Partie déjà commencée : les autels gardés n'ont pas bougé, les autres ont disparu.

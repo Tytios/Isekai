@@ -334,10 +334,19 @@ public partial class WorldController
             return;
         }
 
+        if (scene.StartsWith("climb:", System.StringComparison.Ordinal))
+        {
+            // « --show=climb:1:8 » : sur la huitième prise du repère 1 ; « --show=climb:1:8:hop » : en plein saut vers la suivante.
+            string[] parts = scene.Split(':');
+            await ShowLandmark(new[] { "landmark", parts[1], "2" });
+            ShowClimb(_climbs[parts[1].ToInt()], parts[2].ToInt(), parts.Length > 3);
+            return;
+        }
+
         if (scene.StartsWith("perch:", System.StringComparison.Ordinal))
         {
             await ShowLandmark(new[] { "landmark", scene["perch:".Length..], "2" });
-            ClimbUp(_landmarks[scene["perch:".Length..].ToInt()].View);
+ClimbUp(_climbs[scene["perch:".Length..].ToInt()]);
             CameraRig.Gaze(6f);
             return;
         }

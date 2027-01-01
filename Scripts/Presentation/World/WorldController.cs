@@ -539,6 +539,11 @@ public partial class WorldController : Node3D
             return;
         }
 
+        if (_combat is not null)
+        {
+            EndJump();
+        }
+
         if (_combat is not null || MenuOpen)
         {
             _heroVelocity = Vector3.Zero;
@@ -571,7 +576,7 @@ public partial class WorldController : Node3D
             return;
         }
 
-        if (_gathering || InCart || _waking || Perched)
+        if (_gathering || InCart || _waking)
         {
             TickFishing((float)delta);
             _heroVelocity = Vector3.Zero;
@@ -708,6 +713,11 @@ public partial class WorldController : Node3D
             SwapWeapons();
             GetViewport().SetInputAsHandled();
         }
+        else if (inputEvent.IsActionPressed(InputActions.Jump) && !inputEvent.IsEcho())
+        {
+            Jump();
+            GetViewport().SetInputAsHandled();
+        }
         else if (inputEvent.IsActionPressed(InputActions.Crouch) && CanCrouch)
         {
             Crouch(!_crouching);
@@ -840,6 +850,15 @@ public partial class WorldController : Node3D
             }
         }
 
+        _climbed.UnionWith(save.World.Climbed.Select(ParseCell).OfType<HexCoord>());
+        foreach (LootHeap chest in save.World.SummitHeaps)
+        {
+            if (ParseCell(chest.Ruin) is { } cell)
+            {
+                _summitHeaps[cell] = chest;
+            }
+        }
+
         foreach (RuinRecord record in save.World.RuinRecords)
         {
             _ruinRecords[new HexCoord(record.Q, record.R)] = record;
@@ -942,6 +961,8 @@ public partial class WorldController : Node3D
             FugitiveCount = _fugitives.Count,
             Greats = _greats.ToDictionary(kv => kv.Key, kv => kv.Value),
             ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
+            Climbed = _climbed.Select(CellKey).Order().ToList(),
+            SummitHeaps = _summitHeaps.Values.ToList(),
             ShrineDays = _shrineDays.ToDictionary(s => $"{s.Key.Q},{s.Key.R}", s => s.Value),
             Explored = CellRuns.Encode(_fog.Explored),
             PlaySeconds = PlaySeconds,

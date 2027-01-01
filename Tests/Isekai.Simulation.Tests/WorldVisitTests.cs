@@ -206,4 +206,20 @@ public class WorldVisitTests
         back.Restore(WorldVisit.Return(home, there with { Hero = there.Hero with { Blessings = worn.Capture() } }).Hero.Blessings);
         Assert.Equal(new[] { Boon.Ore, Boon.Wind }, back.Active((2 * day) + 1).Select(b => b.Boon));
     }
+
+    [Fact]
+    public void SummitsAreClimbedByEachOne_AndRememberedForTheNextVisit()
+    {
+        var home = new SaveGame { World = new WorldSave { Climbed = new() { "1,1" } } };
+        var host = new SaveGame { World = new WorldSave { Climbed = new() { "0,20" }, SummitHeaps = new() { new() { Ruin = "0,20" } } } };
+        SaveGame there = WorldVisit.Enter(home, WorldVisit.Show(host), null, HexCoord.Zero);
+        Assert.Empty(there.World.Climbed);
+        Assert.Empty(there.World.SummitHeaps);
+
+        there = there with { World = there.World with { Climbed = new() { "3,11" }, SummitHeaps = new() { new() { Ruin = "3,11", Copper = 4 } } } };
+        SaveGame again = WorldVisit.Enter(home, WorldVisit.Show(host), WorldVisit.Remember(there, "Ami"), HexCoord.Zero);
+        Assert.Equal(new[] { "3,11" }, again.World.Climbed);
+        Assert.Equal(4, Assert.Single(again.World.SummitHeaps).Copper);
+        Assert.Equal(new[] { "1,1" }, WorldVisit.Return(home, there).World.Climbed);
+    }
 }

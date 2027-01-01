@@ -110,6 +110,11 @@ public partial class WorldController
                 ProbeWayside();
             }
 
+            if (args.Contains("--probe=climbs"))
+            {
+                ProbeClimbs();
+            }
+
             if (args.Contains("--probe") || args.Contains("--probe=7"))
             {
                 await ProbeVillageWorks();

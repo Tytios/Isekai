@@ -70,6 +70,7 @@ public enum PadOrder
     Bestiary,
     Meditate,
     HeroPanel,
+    Jump,
     SwapWeapon,
     Zoom,
     Aim,
@@ -125,14 +126,15 @@ public static class PadMap
         [PadContext.Walk] = new()
         {
             [PadButton.A] = PadOrder.Interact,
-            [PadButton.B] = PadOrder.Crouch,
+            [PadButton.B] = PadOrder.Jump,
             [PadButton.X] = PadOrder.Deck,
             [PadButton.Y] = PadOrder.Bag,
             [PadButton.LeftShoulder] = PadOrder.Journal,
             [PadButton.RightShoulder] = PadOrder.Trades,
             [PadButton.LeftTrigger] = PadOrder.Mount,
             [PadButton.RightTrigger] = PadOrder.Sprint,
-            [PadButton.LeftStick] = PadOrder.SwapWeapon,
+            // L'arme se change dans le sac, ou en combat : ce bouton-là sert à se faire petit.
+            [PadButton.LeftStick] = PadOrder.Crouch,
             [PadButton.RightStick] = PadOrder.Zoom,
             [PadButton.Start] = PadOrder.Back,
             [PadButton.Select] = PadOrder.WorldMap,

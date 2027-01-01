@@ -656,6 +656,55 @@ public partial class UnitView : Node3D
 
     private bool Knows(string animation) => _player is not null && animation.Length > 0 && _player.HasAnimation(animation);
 
+    /// <summary>L'élan du saut : on passe l'accroupi du geste, le corps est déjà en l'air.</summary>
+    public void LeapUp()
+    {
+        Airborne = true;
+        if (Knows("Jump_Start") && !_isDead)
+        {
+            Wake();
+            _looping = false;
+            _player!.SpeedScale = 1f;
+            _player.Play("Jump_Start", customBlend: 0.08);
+            _player.Seek(0.22);
+        }
+    }
+
+    /// <summary>En l'air : dès qu'il redescend, il se tient prêt à toucher.</summary>
+    public void Hang(float fall)
+    {
+        Airborne = true;
+        if (fall < 1f && !_isDead && Knows("Jump_Idle") && _player!.CurrentAnimation != "Jump_Idle")
+        {
+            Wake();
+            PlayLoop("Jump_Idle", 0.2);
+            _looping = false;
+        }
+    }
+
+    /// <summary>Il touche : en marchant, la foulée reprend ; à l'arrêt, les genoux plient.</summary>
+    public void Touch(bool moving)
+    {
+        Airborne = false;
+        if (!moving)
+        {
+            _ = PlayAction("Jump_Land");
+        }
+    }
+
+    /// <summary>Un petit bond pour le plaisir, là où il n'y a rien à franchir.</summary>
+    public async void Skip()
+    {
+        if (Airborne || _isDead || !Knows("Jump_Full_Short"))
+        {
+            return;
+        }
+
+        Airborne = true;
+        await PlayAction("Jump_Full_Short", 0.8f);
+        Airborne = false;
+    }
+
     /// <summary>En plein saut : il avance vite, mais ce n'est pas de la marche, et son geste va au bout.</summary>
     public bool Airborne { get; set; }
 

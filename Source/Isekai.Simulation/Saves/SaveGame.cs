@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using Isekai.Simulation.Heroes;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
+using Isekai.Simulation.Town;
 using Isekai.Simulation.World;
 
 namespace Isekai.Simulation.Saves;
@@ -223,6 +224,12 @@ public sealed record WorldSave
 
     /// <summary>Lieux de croyance : jour de la dernière visite, par dalle « q,r ». Absent des anciennes sauvegardes : aucune.</summary>
     public Dictionary<string, int> ShrineDays { get; init; } = new();
+
+    /// <summary>Grands repères dont on a atteint le sommet (« q,r »).</summary>
+    public List<string> Climbed { get; init; } = new();
+
+    /// <summary>Coffres des sommets déjà ouverts, avec ce qu'on y a laissé.</summary>
+    public List<LootHeap> SummitHeaps { get; init; } = new();
 
     /// <summary>Cases déjà vues (carte du monde), voir <see cref="World.CellRuns"/>. Vide dans les anciennes sauvegardes.</summary>
     public List<string> Explored { get; init; } = new();

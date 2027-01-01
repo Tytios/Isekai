@@ -140,11 +140,16 @@ public partial class WorldController
             return;
         }
 
+        if (Perched)
+        {
+            _pressedAt = -1;
+        }
+
         FollowPointer();
         Vector3 desired = DesiredVelocity();
         float change = desired.LengthSquared() >= _heroVelocity.LengthSquared() ? HeroAcceleration * (Pouncing ? 4f : 1f) : HeroBraking;
         _heroVelocity = _heroVelocity.MoveToward(desired, change * delta);
-        if (_heroVelocity.LengthSquared() < 1e-4f)
+        if (MoveAloft(delta) || _heroVelocity.LengthSquared() < 1e-4f)
         {
             return;
         }
@@ -196,7 +201,7 @@ public partial class WorldController
         // Fatigue moyenne : la marche ralentit (§7.8) ; le sprint la presse.
         float speed = Pouncing ? PounceSpeed : HeroSpeed;
         Vector2 input = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
-        if (input != Vector2.Zero && WalksWithKeys && !Pouncing)
+        if (input != Vector2.Zero && (WalksWithKeys || Perched) && !Pouncing)
         {
             StopWalking(halt: false);
             CameraRig.FollowTarget = _heroView;

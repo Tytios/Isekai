@@ -42,6 +42,7 @@ public static class InputActions
     public const string Interact = "interact";
     public const string Sprint = "sprint";
     public const string Crouch = "crouch";
+    public const string Jump = "jump";
     public const string Mount = "mount";
     public const string SwapWeapon = "swap_weapon";
     public const string Skills = "skills";
@@ -58,6 +59,7 @@ public static class InputActions
         (MoveRight, "ALLER À DROITE", Key.D),
         (Sprint, "SPRINTER", Key.Shift),
         (Crouch, "S'ACCROUPIR, SE RELEVER", Key.Ctrl),
+        (Jump, "SAUTER", Key.Space),
         (Interact, "INTERAGIR", Key.E),
         (Mount, "MONTER À CHEVAL, DESCENDRE", Key.H),
         (Bag, "SAC", Key.I),

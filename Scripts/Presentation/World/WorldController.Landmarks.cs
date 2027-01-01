@@ -36,7 +36,9 @@ public partial class WorldController
                 && Grid.FootingAt(Grid.CellToWorld(c), 6f, 0f).Drop < 1.6f && Grid.FootingAt(Grid.CellToWorld(c), 4.4f, 0f).IsDry);
         foreach ((int region, HexCoord cell) in marks)
         {
-            (string model, (float X, float Z, float Radius)[] feet) = LandmarkKinds[region % LandmarkKinds.Length];
+            // Un de chaque : quand sa sorte est déjà posée, il prend la première qui manque.
+            (string model, (float X, float Z, float Radius)[] feet) = LandmarkKinds[region % LandmarkKinds.Length] is var usual && _landmarks.All(l => l.View.Name != usual.Model)
+                ? usual : LandmarkKinds.FirstOrDefault(k => _landmarks.All(l => l.View.Name != k.Model), usual);
             if (GD.Load<PackedScene>($"res://Assets/Models/Generated/landmarks/{model}.glb")?.Instantiate<Node3D>() is not { } view)
             {
                 continue;
@@ -66,13 +68,25 @@ public partial class WorldController
                 _landmarkFeet[view].Add((new Vector2(foot.X, foot.Z), radius));
             }
 
+            RaiseClimb(cell, view, model);
+            foreach (Drum post in _climbs[^1].Course.Drums.Where(d => d.Center.Y - d.Half < view.GlobalPosition.Y + 1.2f && d.Center.Y + d.Half > view.GlobalPosition.Y))
+            {
+                // Les piliers du parcours aussi se contournent, pour tout le monde.
+                var at = new Vector2(post.Center.X, post.Center.Z);
+                if (_landmarkFeet[view].All(f => f.Center.DistanceTo(at) + post.Radius > f.Radius + 0.3f))
+                {
+                    _obstacles.Add((at, post.Radius));
+                    _landmarkFeet[view].Add((at, post.Radius));
+                }
+            }
+
             if (_map.Contains(cell))
             {
                 RebuildChunkOf(cell);
             }
         }
 
-        Log.Info(LogCategory, $"Grands repères : {string.Join(", ", marks.Select(m => $"{LandmarkKinds[m.Region % LandmarkKinds.Length].Model} {m.Cell}"))}.");
+        Log.Info(LogCategory, $"Grands repères : {string.Join(", ", _landmarks.Select(l => $"{l.View.Name} {l.Cell}"))}.");
     }
 
     /// <summary>Développement, « --show=landmark:1:6 » : face au repère 1, à six dalles.</summary>

@@ -29071,3 +29071,11 @@ msgstr "Squeeze through"
 #: WorldController.Wayside
 msgid "se faufiler"
 msgstr "squeeze through"
+
+#: InputActions
+msgid "SAUTER"
+msgstr "JUMP"
+
+#: WorldController.Climbing
+msgid "Coffre du sommet"
+msgstr "Summit chest"

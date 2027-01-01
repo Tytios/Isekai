@@ -373,64 +373,16 @@ public partial class WorldController
     /// <summary>Dalles vues d'ordinaire, d'une colline, et d'un grand repère.</summary>
     private const int HillSight = 5, PerchSight = 10;
 
-    /// <summary>Le grand repère où le héros est monté.</summary>
-    private Node3D? _perch;
-
-    private bool Perched => _perch is not null;
-
     /// <summary>
     /// Ce qu'on voit d'ici : d'une colline, par-dessus les arbres ; d'un grand repère, tout le pays — sauf les lieux eux-mêmes,
     /// qui font un trou dans la vue. On sait où aller, pas ce qu'on y trouvera.
     /// </summary>
-    private bool LookFromHere() => Perched
+    private bool LookFromHere() => AtSummit
         ? _fog.Update(_heroCell, PerchSight, above: true, hidden: SecretCells())
         : _world.CellAt(_heroCell).Feature == HexFeature.Hill ? _fog.Update(_heroCell, System.Math.Max(HillSight, VisionRadius), above: true) : _fog.Update(_heroCell, VisionRadius);
 
     private HashSet<HexCoord> SecretCells() => _dungeonSites.Select(d => d.Cell).Concat(_ruins).Concat(_bounties.Select(b => b.Cell)).Concat(_shrines.Select(s => s.Cell))
         .Concat(_settlements.Where(s => !s.Known).SelectMany(CellsOf)).Where(c => !_fog.Explored.Contains(c)).ToHashSet();
-
-    private Offer? PerchOffer(Vector3 hero)
-    {
-        if (Perched)
-        {
-            return new Offer("descendre", () => _ = ThroughTheDoor(ClimbDown), ContourKind.Use) { Word = "Descendre" };
-        }
-
-        if (_riding || _landmarks.FirstOrDefault(l => NearFoot(l, hero)) is not { View: { } view } || _monsters.Any(m => m.Awareness.Alerted && m.View.Visible))
-        {
-            return null;
-        }
-
-        return new Offer("monter", () => _ = ThroughTheDoor(() => ClimbUp(view)), ContourKind.Use, _heroView) { Word = "Monter" };
-    }
-
-    /// <summary>Contre un de ses pieds : une arche en a deux, un cercle de pierres en a huit.</summary>
-    private bool NearFoot((HexCoord Cell, Node3D View) mark, Vector3 hero) => _landmarkFeet[mark.View].Any(f => f.Center.DistanceTo(Flat2(hero)) < f.Radius + 2f);
-
-    private void ClimbUp(Node3D view)
-    {
-        StopWalking();
-        _perch = view;
-        _groundSpot = _heroView.GlobalPosition;
-        _heroView.SnapTo(view.GlobalPosition);
-        // « SnapTo » repose au sol : ici, c'est le sommet qu'on veut.
-        _heroView.GlobalPosition = TopOf(view);
-        CameraRig.SnapTo(_heroView.GlobalPosition);
-        CameraRig.ZoomTo(14f);
-        RefreshFog(force: true);
-        SaveNow();
-    }
-
-    private Vector3 _groundSpot;
-
-    private void ClimbDown()
-    {
-        _perch = null;
-        _heroView.SnapTo(Grid.OnGround(_groundSpot));
-        CameraRig.SnapTo(_heroView.GlobalPosition);
-        CameraRig.ZoomTo(ExplorationZoom);
-        RefreshFog(force: true);
-    }
 
     // ───────────────────────────── Raccourcis ─────────────────────────────
 
@@ -524,14 +476,7 @@ public partial class WorldController
         Emerge(a);
         Probe(_heroCell.DistanceTo(a) <= 1 && CanStandAt(_heroView.GlobalPosition), "le passage ne ramène pas");
 
-        StandOn(_landmarks[0].Cell);
-        int known = _fog.Explored.Count;
-        List<HexCoord> secrets = SecretCells().Where(c => c.DistanceTo(_heroCell) <= PerchSight && _map.Contains(c)).ToList();
-        ClimbUp(_landmarks[0].View);
-        Probe(_heroView.GlobalPosition.Y > 9f && _fog.Explored.Count > known + 60 && FindOffer()?.Word == "Descendre", "monter ne montre rien, ou l'on ne redescend pas");
-        Probe(secrets.All(c => !_fog.Explored.Contains(c)), "d'en haut, un lieu se dévoile sans qu'on y aille");
-        ClimbDown();
-        Probe(_heroView.GlobalPosition.Y < 12f && !Perched, "on reste en haut");
+        ProbeClimbs();
         StandOn(home);
     }
 
