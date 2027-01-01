@@ -114,6 +114,7 @@ public partial class WorldController
         view.RotationDegrees = new Vector3(0f, Draw.For(Seed, "trace-turn", cell.Q, cell.R).Next(0, 360), 0f);
         _obstacles.Add(EncounterObstacle(view.GlobalPosition));
         _traces[cell] = view;
+        UprootNear(view.GlobalPosition, TraceFootprint);
         RebuildChunkOf(cell);
         Log.Info(LogCategory, $"Trace de {great.Beast!.Id} en {cell}.");
     }

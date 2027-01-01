@@ -51,7 +51,13 @@ public partial class WorldController
             {
                 way = Vec2.Normalize(way);
                 // À droite de la route, à trois mètres : on le lit sans quitter le chemin.
-                Vec2 side = at + (new Vec2(-way.Y, way.X) * 3.2f);
+                Vec2 side = at + (new Vec2(-way.Y, way.X) * 3.2f), other = at - (new Vec2(-way.Y, way.X) * 3.2f);
+                // À gauche si la droite est dans l'eau.
+                if (!Grid.FootingAt(new Vector3(side.X, 0f, side.Y), 1.1f, 1.4f).IsDry && Grid.FootingAt(new Vector3(other.X, 0f, other.Y), 1.1f, 1.4f).IsDry)
+                {
+                    side = other;
+                }
+
                 var post = model.Instantiate<Node3D>();
                 Grid.AddChild(post);
                 post.Name = $"Signpost{_signposts.Count}";

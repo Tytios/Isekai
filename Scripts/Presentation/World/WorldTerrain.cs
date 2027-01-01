@@ -72,6 +72,7 @@ public sealed class WorldTerrain
     private readonly System.Func<HexCoord, bool> _keepClear;
     private readonly Rect2 _floor;
     private readonly IReadOnlyList<(Vec2 Center, float Radius)> _slabs;
+    private readonly System.Func<IEnumerable<(Vec2 Center, float Radius)>> _solids;
     private readonly ShaderMaterial _groundMaterial;
     private readonly ShaderMaterial _waterMaterial;
     private readonly ShaderMaterial _grassMaterial;
@@ -91,8 +92,10 @@ public sealed class WorldTerrain
     /// <param name="keepClear">Dalles sans arbre ni rocher (village, camp).</param>
     /// <param name="floor">Plancher du centre de formation : l'herbe ne le traverse pas.</param>
     /// <param name="slabs">Sols de pierre ronds (sanctuaires) : pas d'herbe non plus.</param>
-    public WorldTerrain(HexGridView grid, TerrainRelief relief, System.Func<HexCoord, bool> keepClear, Rect2 floor, IReadOnlyList<(Vec2 Center, float Radius)> slabs)
+    /// <param name="solids">Ce qui est posé dans le monde (tours, lampadaires, ruines) : aucun arbre ni rocher au travers.</param>
+    public WorldTerrain(HexGridView grid, TerrainRelief relief, System.Func<HexCoord, bool> keepClear, Rect2 floor, IReadOnlyList<(Vec2 Center, float Radius)> slabs, System.Func<IEnumerable<(Vec2 Center, float Radius)>> solids)
     {
+        _solids = solids;
         _grid = grid;
         _relief = relief;
         _keepClear = keepClear;
@@ -118,6 +121,26 @@ public sealed class WorldTerrain
 
     /// <summary>Sol sous la surface de l'eau : on ne s'y tient pas.</summary>
     public bool IsUnderWater(Vec2 point) => _relief.HeightAt(point) < TerrainRelief.WaterLevel + 0.1f;
+
+    /// <summary>Un tronc ou un rocher est-il à cet endroit ?</summary>
+    public bool HitsTrunk(Vec2 point, HexCoord cell, float radius)
+        => HexCoord.Range(cell, 1).Any(c => _trunks.TryGetValue(c, out List<(Vec2 Center, float Radius)>? trunks) && trunks.Any(t => Vec2.Distance(t.Center, point) < t.Radius + Roots + radius));
+
+    /// <summary>Les racines dépassent un peu du tronc.</summary>
+    private const float Roots = 0.3f;
+
+    /// <summary>Les dalles dont un arbre ou un rocher déjà planté traverse quelque chose posé depuis.</summary>
+    public List<HexCoord> Overgrown()
+    {
+        List<(Vec2 Center, float Radius)> solids = _solids().ToList();
+        return _trunks.Where(t => t.Value.Any(trunk => solids.Any(s => Vec2.Distance(s.Center, trunk.Center) < s.Radius + trunk.Radius + (trunk.Radius < BoughsBelow ? Boughs : 0f)))).Select(t => t.Key).ToList();
+    }
+
+    /// <summary>Largeur des branches basses autour d'un tronc, à garder loin des murs et des lampes.</summary>
+    private const float Boughs = 1.5f;
+
+    /// <summary>Un tronc est toujours plus fin que cela ; au-dessus, c'est un rocher.</summary>
+    private const float BoughsBelow = 0.9f;
 
     /// <summary>Repousse un marcheur hors des troncs et des rochers : il glisse autour au lieu de buter.</summary>
     public Vec2 PushOut(Vec2 point, HexCoord cell, float agentRadius)
@@ -182,11 +205,12 @@ public sealed class WorldTerrain
     {
         List<(HexCoord Cell, HexCell Content, bool Clear)> land = cells
             .Select(c => _grid.Map.TryGet(c, out HexCell content) ? (Cell: c, Content: content, Clear: _keepClear(c)) : (Cell: c, Content: new HexCell(HexTerrain.Water), Clear: true)).ToList();
+        List<(Vec2 Center, float Radius)> solids = _solids().ToList();
         int minQ = cells.Min(c => c.Q), maxQ = cells.Max(c => c.Q), minR = cells.Min(c => c.R), maxR = cells.Max(c => c.R);
         return () =>
         {
             var draft = new Draft { Ground = ShapeGround(minQ, maxQ, minR, maxR) };
-            ScatterDecor(draft, land);
+            ScatterDecor(draft, land, solids);
             SowDetail(draft, land);
             if (land.Any(l => l.Content.Terrain == HexTerrain.Water))
             {
@@ -586,7 +610,7 @@ public sealed class WorldTerrain
 
     // ───────────────────────────── Décor ─────────────────────────────
 
-    private void ScatterDecor(Draft draft, IReadOnlyList<(HexCoord Cell, HexCell Content, bool Clear)> land)
+    private void ScatterDecor(Draft draft, IReadOnlyList<(HexCoord Cell, HexCell Content, bool Clear)> land, IReadOnlyList<(Vec2 Center, float Radius)> solids)
     {
         var placements = new Dictionary<string, List<Transform3D>>();
         var grass = new List<Transform3D>();
@@ -610,6 +634,7 @@ public sealed class WorldTerrain
             Vec2 center = _grid.Layout.HexToWorld(cell);
             var trunks = new List<(Vec2 Center, float Radius)>();
             draft.Trunks[cell] = trunks;
+            List<(Vec2 Center, float Radius)> near = solids.Where(s => Vec2.Distance(s.Center, center) < s.Radius + _grid.Layout.CircumRadius + 3f).ToList();
 
             void Scatter((string Path, float Min, float Max, float Radius)[] models, int count, float gap, bool sink = false)
             {
@@ -624,7 +649,8 @@ public sealed class WorldTerrain
                         float distance = Mathf.Lerp(ClearHeart, _grid.Layout.CircumRadius, Mathf.Sqrt(Next()));
                         Vec2 at = center + new Vec2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
                         GroundSample ground = _relief.Sample(at);
-                        if (_relief.IsCleared(at) || ground.Water > 0.18f || ground.Road > 0.15f || trunks.Any(t => Vec2.Distance(t.Center, at) < gap))
+                        if (_relief.IsCleared(at) || ground.Water > 0.18f || ground.Road > 0.15f || trunks.Any(t => Vec2.Distance(t.Center, at) < gap)
+                            || near.Any(s => Vec2.Distance(s.Center, at) < s.Radius + (radius * size) + (sink ? 0f : Boughs)))
                         {
                             continue;
                         }

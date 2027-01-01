@@ -878,7 +878,7 @@ rotation_degrees = Vector3(0, 182.60, 0)
 scale = Vector3(7.222, 7.222, 7.222)
 
 [node name="Prop34" parent="Decor" groups=["obstacle_round"] instance=ExtResource("m35")]
-position = Vector3(48.16, 0.00, 4.97)
+position = Vector3(48.16, -0.41, 4.97)
 rotation_degrees = Vector3(0, 356.80, 0)
 scale = Vector3(4.548, 4.548, 4.548)
 
@@ -928,7 +928,7 @@ rotation_degrees = Vector3(0, 34.16, 0)
 scale = Vector3(6.064, 6.064, 6.064)
 
 [node name="Prop44" parent="Decor" groups=["obstacle_round"] instance=ExtResource("m35")]
-position = Vector3(44.19, 0.00, 25.86)
+position = Vector3(44.19, -0.39, 25.86)
 rotation_degrees = Vector3(0, 30.01, 0)
 scale = Vector3(4.364, 4.364, 4.364)
 
@@ -957,7 +957,7 @@ rotation_degrees = Vector3(0, 143.18, 0)
 scale = Vector3(3.102, 3.102, 3.102)
 
 [node name="Prop50" parent="Decor" groups=["obstacle_round"] instance=ExtResource("m35")]
-position = Vector3(45.23, 0.00, 66.65)
+position = Vector3(45.23, -0.34, 66.65)
 rotation_degrees = Vector3(0, 26.26, 0)
 scale = Vector3(3.788, 3.788, 3.788)
 
@@ -1016,11 +1016,6 @@ position = Vector3(-52.91, 0.00, -59.23)
 rotation_degrees = Vector3(0, 16.55, 0)
 scale = Vector3(7.459, 7.459, 7.459)
 
-[node name="Prop62" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("m36")]
-position = Vector3(-44.46, 0.00, 66.67)
-rotation_degrees = Vector3(0, 317.24, 0)
-scale = Vector3(8.119, 8.119, 8.119)
-
 [node name="Prop63" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("m36")]
 position = Vector3(-65.07, 0.00, -44.17)
 rotation_degrees = Vector3(0, 7.17, 0)
@@ -1061,7 +1056,7 @@ rotation_degrees = Vector3(0, 90.00, 0)
 scale = Vector3(8.000, 8.000, 8.000)
 
 [node name="Prop71" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("m36")]
-position = Vector3(-36.10, 0.00, -10.83)
+position = Vector3(-35.10, 0.00, -10.83)
 rotation_degrees = Vector3(0, 293.24, 0)
 scale = Vector3(8.071, 8.071, 8.071)
 
@@ -1085,7 +1080,7 @@ rotation_degrees = Vector3(0, 114.45, 0)
 scale = Vector3(6.338, 6.338, 6.338)
 
 [node name="Prop76" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("m36")]
-position = Vector3(-54.81, 0.00, 45.37)
+position = Vector3(-54.81, 0.00, 44.40)
 rotation_degrees = Vector3(0, 193.85, 0)
 scale = Vector3(8.265, 8.265, 8.265)
 
@@ -1130,7 +1125,7 @@ rotation_degrees = Vector3(0, 351.90, 0)
 scale = Vector3(7.090, 7.090, 7.090)
 
 [node name="Prop85" parent="Decor" groups=["obstacle_round"] instance=ExtResource("m35")]
-position = Vector3(71.56, 0.00, 31.74)
+position = Vector3(71.56, -0.35, 31.74)
 rotation_degrees = Vector3(0, 217.28, 0)
 scale = Vector3(3.886, 3.886, 3.886)
 

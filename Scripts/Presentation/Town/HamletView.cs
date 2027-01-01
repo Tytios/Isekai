@@ -185,11 +185,40 @@ public partial class HamletView : Node3D
         }
     }
 
+    private Material? _veil;
+
+    /// <summary>N'est-il encore qu'une silhouette ?</summary>
+    public bool IsVeiled => _veil is not null;
+
+    /// <summary>
+    /// Village pas encore découvert : il n'est qu'une silhouette, comme les arbres autour. Sans cela, ses maisons
+    /// paraîtraient suspendues dans le ciel, car le sol sous elles ne se voit pas.
+    /// </summary>
+    public void ShowVeil(Material? veil)
+    {
+        if (_veil == veil)
+        {
+            return;
+        }
+
+        _veil = veil;
+        foreach (GeometryInstance3D part in FindChildren("*", nameof(GeometryInstance3D), true, false).OfType<GeometryInstance3D>())
+        {
+            part.MaterialOverlay = veil;
+        }
+
+        if (veil is null)
+        {
+            Cap(GetNode("Buildings"));
+            _pieces.Values.ToList().ForEach(Cap);
+        }
+    }
+
     private void Cap(Node root)
     {
         foreach (MeshInstance3D mesh in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
         {
-            mesh.MaterialOverlay = _snow;
+            mesh.MaterialOverlay = _veil ?? _snow;
         }
     }
 

@@ -272,14 +272,22 @@ public partial class WorldController
     {
         if (RuinModels.Count > 0)
         {
-            Grid.AddProp(RuinModels[index % RuinModels.Count], cell, Vector3.Zero, 60f * (index % 6), Grid.TileScale * 0.75f, footprint: 3.2f, reach: 3f);
+            KeepRubble(Grid.AddProp(RuinModels[index % RuinModels.Count], cell, Vector3.Zero, 60f * (index % 6), Grid.TileScale * 0.75f, footprint: 3.2f, reach: 3f));
         }
 
         for (int i = 0; i < 3 && RuinDebris.Count > 0; i++)
         {
             float angle = Mathf.Tau * (i + index * 0.37f) / 3f;
-            var offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Grid.TileScale * 0.55f;
-            Grid.AddProp(RuinDebris[(index + i) % RuinDebris.Count], cell, offset, Mathf.RadToDeg(angle) + 90f, Grid.TileScale * 0.4f);
+            var offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Grid.TileScale;
+            KeepRubble(Grid.AddProp(RuinDebris[(index + i) % RuinDebris.Count], cell, offset, Mathf.RadToDeg(angle) + 90f, Grid.TileScale * 0.4f));
+        }
+
+        void KeepRubble(Node3D? prop)
+        {
+            if (prop is not null)
+            {
+                _rubble.Add(FootOf(prop));
+            }
         }
     }
 

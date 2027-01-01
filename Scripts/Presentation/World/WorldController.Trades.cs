@@ -270,21 +270,46 @@ public partial class WorldController : IBagHost, ICraftHost
         List<GatherNode> nodes = Catalog.Gathering.Select(n => n.ToNode()).ToList();
         foreach (HexCoord cell in chunk.Cells(ChunkSize))
         {
-            if (cell == HexCoord.Zero || cell.DistanceTo(_camp) == 0 || InVillage(cell) || _ruins.Contains(cell) || _shrines.Any(s => s.Cell == cell)
-                || Gathering.NodeAt(cell, _world.CellAt, nodes, Seed) is not { } node)
-            {
-                continue;
-            }
-
-            if (SpotIn(cell, node.Feature) is { } spot)
-            {
-                PlantSpot(cell, Catalog.Gathering.First(n => n.Id == node.Id), spot);
-            }
+            GrowCell(cell, nodes);
         }
 
         if (ChunkCoord.Of(HexCoord.Zero, ChunkSize) == chunk)
         {
             PlantFirstVacoas(chunk);
+        }
+    }
+
+    private void GrowCell(HexCoord cell, IReadOnlyList<GatherNode> nodes)
+    {
+        if (cell == HexCoord.Zero || cell.DistanceTo(_camp) == 0 || InVillage(cell) || _ruins.Contains(cell) || _shrines.Any(s => s.Cell == cell)
+            || Gathering.NodeAt(cell, _world.CellAt, nodes, Seed) is not { } node)
+        {
+            return;
+        }
+
+        GatherNodeResource data = Catalog.Gathering.First(n => n.Id == node.Id);
+        if (SpotIn(cell, node.Feature, data) is { } spot)
+        {
+            PlantSpot(cell, data, spot);
+        }
+    }
+
+    /// <summary>
+    /// Un chunk vient d'arriver : ses arbres, au bord, peuvent tomber sur une récolte du chunk d'à côté, qui ne les
+    /// connaissait pas encore. Elle se décale.
+    /// </summary>
+    private void MakeRoomForTrees(ChunkCoord fresh)
+    {
+        List<GatherNode> nodes = Catalog.Gathering.Select(n => n.ToNode()).ToList();
+        foreach ((HexCoord cell, GatherSpot spot) in _gatherSpots.Where(s => ChunkCoord.Of(s.Key, ChunkSize) != fresh && s.Key.Neighbors().Any(n => ChunkCoord.Of(n, ChunkSize) == fresh)).ToList())
+        {
+            Vector3 at = spot.View.GlobalPosition;
+            if (Grid.Terrain!.HitsTrunk(new System.Numerics.Vector2(at.X, at.Z), Grid.WorldToCell(at), GirthOf(spot.Data)))
+            {
+                spot.View.QueueFree();
+                _gatherSpots.Remove(cell);
+                GrowCell(cell, nodes);
+            }
         }
     }
 
@@ -303,7 +328,7 @@ public partial class WorldController : IBagHost, ICraftHost
         foreach (HexCoord cell in HexCoord.Range(HexCoord.Zero, 3).Where(c => c != HexCoord.Zero && ChunkCoord.Of(c, ChunkSize) == chunk).OrderBy(c => c.DistanceTo(HexCoord.Zero)))
         {
             if (planted < 2 && !_gatherSpots.ContainsKey(cell) && _world.CellAt(cell).IsWalkable && cell.DistanceTo(_camp) > 0 && !InVillage(cell) && !_ruins.Contains(cell)
-                && SpotIn(cell, HexFeature.None) is { } spot)
+                && SpotIn(cell, HexFeature.None, vacoa) is { } spot)
             {
                 PlantSpot(cell, vacoa, spot);
                 planted++;
@@ -314,9 +339,12 @@ public partial class WorldController : IBagHost, ICraftHost
     private const string FirstPlant = "vacoa";
 
     /// <summary>Un endroit où une plante ou une pierre peut se trouver : ni dans une maison, ni contre un meuble de la cour.</summary>
-    private bool CanGrow(Vector3 at)
+    /// <remarks>Ni au travers d'un arbre, d'une ruine ou d'un porche, ni au milieu d'un chemin.</remarks>
+    private bool CanGrow(Vector3 at, float radius)
         => !TrainingFloor().Grow(0.8f).HasPoint(new Vector2(at.X, at.Z))
-            && _obstacles.All(o => new Vector2(at.X, at.Z).DistanceTo(o.Center) > o.Radius + 0.9f)
+            && Solids().All(o => new Vector2(at.X, at.Z).DistanceTo(o.Center) > o.Radius + Mathf.Max(radius, 0.9f))
+            && !Grid.Terrain!.HitsTrunk(new System.Numerics.Vector2(at.X, at.Z), Grid.WorldToCell(at), radius)
+            && new[] { Vector2.Zero, Vector2.Left, Vector2.Right, Vector2.Up, Vector2.Down }.All(s => Grid.Terrain.Relief.Sample(new System.Numerics.Vector2(at.X + (s.X * radius), at.Z + (s.Y * radius))).Road < 0.15f)
             && Flat2(at - Grid.CellToWorld(_camp)).Length() > CampObstacleRadius + 2f
             && !InAnyHamlet(at);
 
@@ -324,25 +352,57 @@ public partial class WorldController : IBagHost, ICraftHost
     /// Endroit précis dans la dalle : au pied du décor voulu, ou n'importe où hors du centre. Tourne
     /// autour du centre s'il tombe sur un bâtiment ; rien ne pousse si toute la dalle est bâtie.
     /// </summary>
-    private Vector3? SpotIn(HexCoord cell, HexFeature feature)
+    private Vector3? SpotIn(HexCoord cell, HexFeature feature, GatherNodeResource data)
     {
         Vector3 center = Grid.CellToWorld(cell);
         var random = new SeededRandom((cell.Q * 73856093) ^ (cell.R * 19349663) ^ Seed);
         Vector3 way = cell.Neighbors().Where(n => feature != HexFeature.None && _world.CellAt(n).Feature == feature).Select(n => Grid.CellToWorld(n) - center).FirstOrDefault();
         float angle = way == Vector3.Zero ? random.Next(0, 628) / 100f : Mathf.Atan2(way.Z, way.X) + (random.Next(-40, 41) / 100f);
         float distance = way == Vector3.Zero ? random.Next(18, 36) / 10f : 3.4f;
-        for (int step = 0; step < 12; step++)
+        float radius = GirthOf(data);
+        for (int step = 0; step < 48; step++)
         {
-            // 0, +30°, -30°, +60°… : le plus près possible de l'endroit voulu.
-            float turn = angle + ((step + 1) / 2 * (step % 2 == 0 ? -1 : 1) * Mathf.Pi / 6f);
-            Vector3 at = center + (new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * distance);
-            if (CanGrow(at) && Grid.FootingAt(at, 0.6f, 0f).IsDry)
+            // 0, +30°, -30°, +60°… : le plus près possible de l'endroit voulu ; puis un tour plus au large, ou plus près.
+            float turn = angle + (((step % 12) + 1) / 2 * (step % 2 == 0 ? -1 : 1) * Mathf.Pi / 6f);
+            float far = Mathf.Clamp(distance + new[] { 0f, 0.7f, -0.8f, 1.3f }[step / 12], 1.8f, 4.6f);
+            Vector3 at = center + (new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * far);
+            if (CanGrow(at, radius) && Grid.FootingAt(at, 0.6f, 0f).IsDry)
             {
                 return SettleOnGround(at);
             }
         }
 
         return null;
+    }
+
+    private readonly Dictionary<string, float> _girths = new();
+
+    /// <summary>Le rayon au sol de ce qu'on récolte, mesuré sur son modèle.</summary>
+    private float GirthOf(GatherNodeResource data)
+    {
+        if (!_girths.TryGetValue(data.Id, out float girth) && data.Model?.Instantiate<Node3D>() is { } sample)
+        {
+            sample.Scale = Vector3.One * data.Scale;
+            AddChild(sample);
+            // Le modèle n'est pas toujours centré sur son pied.
+            sample.GlobalPosition = Vector3.Zero;
+            (Vector2 center, float reach) = FootOf(sample);
+            girth = _girths[data.Id] = center.Length() + reach;
+            sample.QueueFree();
+            RemoveChild(sample);
+        }
+
+        return girth;
+    }
+
+    /// <summary>On vient de poser une scène ici : la récolte qui se trouvait au travers s'en va, jusqu'au prochain passage.</summary>
+    private void UprootNear(Vector3 at, float radius)
+    {
+        foreach (HexCoord cell in _gatherSpots.Where(s => Flat2(s.Value.View.GlobalPosition - at).Length() < radius + GirthOf(s.Value.Data)).Select(s => s.Key).ToList())
+        {
+            _gatherSpots[cell].View.QueueFree();
+            _gatherSpots.Remove(cell);
+        }
     }
 
     private void PlantSpot(HexCoord cell, GatherNodeResource data, Vector3 at)

@@ -151,6 +151,7 @@ Ou à la main :
 | `--slots` | Développement : ouvre le choix des emplacements de sauvegarde au menu |
 | `--help-chance=N` | Développement : chance (en %) qu'un groupe voisin propose son aide |
 | `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec. `--probe=1` à `7` en font chacun une part, à lancer en même temps (trois ou quatre à la fois) |
+| `--overlaps=1/3` | Développement : visite tous les lieux du monde (un tiers ; lancer les trois ensemble, sans fenêtre) et écrit ce qui se traverse ou flotte |
 | `--balance` | Développement : mesure les combats du début de partie (vraies données, IA des deux côtés, 60 combats par case) et les écrit dans la console. `--balance=habits` (ou `habits1` à `habits4`, un quart chacun) observe le comportement de chaque espèce. `--balance=foes` (ou `foes1` à `foes4`) et `--balance=alpha` en font chacun une moitié, `--balance=dungeon` mesure les donjons salle par salle. `--balance=ladder` (ou `ladder1` à `ladder4`) mesure tous les niveaux jusqu'au dragon, `--balance=weapons` compare les armes. `--balance=world` fait vivre le monde 400 jours et écrit populations, alphas et prix |
 | `--settlement=N` | Développement : place le héros au village N (0 : le premier, 1 : Combegrise, 2 : la capitale) ; `--hamlet`, `--hall` et `--tavern` parlent alors de celui-là |
 | `--signpost=N` | Développement : place le héros devant un écriteau de la route de la capitale (0 à 5) |

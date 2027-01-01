@@ -183,11 +183,12 @@ public partial class HexGridView : Node3D
     /// <param name="keepClear">Dalles sans arbre ni rocher (village, camp).</param>
     /// <param name="floor">Plancher du centre de formation, sans herbe.</param>
     /// <param name="slabs">Sols de pierre ronds, sans herbe.</param>
-    public void BuildStreaming(HexMap map, int fogWindow, TerrainRelief relief, System.Func<HexCoord, bool> keepClear, Rect2 floor, IReadOnlyList<(System.Numerics.Vector2 Center, float Radius)> slabs)
+    /// <param name="solids">Ce qui est posé dans le monde : ni arbre ni rocher au travers.</param>
+    public void BuildStreaming(HexMap map, int fogWindow, TerrainRelief relief, System.Func<HexCoord, bool> keepClear, Rect2 floor, IReadOnlyList<(System.Numerics.Vector2 Center, float Radius)> slabs, System.Func<IEnumerable<(System.Numerics.Vector2 Center, float Radius)>> solids)
     {
         _map = map;
         CreateFogMaterial(HexCoord.Zero, fogWindow);
-        Terrain = new WorldTerrain(this, relief, keepClear, floor, slabs);
+        Terrain = new WorldTerrain(this, relief, keepClear, floor, slabs, solids);
     }
 
     /// <summary>Hauteur du sol (monde) sous un point.</summary>
@@ -517,11 +518,11 @@ public partial class HexGridView : Node3D
     /// <param name="scale">Échelle uniforme.</param>
     /// <param name="footprint">Rayon au sol, en mètres.</param>
     /// <param name="reach">Jusqu'où le décaler pour trouver du plat.</param>
-    public void AddProp(PackedScene scene, HexCoord cell, Vector3 offset, float yawDegrees, float scale, float footprint = 1f, float reach = 1.5f)
+    public Node3D? AddProp(PackedScene scene, HexCoord cell, Vector3 offset, float yawDegrees, float scale, float footprint = 1f, float reach = 1.5f)
     {
         if (scene.Instantiate() is not Node3D prop)
         {
-            return;
+            return null;
         }
 
         prop.Position = CellToLocal(cell) + offset;
@@ -537,6 +538,7 @@ public partial class HexGridView : Node3D
         AddChild(prop);
         _props.Add((prop, cell));
         ApplyFogOverlay(prop);
+        return prop;
     }
 
     private void ApplyFogOverlay(Node node)
@@ -754,6 +756,9 @@ public partial class HexGridView : Node3D
 
     /// <summary>Pose les pavés d'une route.</summary>
     public void AddPaving(IReadOnlyList<Simulation.Town.Paver> pavers) => Terrain?.Pave(this, pavers);
+
+    /// <summary>Le voile des terres inconnues, pour un décor posé à la main qui n'a pas encore été découvert.</summary>
+    public Material Veil => _fogMaterial;
 
     /// <summary>Grand repère : son pied reste sous le voile des terres inconnues, sa cime dépasse.</summary>
     public void Tower(Node3D decor)

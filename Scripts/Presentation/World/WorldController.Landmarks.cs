@@ -30,7 +30,7 @@ public partial class WorldController
     {
         IReadOnlyList<(int Region, HexCoord Cell)> marks = Landmarks.Place(_settlements.Select(s => s.Cell).ToList(), _world.CellAt, Seed,
             c => avoid.Concat(_ruins).Concat(_dungeonSites.Select(d => d.Cell)).All(a => a.DistanceTo(c) > 2) && !InVillage(c) && !c.Neighbors().Append(c).Any(OnAnyRoad)
-                && Grid.FootingAt(Grid.CellToWorld(c), 6f, 0f).Drop < 1.6f);
+                && Grid.FootingAt(Grid.CellToWorld(c), 6f, 0f).Drop < 1.6f && Grid.FootingAt(Grid.CellToWorld(c), 4.4f, 0f).IsDry);
         foreach ((int region, HexCoord cell) in marks)
         {
             (string model, (float X, float Z, float Radius)[] feet) = LandmarkKinds[region % LandmarkKinds.Length];
@@ -51,6 +51,9 @@ public partial class WorldController
 
             Grid.Tower(view);
             _landmarks.Add((cell, view));
+            // Sa cime est large : aucun arbre dedans, même s'il reste de la place au pied.
+            (Vector2 center, float reach) = FootOf(view);
+            _rubble.Add((center, reach));
             foreach ((float x, float z, float radius) in feet)
             {
                 Vector3 foot = view.Position + (view.Basis * new Vector3(x, 0f, z));

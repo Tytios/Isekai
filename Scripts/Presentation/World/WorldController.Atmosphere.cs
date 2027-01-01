@@ -57,7 +57,7 @@ public partial class WorldController
                 Vec2 ahead = Vec2.Normalize(to - from);
                 float side = seed % 2 == 0 ? 1f : -1f;
                 Vec2 spot = road + new Vec2(-ahead.Y, ahead.X) * side * 2.3f;
-                if (Grid.Terrain.IsUnderWater(spot) || InAnyHamlet(new Vector3(spot.X, 0f, spot.Y)) || _worldLamps.Any(l => new Vector2(l.Position.X - spot.X, l.Position.Z - spot.Y).Length() < LampSpacing * 0.6f))
+                if (Grid.Terrain.IsUnderWater(spot) || !ClearOfBuildings(new Vector3(spot.X, 0f, spot.Y)) || InAnyHamlet(new Vector3(spot.X, 0f, spot.Y)) || _worldLamps.Any(l => new Vector2(l.Position.X - spot.X, l.Position.Z - spot.Y).Length() < LampSpacing * 0.6f))
                 {
                     continue;
                 }

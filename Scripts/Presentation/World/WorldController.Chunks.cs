@@ -60,7 +60,7 @@ public partial class WorldController
             return cell;
         }
 
-        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c) || _dungeonSites.Any(d => d.Cell == c) || _landmarks.Any(l => l.Cell == c) || _shrines.Any(s => s.Cell == c) || (_encounterView is not null && c == _encounterCell) || _traces.ContainsKey(c), TrainingFloor(), SanctuaryFloors());
+        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c) || _dungeonSites.Any(d => d.Cell == c) || _landmarks.Any(l => l.Cell == c) || _shrines.Any(s => s.Cell == c) || (_encounterView is not null && c == _encounterCell) || _traces.ContainsKey(c), TrainingFloor(), SanctuaryFloors(), () => Solids().Select(s => (new System.Numerics.Vector2(s.Center.X, s.Center.Y), s.Radius)));
         _wildSpecies.AddRange(Species.Except(Outlaws).Where(m => m.Visual is not null && m.Region.Length == 0 && m != Catalog.Rival?.Beast).OrderBy(m => m.Id, System.StringComparer.Ordinal));
     }
 
@@ -241,6 +241,38 @@ public partial class WorldController
             return Enumerable.Range(0, steps + 1).Select(i => Grid.Layout.WorldToHex(System.Numerics.Vector2.Lerp(a, b, (float)i / steps)));
         }).Distinct();
 
+    /// <summary>Les ruines et leurs débris (on marche dedans : ils n'arrêtent pas le héros, mais rien ne pousse au travers).</summary>
+    private readonly List<(Vector2 Center, float Radius)> _rubble = new();
+
+    /// <summary>
+    /// Tout ce qui est posé dans le monde et que la nature ne doit pas traverser. La cour de Hilda compte des deux côtés : un
+    /// jour, elle se retourne (retour de l'auteur, 01/01/2027).
+    /// </summary>
+    private IEnumerable<(Vector2 Center, float Radius)> Solids()
+    {
+        Vector3 start = Grid.CellToWorld(HexCoord.Zero);
+        IEnumerable<(Vector2, float)> court = DummySpots.Append(InstructorSpot).Append(RackSpot).SelectMany(s => new[] { s, s with { X = -s.X } })
+            .Select(s => (new Vector2(start.X + s.X, start.Z + s.Z), 2.4f));
+        return _obstacles.Concat(_rubble).Concat(court).Concat(_dungeonSites.Select(d => (new Vector2(d.At.X, d.At.Z), GateFootprint)));
+    }
+
+    /// <summary>La place au sol d'un objet posé : son centre et un rayon qui le couvre.</summary>
+    private static (Vector2 Center, float Radius) FootOf(Node3D thing)
+    {
+        Aabb box = thing.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>().Select(m => m.GlobalTransform * m.GetAabb()).Aggregate((a, b) => a.Merge(b));
+        Vector3 center = box.GetCenter();
+        return (new Vector2(center.X, center.Z), Mathf.Max(box.Size.X, box.Size.Z) / 2f);
+    }
+
+    /// <summary>Tout est posé : les arbres plantés trop tôt, au travers d'une ruine ou d'un lampadaire, sont replantés à côté.</summary>
+    private void ClearOvergrowth()
+    {
+        foreach (HexCoord cell in Grid.Terrain!.Overgrown().Where(_map.Contains).DistinctBy(c => ChunkCoord.Of(c, ChunkSize)))
+        {
+            RebuildChunkOf(cell);
+        }
+    }
+
     /// <summary>Redessine le chunk d'une dalle (le camp vient de s'y installer : plus d'arbres).</summary>
     private void RebuildChunkOf(HexCoord cell)
     {
@@ -377,6 +409,7 @@ public partial class WorldController
     {
         Grid.AddChunk(ChunkName(fresh), fresh.Cells(ChunkSize), draft);
         GrowChunk(fresh);
+        MakeRoomForTrees(fresh);
         foreach ((HexCoord cell, MonsterResource data, int bonus) in WildLairs(fresh))
         {
             _lairBonus[cell] = bonus;

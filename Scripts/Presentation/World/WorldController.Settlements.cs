@@ -234,7 +234,20 @@ public partial class WorldController
     {
         foreach (Settlement city in _settlements)
         {
-            if (!city.Data.IsRemote || city.Hamlet is null || _here is null)
+            if (city.Hamlet is null)
+            {
+                continue;
+            }
+
+            city.Hamlet.ShowVeil(city.Known || (InHamlet && city == _here) ? null : Grid.Veil);
+            if (!city.Data.IsRemote)
+            {
+                // Sol pas encore chargé : ses maisons flotteraient.
+                city.Hamlet.Visible = _map.Contains(city.Cell) || (InHamlet && city == _here);
+                continue;
+            }
+
+            if (_here is null)
             {
                 continue;
             }

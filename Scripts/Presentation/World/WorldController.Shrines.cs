@@ -96,6 +96,12 @@ public partial class WorldController
         }
 
         _shrines.Add(new Shrine(kind, cell, view));
+        if (kind.IsTemple)
+        {
+            // Visible de loin : son pied reste sous le voile des terres inconnues, comme celui des grands repères.
+            Grid.Tower(view);
+        }
+
         if (!kind.IsTemple)
         {
             _obstacles.Add((new Vector2(view.Position.X, view.Position.Z), kind.Girth));

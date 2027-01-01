@@ -73,7 +73,7 @@ rotation_degrees = Vector3(0, -90, 0)
 scale = Vector3(3.8, 3.8, 3.8)
 
 [node name="Sign_MarketWest" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("sign_market_post")]
-position = Vector3(-6.51, 0.00, 6.25)
+position = Vector3(-5.45, 0.00, 5.70)
 rotation_degrees = Vector3(0, -90.0, 0)
 
 [node name="MarketEast" parent="Buildings" groups=["obstacle"] instance=ExtResource("market.glb")]
@@ -301,17 +301,17 @@ rotation_degrees = Vector3(0, 316, 0)
 scale = Vector3(12.16, 12.16, 12.16)
 
 [node name="Goods0" parent="Decor" groups=["obstacle_round"] instance=ExtResource("crate.glb")]
-position = Vector3(-6.0, 0, 5.0)
+position = Vector3(-9.70, 0, 3.10)
 rotation_degrees = Vector3(0, 16, 0)
 scale = Vector3(5.2, 5.2, 5.2)
 
 [node name="Goods1" parent="Decor" groups=["obstacle_round"] instance=ExtResource("crate.glb")]
-position = Vector3(-6.8, 0, 5.5)
+position = Vector3(-9.70, 0, 4.00)
 rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(4.4, 4.4, 4.4)
 
 [node name="Goods2" parent="Decor" groups=["obstacle_round"] instance=ExtResource("sack.glb")]
-position = Vector3(-5.6, 0, 5.9)
+position = Vector3(-9.70, 0, 4.80)
 rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(4.4, 4.4, 4.4)
 
@@ -356,7 +356,7 @@ rotation_degrees = Vector3(0, 276, 0)
 scale = Vector3(3.0, 3.0, 3.0)
 
 [node name="Rock2" parent="Decor" groups=["obstacle_round"] instance=ExtResource("rock_d.glb")]
-position = Vector3(-23.5, 0, 17)
+position = Vector3(-24.90, 0, 17.60)
 rotation_degrees = Vector3(0, 347, 0)
 scale = Vector3(2.6, 2.6, 2.6)
 

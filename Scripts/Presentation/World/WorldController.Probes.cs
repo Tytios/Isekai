@@ -94,6 +94,7 @@ public partial class WorldController
             {
                 await ProbePractice();
                 await ProbeRuins();
+                ProbeOverlaps();
                 await ProbeSettlements();
                 await ProbeHouses();
             }

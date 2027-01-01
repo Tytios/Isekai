@@ -133,6 +133,17 @@ bâtiments, on construit le modèle par script Blender. Le marquage des images g
 - Objectif : plus de 100 images par seconde partout, en 2560×1440 et tout au maximum, sur l'ordinateur de l'auteur
   (mesure : `--show=tour:walk`, `menus`, `fight`… et `--show=cost`, une seule à la fois).
 
+## Rien ne se traverse, rien ne flotte
+
+- Ordre de mise en place du monde : d'abord tout ce qui est posé (villages, ruines, lampadaires, cour de Hilda), ensuite les
+  arbres qui gênaient, enfin les plantes et les filons. `WorldController.Solids()` dit ce que la nature doit éviter :
+  tout nouvel objet du monde doit y figurer (`_obstacles` s'il arrête le héros, `_rubble` sinon).
+- Penser à ce qui viendra plus tard au même endroit : travaux, fêtes, cour de Hilda retournée.
+- Sur une terre inconnue, le sol ne se voit pas : un objet posé à la main y paraîtrait suspendu. Le cacher, ou le voiler
+  (`Grid.Veil`, `Grid.Tower`, `HamletView.ShowVeil`).
+- Un endroit logique : pas de plante sur un chemin, pas de caisse dans un étal, pas de wagonnet en l'air sans ses rails.
+- Contrôles : `--probe=4` (départ et villages dans tous leurs états), `--overlaps=1/3` (tous les lieux du monde).
+
 ## HDR
 
 - Sous Windows, Godot ne sort du HDR qu'avec Direct3D 12. Le jeu reste sous Vulkan ; allumer « HDR » écrit `user://pilote.cfg`,

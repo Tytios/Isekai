@@ -5,13 +5,13 @@
 [node name="bath_building" type="Node3D"]
 
 [node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
-position = Vector3(-19.6, 0, -4.4)
+position = Vector3(-19.60, 0, -5.40)
 rotation_degrees = Vector3(0, -90, 0)
 
 [node name="Interactions" type="Node3D" parent="."]
 
 [node name="bath" type="Marker3D" parent="Interactions"]
-position = Vector3(-16.6, 0, -4.4)
+position = Vector3(-16.60, 0, -5.40)
 metadata/kind = "Work"
 metadata/prompt = "regarder le chantier"
 metadata/model = "M0"

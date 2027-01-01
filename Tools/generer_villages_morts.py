@@ -154,10 +154,10 @@ def life_scene(village, stage):
         x, yaw = x * m, yaw * m if abs(yaw) == 90 else yaw
         scene.model(f"{REVIVAL}{village['tag']}_{kind}{'' if whole else '_ruin'}.glb", x, z, yaw)
     fence = "fence_kept" if stage >= 3 else "fence_broken"
-    for x, z, yaw in ((-7.5, 21.4, 8), (7.8, 21, -6), (-7.6, 7.2, 90), (8.2, 7, 90)):
+    for x, z, yaw in ((-7.5, 19.8, 8), (7.8, 19.6, -6), (-7.6, 7.2, 90), (8.2, 7, 90)):
         scene.model(f"{REVIVAL}{fence}.glb", x, z, yaw)
     if stage < 2:
-        scene.model(REVIVAL + "cart_broken.glb", -6.6 * m, 10.6, 35)
+        scene.model(REVIVAL + "cart_broken.glb", -5.9 * m, 12.6, 35)  # entre la clôture et la maison, sans toucher l’une ni l’autre
     else:
         scene.model(REVIVAL + "laundry.glb", -19.4 * m, 24.2, 12, None)
     if stage >= 3:

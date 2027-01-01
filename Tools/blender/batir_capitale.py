@@ -246,7 +246,8 @@ def prop(kind, model, x, z, yaw=0.0, scale=SCALE, group="obstacle", room=1.0, on
         return False
     count += 1
     taken.append(r)
-    put("Decor", f"Prop{count}", kind, model, x, z, yaw, scale, group)
+    # Les roues du wagonnet sont faites pour des rails : sans eux, il flotterait.
+    put("Decor", f"Prop{count}", kind, model, x, z, yaw, scale, group, -.09 * scale if model == "mine_cart" else 0)
     return True
 
 
@@ -286,7 +287,7 @@ while tries < 900:
         prop(kind, model, x, z, rng.uniform(0, 360), scale * rng.uniform(.9, 1.1), "obstacle_round", room)
     elif not trade and tries % 2:
         model = ("broadleaf_a", "broadleaf_b", "broadleaf_a", "sapling_broad")[tries % 4]
-        prop("nature", model, x, z, rng.uniform(0, 360), rng.uniform(6.0, 8.5), "obstacle_tree", 2.9)  # sa ramure, pas seulement son tronc
+        prop("nature", model, x, z, rng.uniform(0, 360), rng.uniform(6.0, 8.5), "obstacle_tree", 5.3 if model == "sapling_broad" else 2.9)  # sa ramure, pas seulement son tronc
     elif not trade and tries % 6 == 0:
         prop("capital", "planter", x, z, rng.choice((0, 90)), SCALE, "obstacle", 1.3)
 

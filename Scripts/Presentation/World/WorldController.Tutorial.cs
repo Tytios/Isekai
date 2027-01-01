@@ -21,9 +21,11 @@ public partial class WorldController
     private static readonly Vector3 HallOffset = new(0f, 0f, -11f);
     private static readonly Vector3[] DummySpots = { new(-5.4f, 0f, -4.4f), new(-7.2f, 0f, -2.2f), new(-6.6f, 0f, 0.4f) };
 
-    private Vector3 InstructorOffset => AsInMirror(new Vector3(1.6f, 0f, -4.6f));
+    private static readonly Vector3 InstructorSpot = new(1.6f, 0f, -4.6f), RackSpot = new(-2.3f, 0f, -5.9f);
 
-    private Vector3 RackOffset => AsInMirror(new Vector3(-2.3f, 0f, -5.9f));
+    private Vector3 InstructorOffset => AsInMirror(InstructorSpot);
+
+    private Vector3 RackOffset => AsInMirror(RackSpot);
 
     /// <summary>L'autre Hilda a tout rangé de l'autre côté de la cour, et trouve que c'était déjà comme ça.</summary>
     private Vector3 AsInMirror(Vector3 offset) => IsOtherHilda ? offset with { X = -offset.X } : offset;

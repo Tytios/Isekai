@@ -39,6 +39,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Rien ne se traverse, rien ne flotte** : cour retournée de Hilda, arbres, plantes, ruines, lampadaires, marchés, fêtes et chantiers des villages ; plus de village ni d’autel suspendu au-dessus d’une terre inconnue | 01/01 |
 | ✅ | **Chapitre 1, selon ta trame** : première mort et nouvelle Hilda en miroir, sages qui ne savent rien, deux ordres et huit branches, trois épreuves, bibliothèque du roi et son livre ; carte du monde vue du ciel | 01/01 |
 | ✅ | **Vers l’accès anticipé, points 1 à 5** : garde ou coup préparé au choix à chaque tour, ennemis armés compris ; étages dans les six donjons ; cinq enquêtes au tableau et dix contrats que quelqu’un d’autre veut te racheter ; trois donjons ouverts un niveau plus tôt | 31/12 |
 | ✅ | **Bande-annonce** (46 s) et **page de présentation** façon boutique, dans `Presentation/` ; mots qui ne se chevauchent plus en combat | 31/12 |

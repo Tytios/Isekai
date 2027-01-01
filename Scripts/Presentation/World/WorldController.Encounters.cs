@@ -124,6 +124,7 @@ public partial class WorldController
 
         scene.Visible = _fog.IsVisible(cell) || _fog.Explored.Contains(cell);
         _obstacles.Add(EncounterObstacle(at));
+        UprootNear(at, EncounterFootprint);
         // Aucun arbre au travers de la scène.
         RebuildChunkOf(cell);
         return scene;

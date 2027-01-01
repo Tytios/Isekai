@@ -400,12 +400,14 @@ public partial class WorldController : Node3D
         SetUpWorldLife();
         await WakeWorld();
         await Stage(0.88f, "Les marchands chargent leurs carrioles…");
-        StartGathering();
         SetUpTraining(newGame);
         _heroHp = newGame ? MaxHeroHp : _heroHp;
 
         await Stage(0.94f, "Le jour choisit son heure…");
         SetUpAtmosphere();
+        // Une fois tout posé seulement : rien ne pousse au travers de quoi que ce soit.
+        ClearOvergrowth();
+        StartGathering();
         UnitView.Settle = SettleOnGround;
         CameraRig.FollowTarget = _heroView;
         CameraRig.GroundHeight = point => Indoors || InDen ? Town.TavernView.Depth : Grid.GroundHeight(point);
@@ -1653,6 +1655,12 @@ public partial class WorldController : Node3D
             CameraRig.ZoomTo(recoil["--distance=".Length..].ToFloat());
         }
 
+        // « --overlaps=1/3 » : cherche ce qui se traverse, lieu par lieu (WorldController.Probes.Overlaps.cs).
+        if (args.FirstOrDefault(a => a.StartsWith("--overlaps=", System.StringComparison.Ordinal)) is { } overlaps)
+        {
+            Callable.From(() => { _ = ListOverlaps(overlaps["--overlaps=".Length..]); }).CallDeferred();
+        }
+
         // « --probe » : le jeu se contrôle lui-même puis se ferme (WorldController.Probes.cs).
         if (args.Any(a => a.StartsWith("--probe", System.StringComparison.Ordinal)))
         {
@@ -1756,6 +1764,15 @@ public partial class WorldController : Node3D
         }
 
         RefreshWorldLifeVisibility();
+        // Sur une terre inconnue, le sol ne se voit pas : un autel ou un écriteau y paraîtrait suspendu dans le vide.
+        foreach (Node3D small in _shrines.Where(s => !s.Data.IsTemple).Select(s => s.View).Concat(_signposts))
+        {
+            HexCoord cell = Grid.WorldToCell(small.GlobalPosition);
+            small.Visible = _fog.IsVisible(cell) || _fog.Explored.Contains(cell);
+        }
+
+        WatchTheCity();
+
         RefreshGathering();
         RefreshCarcasses();
         RefreshHeaps();

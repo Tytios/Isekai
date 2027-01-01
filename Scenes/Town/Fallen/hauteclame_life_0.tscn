@@ -24,11 +24,11 @@ position = Vector3(11.60, 0, -22.60)
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="M4" parent="." groups=["obstacle"] instance=ExtResource("m2")]
-position = Vector3(-7.50, 0, 21.40)
+position = Vector3(-7.50, 0, 19.80)
 rotation_degrees = Vector3(0, 8, 0)
 
 [node name="M5" parent="." groups=["obstacle"] instance=ExtResource("m2")]
-position = Vector3(7.80, 0, 21.00)
+position = Vector3(7.80, 0, 19.60)
 rotation_degrees = Vector3(0, -6, 0)
 
 [node name="M6" parent="." groups=["obstacle"] instance=ExtResource("m2")]
@@ -40,5 +40,5 @@ position = Vector3(8.20, 0, 7.00)
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="M8" parent="." groups=["obstacle"] instance=ExtResource("m3")]
-position = Vector3(-6.60, 0, 10.60)
+position = Vector3(-5.90, 0, 12.60)
 rotation_degrees = Vector3(0, 35, 0)

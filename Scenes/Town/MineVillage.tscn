@@ -80,7 +80,7 @@ rotation_degrees = Vector3(0, 90, 0)
 scale = Vector3(7.0, 7.0, 7.0)
 
 [node name="Headframe" parent="Buildings" groups=["obstacle"] instance=ExtResource("headframe.glb")]
-position = Vector3(-1.2, 0, -20.4)
+position = Vector3(-0.75, 0, -20.40)
 rotation_degrees = Vector3(0, 20, 0)
 scale = Vector3(7.5, 7.5, 7.5)
 
@@ -279,12 +279,12 @@ rotation_degrees = Vector3(0, 318, 0)
 scale = Vector3(1.5, 1.5, 1.5)
 
 [node name="Ore1" parent="Decor" groups=["obstacle_round"] instance=ExtResource("ore_pile.glb")]
-position = Vector3(13.0, 0, -14.6)
+position = Vector3(14.60, 0, -15.40)
 rotation_degrees = Vector3(0, 130, 0)
 scale = Vector3(1.8, 1.8, 1.8)
 
 [node name="Ore2" parent="Decor" groups=["obstacle_round"] instance=ExtResource("ore_pile.glb")]
-position = Vector3(-12.0, 0, -2.6)
+position = Vector3(-13.90, 0, -2.40)
 rotation_degrees = Vector3(0, 183, 0)
 scale = Vector3(1.5, 1.5, 1.5)
 
@@ -299,12 +299,12 @@ rotation_degrees = Vector3(0, 333, 0)
 scale = Vector3(1.2, 1.2, 1.2)
 
 [node name="Goods0" parent="Decor" groups=["obstacle_round"] instance=ExtResource("crate.glb")]
-position = Vector3(6.0, 0, 9.9)
+position = Vector3(7.70, 0, 10.70)
 rotation_degrees = Vector3(0, 271, 0)
 scale = Vector3(5.2, 5.2, 5.2)
 
 [node name="Goods1" parent="Decor" groups=["obstacle_round"] instance=ExtResource("sack.glb")]
-position = Vector3(6.9, 0, 10.5)
+position = Vector3(8.50, 0, 10.50)
 rotation_degrees = Vector3(0, 14, 0)
 scale = Vector3(4.4, 4.4, 4.4)
 
