@@ -266,7 +266,7 @@ public partial class MenuBanner : Control
     private static readonly Dictionary<string, float> Sights = new()
     {
         ["banner_village"] = 0.30f, ["banner_camp"] = 0.40f, ["banner_choice"] = 0.40f, ["banner_craft"] = 0.42f, ["banner_deck"] = 0.46f, ["banner_equipment"] = 0.40f,
-        ["banner_options"] = 0.55f, ["banner_pause"] = 0.30f, ["banner_trade"] = 0.24f, ["banner_training"] = 0.36f, ["banner_bag"] = 0.48f, ["menu_background"] = 0.30f,
+        ["banner_options"] = 0.55f, ["banner_pause"] = 0.30f, ["banner_trade"] = 0.24f, ["banner_training"] = 0.36f, ["banner_bag"] = 0.48f, ["menu_background"] = 0.62f,
     };
 
     private readonly TextureRect _art;

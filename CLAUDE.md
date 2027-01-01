@@ -30,7 +30,8 @@ anciens « Fait », pour que chaque tableau tienne en une dizaine de lignes.
 - Pas de multiplication de petits scripts sans nécessité. Code compliqué = commentaires détaillés (le « pourquoi »).
 - **Images : prises sur le jeu lui-même**, presque jamais générées (l'auteur, 31/12/2026). Personnages et bêtes : `--studio` puis
   `Tools/blender/illustrer_photos.py`. Objets : petit modèle dans `Tools/blender/objets_du_butin.py`. Décors : `--film` et capture.
-  Générer seulement si la 3D est vraiment laide. Les dessins de l'introduction ne bougent pas.
+  Générer seulement si la 3D est vraiment laide. Les dessins de l'introduction et la forêt du
+  menu principal (`menu_background.png`) ne bougent pas.
 - **Modèles 3D** : script Blender maison ou trismega (https://ia.thotcomputed.com) puis `facettes_trismega.py`. Pas de packs des autres :
   le jeu doit paraître original.
 - **Musique : Kevin MacLeod** (crédit obligatoire). **Bruitages : autre source CC0** (Kenney, OpenGameArt).
